@@ -241,3 +241,22 @@ test('identifiants de configuration : encodage et décodage partagés', () => {
   assert.strictEqual(BF.encodeIds({}), ',,,,,,,');
   assert.strictEqual(BF.decodeIds('').found, 0);
 });
+
+test('lignes de la fiche imprimable : huit familles, prix et trous', () => {
+  const cpu = find('cpu', /Ryzen 7 9800X3D/);
+  const gpu = BF.CAT.gpu.find((x) => /RTX 5070 12 Go/.test(x.n)).vs[0];
+  const rows = BF.sheetRows({ cpu, gpu });
+  assert.strictEqual(rows.length, 8);
+  assert.deepStrictEqual(rows.map((r) => r.cat), BF.CAT_ORDER);
+  const cpuRow = rows.find((r) => r.cat === 'cpu');
+  assert.strictEqual(cpuRow.name, cpu.n);
+  assert.strictEqual(cpuRow.priceText, BF.fmt(cpu.p));
+  assert.strictEqual(cpuRow.est, false);
+  const gpuRow = rows.find((r) => r.cat === 'gpu');
+  assert.match(gpuRow.priceText, /^≈ /);
+  assert.strictEqual(gpuRow.est, true);
+  const empty = rows.find((r) => r.cat === 'mb');
+  assert.strictEqual(empty.name, 'Non choisie');
+  assert.strictEqual(empty.priceText, '—');
+  assert.strictEqual(empty.item, null);
+});

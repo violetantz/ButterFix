@@ -10,6 +10,7 @@ ButterFix empêche les erreurs de montage : socket, génération de mémoire, fo
 | `index.html` | Accueil : ce que vérifie ButterFix, accès au configurateur et au catalogue. |
 | `configurateur.html` | Mode débutant, sélection pièce par pièce, contrôle de compatibilité, consommation, goulot d’étranglement, vue 3D, sauvegarde locale, partage. |
 | `catalogue.html` | Recherche, filtres par catégorie/famille/marque, tri par prix ou performance, fiches techniques, comparaison de 4 composants. |
+| `fiche.html` | Fiche imprimable d’une configuration : pièces, prix (≈ pour les estimations), total, points de vigilance. Impression ou PDF via le navigateur. |
 | `catalog.js` | Source unique des pièces (prix indicatifs) et moteur de règles (compatibilité, consommation, goulot d’étranglement). |
 
 ## Lancer le site
@@ -51,6 +52,15 @@ Le catalogue lit la configuration en cours (même `localStorage`, même origine)
 - Si la configuration en cours a déjà des conflits, ils sont signalés dans le bandeau du catalogue.
 - Sans configuration enregistrée, le filtre reste désactivé.
 - L’état du filtre est conservé dans l’URL (`catalogue.html?cat=gpu&compat=1`).
+
+## Export imprimable
+
+Le bouton « Fiche imprimable (PDF) » du configurateur ouvre `fiche.html` avec la configuration, la résolution et l’usage choisis.
+
+- La fiche contient les 8 familles (les pièces non choisies sont marquées « Non choisie »), le prix de chaque pièce avec « ≈ » pour les estimations, le total, la part estimée, puis les points de vigilance : incompatibilités et raisons, pièces manquantes, marges d’alimentation, consommation, équilibre processeur / carte graphique.
+- Une section liste ce que ButterFix ne vérifie pas, et les notes sur les prix.
+- Impression par le navigateur : `@page A4`, marges de 14 mm, lignes et blocs non coupés, boutons masqués. « Enregistrer en PDF » dans la boîte d’impression donne le même résultat.
+- Le lien de la configuration est imprimé en bas de page.
 
 ## Sauvegarde et partage
 

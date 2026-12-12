@@ -311,6 +311,23 @@ function flat(cat){
   return out;
 }
 
+// Lignes de la fiche imprimable : une ligne par famille, même vide.
+function sheetRows(st){
+  return CAT_ORDER.map(function(k){
+    var it=st[k];
+    return {
+      cat:k,
+      label:CAT_LABEL[k],
+      item:it||null,
+      name:it?it.n:'Non choisie',
+      detail:it?(it.sp||''):'',
+      price:it?it.p:0,
+      priceText:it?((it.est?'≈ ':'')+fmt(it.p)):'—',
+      est:!!(it&&it.est)
+    };
+  });
+}
+
 // Part du total qui vient de prix estimés (modèles déclinés).
 function estimatedTotal(st){
   var est=0,total=0,n=0;
@@ -329,6 +346,7 @@ function estimatedTotal(st){
 // déjà partagés en dépendent.
 // ---------------------------------------------------------------------------
 var CAT_ORDER=['cpu','mb','gpu','ram','sto','cool','case','psu'];
+var CAT_LABEL={cpu:'Processeur',mb:'Carte mère',gpu:'Carte graphique',ram:'Mémoire',sto:'Stockage',cool:'Refroidissement',case:'Boîtier',psu:'Alimentation'};
 
 function findItem(cat,id){
   if(!id)return null;
@@ -373,8 +391,8 @@ function unfits(build,cat,item){
 
 function fits(build,cat,item){return unfits(build,cat,item).length===0}
 
-var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,CAT_ORDER:CAT_ORDER,
-  findItem:findItem,encodeIds:encodeIds,decodeIds:decodeIds,unfits:unfits,fits:fits,
+var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,CAT_ORDER:CAT_ORDER,CAT_LABEL:CAT_LABEL,
+  sheetRows:sheetRows,findItem:findItem,encodeIds:encodeIds,decodeIds:decodeIds,unfits:unfits,fits:fits,
   fmt:fmt,power:power,problems:problems,
   warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,estimatedTotal:estimatedTotal,slug:slug,
   mbTier:mbTier,brandOf:brandOf};

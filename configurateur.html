@@ -69,6 +69,8 @@ main>section{min-width:0}
 .easy input[type=number],.easy select,.tools input,.tools select,.saveform input{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:.5rem .7rem;font:inherit}
 .go,.share{background:var(--brand);color:#fff;border:1px solid var(--accent);font-weight:700;padding:.7rem 1.4rem;border-radius:8px}
 .go:hover,.share:hover{background:#2c0b8a}
+.share.alt{background:var(--raise);color:var(--text);border-color:var(--line);text-decoration:none;display:block;text-align:center}
+.share.alt:hover{background:#241456;border-color:var(--accent)}
 .go:disabled{opacity:.5;cursor:not-allowed}
 #easy-msg,#share-msg{color:var(--text);margin-top:.8rem;font-size:.92rem}
 .og{font-family:var(--display);font-size:1.15rem;margin:1.4rem 0 .4rem;color:var(--accent)}
@@ -253,6 +255,7 @@ footer a:hover{color:var(--text)}
 
     <div class="actions">
       <button class="share" id="share" type="button">Copier le lien de ma config</button>
+      <a class="share alt" id="printlink" href="fiche.html" target="_blank" rel="noopener">Fiche imprimable (PDF)</a>
       <div class="saveform">
         <label class="skip" for="savename">Nom de la configuration</label>
         <input id="savename" type="text" maxlength="40" placeholder="Nom de la config">
@@ -539,6 +542,7 @@ function boot(){
     $('bn-note').textContent=bn.note||'';
 
     try{history.replaceState(null,'',n?'#b='+encode():location.pathname)}catch(e){}
+    $('printlink').href='fiche.html?res='+res+'&usage='+usage+'#b='+encode();
     persist();
     render3D();
   }
@@ -1028,6 +1032,11 @@ function boot(){
     if(r.unknown)linkNote=(r.found?'Certaines pièces du lien n’existent plus et ont été ignorées.':'Lien invalide : aucune pièce reconnue. Vérifie le lien ou recompose ta configuration.');
   }
   if(!fromLink)restore();
+  // La fiche imprimable renvoie ici avec la résolution et l’usage choisis.
+  var pr=/[?&]res=(1080p|1440p|4K)(?:&|$)/.exec(search);
+  if(pr&&BF.RES[pr[1]])res=pr[1];
+  var pu=/[?&]usage=(jeu|creation)(?:&|$)/.exec(search);
+  if(pu)usage=pu[1];
   drawRes();drawTabs();drawTools();drawList();drawSaved();update();
   if(linkNote)toast(linkNote);
   else if(fromLink)toast('Configuration chargée depuis le lien.');

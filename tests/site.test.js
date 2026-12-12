@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES = ['index.html', 'configurateur.html', 'catalogue.html'];
+const PAGES = ['index.html', 'configurateur.html', 'catalogue.html', 'fiche.html'];
 
 function read(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -73,6 +73,17 @@ test('le catalogue propose le filtre de compatibilité avec la config en cours',
   assert.match(html, /function compatOk/, 'le filtre n’accepte pas une famille dont un modèle passe');
   assert.ok(html.includes('BF.decodeIds'), 'la configuration en cours n’est pas relue par le module partagé');
   assert.ok(html.includes("butterfix.current.v1"), 'la clé de sauvegarde locale a changé');
+});
+
+test('la fiche imprimable existe et reste imprimable', () => {
+  const html = read('fiche.html');
+  assert.match(html, /@media print/, 'aucune feuille de style d’impression');
+  assert.match(html, /window\.print\(\)/, 'aucun bouton d’impression');
+  assert.match(html, /name="robots" content="noindex"/);
+  assert.ok(html.includes('<script src="catalog.js"'), 'la fiche ne partage pas le catalogue');
+  const cfg = read('configurateur.html');
+  assert.match(cfg, /id="printlink"/, 'le configurateur ne propose pas la fiche');
+  assert.ok(cfg.includes("'fiche.html?res='+res+'&usage='+usage+'#b='"), 'le lien de la fiche ne garde pas la config');
 });
 
 test('les prix estimés des modèles sont signalés dans l’interface', () => {
