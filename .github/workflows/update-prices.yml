@@ -1,9 +1,20 @@
-name: Mettre à jour les prix ButterFix
+name: Importer les prix vérifiés ButterFix
 
+# Aucun prix n’est inventé : le script lit data/prices.json et n’importe que
+# les offres marquées « verified: true ». Avec le fichier vide livré, il ne
+# modifie rien. Fréquence mensuelle pour éviter des écritures inutiles.
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '0 6 1 * *'
   workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Écrire réellement les prix vérifiés dans Supabase'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   update-prices:
@@ -18,10 +29,18 @@ jobs:
           node-version: '22'
 
       - name: Installer les dépendances
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Lancer le script de mise à jour des prix
+      - name: Vérifier le catalogue et les règles de compatibilité
+        run: npm test
+
+      - name: Importer les prix vérifiés
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: node scripts/update-prices.js
+        run: |
+          if [ "${{ inputs.apply }}" = "true" ]; then
+            node scripts/update-prices.js --apply
+          else
+            node scripts/update-prices.js
+          fi

@@ -1,0 +1,5 @@
+{
+  "_comment": "Prix vérifiés, saisis à la main depuis une fiche revendeur. Laisser offers vide tant qu’aucun prix n’a été vérifié : le script n’écrit rien dans ce cas.",
+  "currency": "EUR",
+  "offers": []
+}

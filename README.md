@@ -1,2 +1,88 @@
 # ButterFix
-Le comparateur intelligent pour le Butterfly Gang
+
+Le configurateur et comparateur de PC du Butterfly Gang.
+ButterFix empêche les erreurs de montage : socket, génération de mémoire, format de carte mère, longueur de carte graphique, hauteur de ventirad, taille de radiateur, format et puissance de l’alimentation.
+
+## Pages
+
+| Fichier | Rôle |
+| --- | --- |
+| `index.html` | Accueil : ce que vérifie ButterFix, accès au configurateur et au catalogue. |
+| `configurateur.html` | Mode débutant, sélection pièce par pièce, contrôle de compatibilité, consommation, goulot d’étranglement, vue 3D, sauvegarde locale, partage. |
+| `catalogue.html` | Recherche, filtres par catégorie/famille/marque, tri par prix ou performance, fiches techniques, comparaison de 4 composants. |
+| `catalog.js` | Source unique des pièces (prix indicatifs) et moteur de règles (compatibilité, consommation, goulot d’étranglement). |
+
+## Lancer le site
+
+Site statique : aucun serveur applicatif n’est nécessaire.
+
+```bash
+npm run serve      # http://localhost:3002
+```
+
+Les pages doivent être servies par HTTP (pas ouvertes en `file://`) pour charger `catalog.js` et la vue 3D.
+
+## Tests
+
+```bash
+npm test
+```
+
+- `tests/core.test.js` vérifie le catalogue et les règles de compatibilité avec `node --test` (aucune dépendance).
+- `tests/site.test.js` vérifie les balises SEO de base, l’absence de lien interne cassé et l’absence de secret dans les fichiers servis.
+
+Les tests tournent aussi dans le workflow GitHub Actions avant tout import de prix.
+
+## Données et honnêteté des prix
+
+- **Les prix sont indicatifs.** Ils sont saisis à la main, aucun revendeur n’est interrogé. L’interface le rappelle sur les trois pages.
+- Les scores (`s`) sont des indices relatifs ButterFix, pas des mesures de banc d’essai.
+- Le goulot d’étranglement est une estimation : elle ne tient compte ni du jeu, ni du pilote, ni du refroidissement.
+- Aucun prix n’est inventé à l’exécution : le workflow de prix n’écrit que des offres marquées `verified: true` dans `data/prices.json` (fichier livré vide).
+
+## Sauvegarde et partage
+
+- La configuration en cours est enregistrée automatiquement dans `localStorage` (`butterfix.current.v1`) : un rechargement ne la perd pas.
+- Le bouton « Sauvegarder » garde jusqu’à 20 configurations nommées (`butterfix.builds.v1`), rechargeables et supprimables.
+- Le partage utilise l’ancre `#b=` (identifiants des 8 familles de pièces). Un lien incomplet ou inconnu affiche un message et garde les pièces reconnues.
+- Aucun compte, aucun cookie, aucun traceur.
+
+## Vue 3D
+
+Three.js r128 est chargé depuis cdnjs. La vue est construite à partir des pièces choisies et se met à jour à chaque changement.
+Si WebGL ou Three.js est indisponible, le schéma 2D reste affiché et un message l’explique. La boucle de rendu est arrêtée au changement d’onglet et à la fermeture de la page, et les géométries/matériaux sont libérés.
+
+## SEO et accessibilité
+
+- Titres, descriptions, Open Graph, JSON-LD sur l’accueil, `robots.txt`, `sitemap.xml`, favicon vectoriel.
+- Navigation au clavier, lien d’évitement, `aria-*` sur les contrôles, contrastes du thème sombre, respect de `prefers-reduced-motion`.
+- **À faire avant publication** : remplacer `https://violetantz.github.io/ButterFix/` dans `robots.txt` et `sitemap.xml` par l’adresse réelle du site.
+
+## Déploiement
+
+Site statique : GitHub Pages, Netlify, Cloudflare Pages ou tout hébergeur de fichiers. Il suffit de publier la racine du dépôt.
+
+1. Servir les fichiers à la racine (pas dans un sous-dossier `dist`).
+2. Garder `index.html`, `configurateur.html`, `catalogue.html`, `catalog.js`, `assets/`, les images `.webp` et `logo.jpg`.
+3. Mettre à jour l’URL dans `robots.txt`, `sitemap.xml` et le cas échéant `og:image`.
+
+GitHub Pages : Settings → Pages → Source « Deploy from a branch » → branche `main`, dossier `/ (root)`.
+
+## Supabase (optionnel)
+
+Le site fonctionne sans Supabase. L’intégration sert uniquement à importer des prix vérifiés.
+
+1. Créer un projet Supabase gratuit.
+2. Créer une table `component_offers` avec les colonnes `component_id` (texte, clé unique), `price` (numérique), `currency` (texte), `source` (texte), `last_updated` (date), `verified` (booléen), `imported_at` (date).
+3. Ajouter `SUPABASE_URL` et `SUPABASE_SERVICE_KEY` dans les secrets GitHub du dépôt. La clé `service_role` ne doit jamais être placée dans un fichier du site.
+4. Renseigner `data/prices.json` avec des offres vérifiées, puis lancer `npm run prices` (simulation) ou `npm run prices:apply` (écriture).
+
+Tant que `data/prices.json` reste vide, le script ne modifie rien.
+
+## Limitations connues
+
+- Prix, longueurs, hauteurs et puissances sont des ordres de grandeur : vérifie la fiche du fabricant pour le modèle exact.
+- Une seule génération de mémoire par carte mère est modélisée (pas de carte mère hybride DDR4/DDR5).
+- Pas de vérification des connecteurs d’alimentation (nombre de PCIe 8 broches), des slots M.2 ni des dimensions internes autres que GPU/ventirad/radiateur.
+- Les cartes mères sont regroupées par chipset : le modèle exact (et donc le prix) varie.
+- Pas de comparaison de prix en temps réel : aucune API gratuite et fiable n’a été retenue.
