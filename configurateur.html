@@ -3,15 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ButterFix — Configurateur PC</title>
+<title>ButterFix — Configurateur PC avec contrôle de compatibilité</title>
+<meta name="description" content="Compose ton PC pièce par pièce : socket, mémoire, format de carte mère, longueur de carte graphique, refroidissement et alimentation vérifiés. Sauvegarde locale et lien de partage.">
+<meta name="theme-color" content="#0e0c16">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ButterFix">
+<meta property="og:title" content="ButterFix — Configurateur PC">
+<meta property="og:description" content="Vérifie la compatibilité de tes pièces, la consommation et le goulot d’étranglement avant d’acheter.">
+<meta property="og:image" content="logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0e0c16; --panel:#140b30; --raise:#1c1045; --line:#37296b; --brand:#1f0063;
-  --text:#f3f0fa; --mut:#a9a2c0; --violet:#6d3df0; --violet-t:#b8a4ff;
-  --accent:#b8a4ff; --ok:#4ade80; --err:#ff8a8a;
+  --text:#f3f0fa; --mut:#b4adca; --violet:#6d3df0; --violet-t:#b8a4ff;
+  --accent:#b8a4ff; --ok:#4ade80; --err:#ff8a8a; --warn:#ffcc66;
   --display:'Bricolage Grotesque','Trebuchet MS',sans-serif;
   --body:'Figtree','Segoe UI',system-ui,sans-serif;
 }
@@ -19,89 +28,103 @@
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.5;min-height:100vh}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{display:flex;justify-content:space-between;align-items:center;max-width:1280px;margin:0 auto;padding:1.2rem 1.5rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#14061f;padding:.6rem 1rem;z-index:10;font-weight:700}
+.skip:focus{left:1rem;top:.5rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1280px;margin:0 auto;padding:1.2rem 1.5rem;flex-wrap:wrap}
 .logo{font-family:var(--display);font-weight:800;font-size:1.4rem}
 .logo span{color:var(--accent)}
 a.logo{text-decoration:none;color:var(--text)}
-.back{color:var(--mut);text-decoration:none;font-weight:600}
-.back:hover{color:var(--text)}
+nav{display:flex;gap:1rem;flex-wrap:wrap;font-weight:600;font-size:.95rem}
+nav a{color:var(--mut);text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
+nav a:hover{color:var(--text)}
+nav a[aria-current="page"]{color:var(--text);border-color:var(--violet-t)}
 .intro{max-width:1280px;margin:0 auto;padding:1rem 1.5rem 1.5rem}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,4.5vw,3.2rem);line-height:1.05;max-width:18ch}
-.intro p{color:var(--mut);margin-top:.6rem;max-width:56ch}
-main{max-width:1280px;margin:0 auto;padding:0 1.5rem 4rem;display:grid;grid-template-columns:1fr 380px;gap:1.5rem;align-items:start}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,4.5vw,3.2rem);line-height:1.05;max-width:20ch}
+.intro p{color:var(--mut);margin-top:.6rem;max-width:60ch}
+main{max-width:1280px;margin:0 auto;padding:0 1.5rem 4rem;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:1.5rem;align-items:start}
+main>section{min-width:0}
 .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
 .tab{padding:.5rem .9rem;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-weight:600;font-size:.9rem;display:flex;gap:.5rem;align-items:center}
 .tab:hover{border-color:var(--violet);color:var(--text)}
 .tab[aria-current="true"]{background:var(--brand);border-color:var(--accent);color:#fff}
-.tab i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.tab i{width:8px;height:8px;border-radius:50%;background:var(--line);flex:0 0 auto}
 .tab i.done{background:var(--ok)}
-.view3d{display:none;position:relative;height:250px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#1c1238,var(--bg));cursor:grab;overflow:hidden}
+.view3d{display:none;position:relative;height:260px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#1c1238,var(--bg));cursor:grab;overflow:hidden;touch-action:pan-y}
+.view3d canvas{display:block;width:100%!important;height:100%!important}
+#v3msg{position:absolute;left:0;right:0;bottom:.6rem;margin:0;text-align:center;color:var(--mut);font-size:.78rem;pointer-events:none;padding:0 1rem}
 .legend{display:none;flex-wrap:wrap;gap:.35rem;margin-top:-.4rem}
 .lg{display:flex;align-items:center;gap:.4rem;padding:.25rem .6rem;border:1px solid var(--line);border-radius:999px;font-size:.78rem;color:var(--mut);font-weight:600}
 .lg i{display:block;width:.65rem;height:.65rem;border-radius:50%;background:var(--c)}
 .lg:hover,.lg[aria-pressed="true"]{color:var(--text);border-color:var(--c,var(--accent))}
 .lg.off{opacity:.4}
 .lg-note{width:100%;margin:.1rem 0 0;font-size:.75rem;color:var(--mut)}
-.view3d canvas{display:block;width:100%!important;height:100%!important}
-#v3msg{position:absolute;left:0;right:0;bottom:.6rem;margin:0;text-align:center;color:var(--mut);font-size:.78rem;pointer-events:none;padding:0 1rem}
 .easy{width:calc(100% - 3rem);max-width:1232px;margin:0 auto 1.5rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.3rem}
 .easy h2{font-family:var(--display);font-size:1.4rem}
 .easy p{color:var(--mut)}
 .easy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin:1rem 0}
 .easy label{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;color:var(--mut);font-weight:600}
 .easy .chk{flex-direction:row;align-items:center;gap:.5rem}
-.easy input[type=number],.easy select{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:.5rem .7rem;font:inherit}
-.go{background:var(--brand);color:#fff;border:1px solid var(--accent);font-weight:700;padding:.7rem 1.4rem;border-radius:8px}
-.go:hover{background:#2c0b8a}
-#easy-msg{color:var(--text);margin-top:.8rem}
+.easy input[type=number],.easy select,.tools input,.tools select,.saveform input{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:.5rem .7rem;font:inherit}
+.go,.share{background:var(--brand);color:#fff;border:1px solid var(--accent);font-weight:700;padding:.7rem 1.4rem;border-radius:8px}
+.go:hover,.share:hover{background:#2c0b8a}
+.go:disabled{opacity:.5;cursor:not-allowed}
+#easy-msg,#share-msg{color:var(--text);margin-top:.8rem;font-size:.92rem}
 .og{font-family:var(--display);font-size:1.15rem;margin:1.4rem 0 .4rem;color:var(--accent)}
 .oi{border-left:3px solid var(--violet);padding:.1rem 0 .1rem .9rem;margin:.7rem 0}
 .oi strong{display:block}
 .oi p{margin:.15rem 0}
-.oi a{color:var(--accent);margin-right:.9rem;font-weight:600}
+.oi a{margin-right:.9rem;font-weight:600}
 .oi code{background:var(--bg);padding:.1rem .4rem;border-radius:4px;font-size:.85rem;overflow-wrap:anywhere}
 #opt-out{margin-top:1rem}
-.tools{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
+.tools{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem;align-items:center}
 .chip{padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:.82rem;font-weight:600}
-.chip:hover{color:var(--text)}
+.chip:hover{color:var(--text);border-color:var(--violet)}
 .chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--accent)}
-.tools input,.tools select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:.35rem .7rem;font:inherit;font-size:.85rem}
+.tools input,.tools select{font-size:.85rem;padding:.35rem .7rem}
+.tools .spacer{flex:1 1 100%}
 .grp{font-family:var(--display);font-size:.95rem;color:var(--accent);margin:1rem 0 .1rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
 .grp:first-child{margin-top:0}
 .vars{display:grid;gap:.4rem;margin:-.2rem 0 .4rem 1rem;padding-left:1rem;border-left:2px solid var(--violet)}
 .var{display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left;padding:.55rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.9rem}
 .var:hover{border-color:var(--violet)}
 .var[aria-pressed="true"]{border-color:var(--accent);background:var(--raise)}
-.var .l{display:flex;align-items:center}
-.var img{width:32px;height:32px;object-fit:contain;margin-right:.6rem}
 .var b{font-family:var(--display);white-space:nowrap}
-.list{display:flex;flex-direction:column;gap:.6rem}
-.card{display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.9rem 1.1rem}
+.list{display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.card{display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.9rem 1.1rem;width:100%;min-width:0}
 .card:hover{border-color:var(--violet)}
 .card[aria-pressed="true"]{border-color:var(--accent);background:var(--raise)}
+.card .l{display:flex;align-items:center;min-width:0}
 .card .n{font-weight:700}
 .card .s{color:var(--mut);font-size:.86rem}
 .card .r{color:var(--err);font-size:.82rem;font-weight:600;margin-top:.15rem}
-.card .p{font-family:var(--display);font-weight:800;font-size:1.2rem;white-space:nowrap}
-.card img{width:52px;height:52px;object-fit:contain;border-radius:6px;margin-right:.9rem}
-.card .l{display:flex;align-items:center}
-aside{position:sticky;top:1rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:1.1rem}
+.card .p{font-family:var(--display);font-weight:800;font-size:1.15rem;white-space:nowrap}
+.ico{width:40px;height:40px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;background:rgba(109,61,240,.18);border:1px solid rgba(184,164,255,.25);color:var(--accent);font-family:var(--display);font-weight:800;font-size:.72rem;margin-right:.8rem;letter-spacing:.03em}
+.empty{color:var(--mut);padding:1rem 0}
+aside{position:sticky;top:1rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:1rem}
 svg.pc{width:100%;height:auto;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
 svg.pc .p{fill:none;stroke:var(--line);stroke-width:2;transition:fill .25s,stroke .25s}
 svg.pc .p.on{fill:rgba(109,61,240,.6);stroke:var(--violet-t)}
+.viewbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:.85rem;color:var(--mut)}
+.viewbar button{border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;font-weight:600;font-size:.82rem}
+.viewbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--text);background:var(--brand)}
+.progress{display:flex;flex-direction:column;gap:.35rem}
+.progress .h{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut)}
 .status{border-radius:10px;padding:.8rem 1rem;font-weight:600;font-size:.92rem;border:1px solid var(--line);background:var(--bg)}
 .status.ok{border-color:var(--ok)} .status.bad{border-color:var(--err)}
 .status b{display:block;margin-bottom:.2rem}
 .status.ok b{color:var(--ok)} .status.bad b{color:var(--err)}
 .status ul{list-style:none;font-weight:400;color:var(--mut);font-size:.88rem}
+.status li+li{margin-top:.35rem}
+.status .tip{display:block;color:var(--mut);font-size:.82rem;margin-top:.15rem}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{flex:1;padding:.45rem;font-weight:600;font-size:.85rem;color:var(--mut)}
 .seg button[aria-pressed="true"]{background:var(--brand);color:#fff;box-shadow:inset 0 0 0 1px var(--accent)}
-.meter .h{display:flex;justify-content:space-between;font-size:.9rem;margin:.7rem 0 .35rem}
+.meter .h{display:flex;justify-content:space-between;gap:.6rem;font-size:.9rem;margin:.7rem 0 .35rem}
 .bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
 .bar div{height:100%;width:0;background:var(--violet);transition:width .4s}
-.meter p{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+.meter p,.note{color:var(--mut);font-size:.82rem;margin-top:.4rem}
 .build{list-style:none;font-size:.9rem;border-top:1px solid var(--line);padding-top:.8rem}
 .build li{display:flex;justify-content:space-between;gap:.6rem;padding:.2rem 0}
 .build li span:first-child{color:var(--mut);min-width:0;overflow-wrap:anywhere}
@@ -109,41 +132,85 @@ svg.pc .p.on{fill:rgba(109,61,240,.6);stroke:var(--violet-t)}
 .build button:hover{color:var(--err)}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:.9rem}
 .total strong{font-family:var(--display);font-size:2rem;color:var(--accent)}
-.share{background:var(--brand);color:#fff;border:1px solid var(--accent);font-weight:700;padding:.7rem;border-radius:8px}
-.share:hover{background:#2c0b8a}
-@media(max-width:900px){main{grid-template-columns:1fr}aside{position:static}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+.saveform{display:flex;gap:.5rem}
+.saveform input{flex:1;min-width:0}
+.saveform button{border:1px solid var(--accent);border-radius:8px;background:var(--raise);font-weight:700;padding:.5rem .8rem;font-size:.9rem}
+details.saved{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;font-size:.88rem}
+details.saved summary{cursor:pointer;color:var(--mut);font-weight:600}
+.saved li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--line);list-style:none}
+.saved li:last-child{border:0}
+.saved .nm{overflow-wrap:anywhere}
+.saved .btns{display:flex;gap:.35rem;flex:0 0 auto}
+.saved .btns button{border:1px solid var(--line);border-radius:6px;padding:.15rem .5rem;font-size:.8rem;color:var(--mut)}
+.saved .btns button:hover{color:var(--text);border-color:var(--accent)}
+footer{max-width:1280px;margin:0 auto;padding:1.5rem;border-top:1px solid var(--line);color:var(--mut);font-size:.9rem;display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+footer a{color:var(--mut)}
+footer a:hover{color:var(--text)}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,120%);background:var(--raise);border:1px solid var(--accent);color:var(--text);padding:.7rem 1.1rem;border-radius:10px;font-weight:600;font-size:.9rem;z-index:20;max-width:min(92vw,560px);transition:transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}.easy{width:calc(100% - 2rem)}}
+@media(max-width:600px){header{row-gap:.5rem}nav{width:100%;gap:.9rem;font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header><a class="logo" href="./">Butter<span>Fix</span></a><a class="back" href="./">Accueil</a></header>
+<a class="skip" href="#catalogue">Aller au catalogue de pièces</a>
+<header>
+  <a class="logo" href="./">Butter<span>Fix</span></a>
+  <nav aria-label="Navigation principale">
+    <a href="./">Accueil</a>
+    <a href="catalogue.html">Catalogue</a>
+    <a href="configurateur.html" aria-current="page">Configurateur</a>
+    <a href="#guide">Guide</a>
+  </nav>
+</header>
 <section class="intro">
   <h1>Monte ton PC, pièce par pièce</h1>
-  <p>Chaque choix est vérifié : socket, mémoire, format du boîtier, taille de la carte graphique et puissance de l’alimentation.</p>
+  <p>Chaque choix est vérifié : socket, mémoire, format du boîtier, taille de la carte graphique et puissance de l’alimentation. Ta configuration reste enregistrée dans ton navigateur et se partage par un lien.</p>
 </section>
+
 <section class="easy" aria-labelledby="easy-t">
   <h2 id="easy-t">Mode débutant</h2>
   <p>Indique ton budget et le jeu visé : on compose la config pour toi, puis tu peux tout modifier.</p>
   <div class="easy-grid">
-    <label>Budget (€)<input id="budget" type="number" min="400" step="50" value="1000"></label>
-    <label>Qualité visée<select id="q"><option>1080p standard</option><option selected>1080p élevé</option><option>1440p élevé</option><option>4K ultra</option></select></label>
-    <label>Carte graphique<select id="gb"><option value="all">Peu importe</option><option>Nvidia</option><option>AMD</option></select></label>
-    <label>Processeur<select id="cb"><option value="all">Peu importe</option><option>AMD</option><option>Intel</option></select></label>
-    <label>Boîtier<select id="box"><option value="all">Peu importe</option><option value="compact">Compact</option><option value="atx">ATX moyen tour</option></select></label>
-    <label>RAM minimum<select id="ramn"><option value="16">16 Go</option><option value="32">32 Go</option><option value="64">64 Go</option></select></label>
-    <label>Stockage minimum<select id="ston"><option value="500">500 Go</option><option value="1000">1 To</option><option value="2000">2 To</option></select></label>
-    <label class="chk"><input id="silent" type="checkbox"> Silencieux</label>
+    <label for="budget">Budget (€)<input id="budget" type="number" min="400" step="50" value="1000" inputmode="numeric"></label>
+    <label for="q">Qualité visée
+      <select id="q"><option>1080p standard</option><option selected>1080p élevé</option><option>1440p élevé</option><option>4K ultra</option></select>
+    </label>
+    <label for="gb">Carte graphique
+      <select id="gb"><option value="all">Peu importe</option><option>Nvidia</option><option>AMD</option></select>
+    </label>
+    <label for="cb">Processeur
+      <select id="cb"><option value="all">Peu importe</option><option>AMD</option><option>Intel</option></select>
+    </label>
+    <label for="box">Boîtier
+      <select id="box"><option value="all">Peu importe</option><option value="compact">Compact</option><option value="atx">ATX moyen tour</option></select>
+    </label>
+    <label for="ramn">RAM minimum
+      <select id="ramn"><option value="16">16 Go</option><option value="32">32 Go</option><option value="64">64 Go</option></select>
+    </label>
+    <label for="ston">Stockage minimum
+      <select id="ston"><option value="500">500 Go</option><option value="1000">1 To</option><option value="2000">2 To</option></select>
+    </label>
+    <label class="chk" for="silent"><input id="silent" type="checkbox"> Silencieux</label>
   </div>
   <button class="go" id="compose" type="button">Composer ma config</button>
-  <p id="easy-msg" role="status" aria-live="polite"></p>
+  <p id="easy-msg" role="status" aria-live="polite">Les prix sont indicatifs et non vérifiés en temps réel.</p>
 </section>
+
 <main>
-  <section aria-label="Catalogue">
-    <div class="tabs" id="tabs"></div>
+  <section aria-label="Catalogue de pièces" id="catalogue">
+    <div class="tabs" id="tabs" role="group" aria-label="Type de pièce"></div>
     <div class="tools" id="tools"></div>
     <div class="list" id="list"></div>
   </section>
+
   <aside aria-label="Résumé de la configuration">
+    <div class="viewbar">
+      <span>Vue du montage</span>
+      <button id="vtoggle" type="button" aria-pressed="false">Afficher la 3D</button>
+    </div>
     <svg class="pc" id="pcsvg" viewBox="0 0 220 170" role="img" aria-label="Schéma des pièces choisies">
       <rect id="v-case" class="p" x="10" y="8" width="200" height="154" rx="8"/>
       <rect id="v-mb" class="p" x="24" y="20" width="100" height="100" rx="4"/>
@@ -154,634 +221,829 @@ svg.pc .p.on{fill:rgba(109,61,240,.6);stroke:var(--violet-t)}
       <rect id="v-sto" class="p" x="140" y="24" width="56" height="16" rx="3"/>
       <rect id="v-psu" class="p" x="24" y="128" width="172" height="22" rx="3"/>
     </svg>
-    <div id="view3d" class="view3d"><p id="v3msg">Choisis des pièces pour voir ton PC en 3D. Glisse pour le faire tourner.</p></div>
+    <div id="view3d" class="view3d" aria-label="Vue 3D du montage"><p id="v3msg">Choisis des pièces pour voir ton PC en 3D. Glisse pour le faire tourner.</p></div>
     <div id="legend" class="legend"></div>
+
+    <div class="progress">
+      <div class="h"><span>Avancement</span><span id="prog-txt">0 / 8</span></div>
+      <div class="bar"><div id="prog-bar"></div></div>
+    </div>
+
     <div id="status" class="status" role="status" aria-live="polite"></div>
+
     <div>
       <div class="seg" role="group" aria-label="Résolution de jeu" id="res"></div>
+      <div class="seg" role="group" aria-label="Type d’utilisation" id="usage" style="margin-top:.4rem"></div>
       <div class="meter">
         <div class="h"><span>Goulot d’étranglement</span><strong id="bn-val">–</strong></div>
         <div class="bar"><div id="bn-bar"></div></div>
         <p id="bn-txt"></p>
+        <p class="note" id="bn-note"></p>
       </div>
     </div>
-    <div class="meter"><div class="h"><span>Consommation</span><strong id="pw">0 W</strong></div></div>
-    <ul class="build" id="build"></ul>
-    <div class="total"><span>Total estimé</span><strong id="total">0 €</strong></div>
-    <button class="share" id="share">Copier le lien de ma config</button>
+
+    <div class="meter">
+      <div class="h"><span>Consommation estimée</span><strong id="pw">0 W</strong></div>
+      <p class="note" id="pw-note"></p>
+    </div>
+
+    <ul class="build" id="build" aria-label="Pièces choisies"></ul>
+    <div class="total"><span>Total indicatif</span><strong id="total">0 €</strong></div>
+
+    <div class="actions">
+      <button class="share" id="share" type="button">Copier le lien de ma config</button>
+      <div class="saveform">
+        <label class="skip" for="savename">Nom de la configuration</label>
+        <input id="savename" type="text" maxlength="40" placeholder="Nom de la config">
+        <button id="save" type="button">Sauvegarder</button>
+      </div>
+      <p id="share-msg" role="status" aria-live="polite"></p>
+      <details class="saved" id="saved-wrap">
+        <summary>Mes configurations enregistrées (<span id="saved-n">0</span>)</summary>
+        <ul id="saved"></ul>
+      </details>
+    </div>
   </aside>
 </main>
-<section class="easy" id="opt" aria-labelledby="opt-t">
+
+<section class="easy" id="guide" aria-labelledby="opt-t">
   <h2 id="opt-t">Guide d’optimisation personnalisé</h2>
   <p>À partir des pièces que tu as choisies : réglages du BIOS, undervolt, USB, Windows, logiciels utiles et pilotes officiels.</p>
   <button class="go" id="mkguide" type="button">Générer mon guide</button>
   <div id="opt-out" role="region" aria-live="polite"></div>
 </section>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-// Catalogue ButterFix. Prix indicatifs en euros (à ajuster), scores = estimations relatives.
-// CPU : 100 = Ryzen 7 9800X3D en jeu. GPU : 100 = RTX 5090. Photos : images/<nom-du-produit>.webp
-function C(sock,rows){return rows.map(function(r,i){return{id:'c'+sock+i,n:r[0],p:r[1],w:r[2],s:r[3],sock:sock,sp:sock+' · '+r[4]+' cœurs'}})}
-function G(brand,grp,rows){return rows.map(function(r,i){return{id:'g'+grp.replace(/\W/g,'')+i,n:brand+' '+r[0],p:r[1],w:r[2],s:r[3],len:r[4],g:grp,sp:r[5]}})}
-function R(type,rows){return rows.map(function(r,i){return{id:'r'+type+i,n:r[0]+' '+type,p:r[1],w:r[2],type:type,g:type,sp:'Kit double canal'}})}
-function M(rows){return rows.map(function(r,i){return{id:'mx'+i,n:r[0],p:r[1],w:r[2],sock:r[3],ram:r[4],form:r[5],sp:r[3]+' · '+r[4]+' · '+({ATX:'ATX',mATX:'Micro-ATX',ITX:'Mini-ITX',EATX:'E-ATX'})[r[5]]}})}
 
-window.CAT={
-cpu:[].concat(
-C('AM4',[['Ryzen 5 3600',90,65,36,6],['Ryzen 5 3600X',100,95,38,6],['Ryzen 7 3700X',120,65,40,8],['Ryzen 7 3800X',130,105,41,8],['Ryzen 9 3900X',180,105,44,12],['Ryzen 9 3950X',250,105,46,16],
-['Ryzen 5 5500',80,65,44,6],['Ryzen 5 5600',100,65,50,6],['Ryzen 5 5600X',120,65,52,6],['Ryzen 5 5600GT',110,65,50,6],['Ryzen 7 5700X',150,65,55,8],['Ryzen 7 5700X3D',220,105,70,8],['Ryzen 7 5800X',160,105,58,8],['Ryzen 7 5800X3D',300,105,76,8],['Ryzen 9 5900X',230,105,60,12],['Ryzen 9 5950X',330,105,62,16]]),
-C('AM5',[['Ryzen 5 7500F',130,65,60,6],['Ryzen 5 7600',180,65,62,6],['Ryzen 5 7600X',200,105,66,6],['Ryzen 7 7700',250,65,70,8],['Ryzen 7 7700X',270,105,72,8],['Ryzen 7 7800X3D',380,120,88,8],['Ryzen 9 7900',300,65,70,12],['Ryzen 9 7900X',340,170,72,12],['Ryzen 9 7900X3D',420,120,84,12],['Ryzen 9 7950X',420,170,76,16],['Ryzen 9 7950X3D',550,120,90,16],
-['Ryzen 5 8600G',180,65,56,6],['Ryzen 7 8700G',270,65,66,8],
-['Ryzen 5 9600X',200,65,70,6],['Ryzen 7 9700X',290,65,76,8],['Ryzen 7 9800X3D',480,120,100,8],['Ryzen 7 9850X3D',520,120,104,8],['Ryzen 9 9900X',380,120,76,12],['Ryzen 9 9900X3D',560,120,92,12],['Ryzen 9 9950X',520,170,80,16],['Ryzen 9 9950X3D',680,170,96,16]]),
-C('LGA1200',[['Core i3-10100F',75,65,30,4],['Core i5-10400F',95,65,38,6],['Core i5-10600K',160,125,42,6],['Core i7-10700K',200,125,45,8],['Core i9-10900K',260,125,48,10],['Core i5-11400F',110,65,42,6],['Core i5-11600K',170,125,48,6],['Core i7-11700K',210,125,50,8],['Core i9-11900K',280,125,52,8]]),
-C('LGA1700',[['Core i3-12100F',90,60,45,4],['Core i5-12400F',130,65,52,6],['Core i5-12600K',190,125,62,10],['Core i7-12700K',250,125,66,12],['Core i9-12900K',330,125,70,16],
-['Core i5-13400F',180,65,58,10],['Core i5-13600K',270,125,74,14],['Core i7-13700K',340,125,80,16],['Core i9-13900K',450,125,86,24],
-['Core i3-14100F',110,60,47,4],['Core i5-14400F',190,65,58,10],['Core i5-14600K',290,125,77,14],['Core i7-14700K',380,125,82,20],['Core i9-14900K',500,125,88,24]]),
-C('LGA1851',[['Core Ultra 5 225F',180,65,66,10],['Core Ultra 5 245K',280,125,76,14],['Core Ultra 5 250K Plus',230,125,80,18],['Core Ultra 7 265K',340,125,82,20],['Core Ultra 7 270K Plus',330,125,86,24],['Core Ultra 9 285K',520,125,86,24]])
-),
-gpu:[].concat(
-G('Nvidia','RTX 50',[['RTX 5050 8 Go',260,130,13,230,'8 Go GDDR6'],['RTX 5060 8 Go',320,145,21,240,'8 Go GDDR7 · DLSS 4'],['RTX 5060 Ti 8 Go',400,180,26,245,'8 Go GDDR7'],['RTX 5060 Ti 16 Go',470,180,27,245,'16 Go GDDR7'],['RTX 5070 12 Go',620,250,37,300,'12 Go GDDR7'],['RTX 5070 Ti 16 Go',900,300,50,320,'16 Go GDDR7'],['RTX 5080 16 Go',1250,360,58,330,'16 Go GDDR7'],['RTX 5090 32 Go',3000,575,100,336,'32 Go GDDR7 · 4K extrême']]),
-G('Nvidia','RTX 40',[['RTX 4060 8 Go',300,115,18,245,'8 Go · DLSS 3'],['RTX 4060 Ti 8 Go',380,160,23,250,'8 Go'],['RTX 4070 12 Go',520,200,30,260,'12 Go'],['RTX 4070 Super 12 Go',620,220,36,300,'12 Go · 1440p'],['RTX 4070 Ti 12 Go',750,285,41,310,'12 Go'],['RTX 4070 Ti Super 16 Go',850,285,47,310,'16 Go'],['RTX 4080 16 Go',1000,320,53,310,'16 Go'],['RTX 4080 Super 16 Go',1100,320,54,310,'16 Go'],['RTX 4090 24 Go',2000,450,74,336,'24 Go · 4K']]),
-G('Nvidia','RTX 30',[['RTX 3050 8 Go',230,130,10,240,'8 Go'],['RTX 3060 12 Go',280,170,15,240,'12 Go · 1080p'],['RTX 3060 Ti 8 Go',330,200,21,240,'8 Go'],['RTX 3070 8 Go',380,220,24,250,'8 Go'],['RTX 3070 Ti 8 Go',420,290,26,270,'8 Go'],['RTX 3080 10 Go',500,320,34,285,'10 Go'],['RTX 3080 Ti 12 Go',600,350,39,285,'12 Go'],['RTX 3090 24 Go',800,350,40,313,'24 Go'],['RTX 3090 Ti 24 Go',900,450,45,330,'24 Go']]),
-G('Nvidia','RTX 20',[['RTX 2060 6 Go',190,160,12,230,'6 Go'],['RTX 2060 Super 8 Go',230,175,14,230,'8 Go'],['RTX 2070 8 Go',260,175,15,230,'8 Go'],['RTX 2070 Super 8 Go',300,215,17,250,'8 Go'],['RTX 2080 8 Go',330,215,19,265,'8 Go'],['RTX 2080 Super 8 Go',360,250,20,265,'8 Go'],['RTX 2080 Ti 11 Go',500,250,24,270,'11 Go']]),
-G('Nvidia','GTX 16',[['GTX 1650 4 Go',150,75,6,170,'4 Go · entrée de gamme'],['GTX 1650 Super 4 Go',160,100,8,200,'4 Go'],['GTX 1660 6 Go',170,120,8,230,'6 Go'],['GTX 1660 Super 6 Go',190,125,9,230,'6 Go'],['GTX 1660 Ti 6 Go',210,120,9,230,'6 Go']]),
-G('AMD','RX 9000',[['Radeon RX 9060 XT 8 Go',330,150,25,250,'8 Go GDDR6'],['Radeon RX 9060 XT 16 Go',400,160,26,250,'16 Go GDDR6'],['Radeon RX 9070 GRE 12 Go',520,220,32,290,'12 Go GDDR6'],['Radeon RX 9070 16 Go',600,220,40,300,'16 Go GDDR6'],['Radeon RX 9070 XT 16 Go',700,304,47,320,'16 Go · 1440p/4K']]),
-G('AMD','RX 7000',[['Radeon RX 7600 8 Go',250,165,17,240,'8 Go'],['Radeon RX 7600 XT 16 Go',320,190,20,270,'16 Go'],['Radeon RX 7700 XT 12 Go',400,245,29,280,'12 Go'],['Radeon RX 7800 XT 16 Go',520,263,34,267,'16 Go · qualité/prix'],['Radeon RX 7900 GRE 16 Go',560,260,38,280,'16 Go'],['Radeon RX 7900 XT 20 Go',700,315,44,320,'20 Go'],['Radeon RX 7900 XTX 24 Go',900,355,52,287,'24 Go']]),
-G('AMD','RX 6000',[['Radeon RX 6400 4 Go',150,53,3,170,'4 Go · sans alim. PCIe'],['Radeon RX 6500 XT 4 Go',150,107,5,190,'4 Go'],['Radeon RX 6600 8 Go',200,132,14,240,'8 Go'],['Radeon RX 6600 XT 8 Go',230,160,16,240,'8 Go'],['Radeon RX 6650 XT 8 Go',250,180,17,240,'8 Go'],['Radeon RX 6700 XT 12 Go',300,230,22,267,'12 Go'],['Radeon RX 6750 XT 12 Go',340,250,24,267,'12 Go'],['Radeon RX 6800 16 Go',380,250,28,267,'16 Go'],['Radeon RX 6800 XT 16 Go',450,300,33,267,'16 Go'],['Radeon RX 6900 XT 16 Go',520,300,35,267,'16 Go'],['Radeon RX 6950 XT 16 Go',600,335,38,267,'16 Go']]),
-G('AMD','RX 5000',[['Radeon RX 5500 XT 8 Go',160,130,7,240,'8 Go'],['Radeon RX 5600 XT 6 Go',190,150,12,240,'6 Go'],['Radeon RX 5700 8 Go',220,180,13,240,'8 Go'],['Radeon RX 5700 XT 8 Go',250,225,15,265,'8 Go']]),
-G('AMD','RX 500',[['Radeon RX 580 8 Go',120,185,6,240,'8 Go · entrée de gamme'],['Radeon RX 590 8 Go',140,225,7,245,'8 Go'] ])
-),
-ram:[].concat(
-R('DDR4',[['16 Go (2×8) 2666 MHz',70,15],['16 Go (2×8) 3000 MHz',75,15],['16 Go (2×8) 3200 MHz',80,15],['16 Go (2×8) 3600 MHz',90,15],['32 Go (2×16) 2666 MHz',130,15],['32 Go (2×16) 3200 MHz',140,15],['32 Go (2×16) 3600 MHz',150,15],['64 Go (2×32) 3200 MHz',280,20]]),
-R('DDR5',[['16 Go (2×8) 5200 MHz',110,15],['16 Go (2×8) 5600 MHz',120,15],['16 Go (2×8) 6000 MHz',130,15],['32 Go (2×16) 5200 MHz',190,15],['32 Go (2×16) 5600 MHz',200,15],['32 Go (2×16) 6000 MHz CL30',220,15],['32 Go (2×16) 6400 MHz',240,15],['64 Go (2×32) 5600 MHz',380,20],['64 Go (2×32) 6000 MHz',420,20],['64 Go (2×32) 6400 MHz',450,20],['96 Go (2×48) 6000 MHz',600,20],['128 Go (4×32) 5600 MHz',700,25]])
-),
-// Cartes mères ajoutées (en plus de celles déjà dans le configurateur)
-mb:M([['Carte mère B450 · ATX',95,25,'AM4','DDR4','ATX'],['Carte mère B550 · ATX',130,25,'AM4','DDR4','ATX'],['Carte mère X570 · ATX',170,30,'AM4','DDR4','ATX'],['Carte mère H510M · Micro-ATX',70,20,'LGA1200','DDR4','mATX'],['Carte mère B560M · Micro-ATX',100,20,'LGA1200','DDR4','mATX'],['Carte mère H610M DDR4 · Micro-ATX',90,20,'LGA1700','DDR4','mATX'],['Carte mère B760M DDR4 · Micro-ATX',110,20,'LGA1700','DDR4','mATX'],['Carte mère B760 DDR5 · ATX',150,25,'LGA1700','DDR5','ATX'],['Carte mère Z690 DDR5 · ATX',200,30,'LGA1700','DDR5','ATX'],
-['Carte mère Z790 DDR5 · ATX',260,35,'LGA1700','DDR5','ATX'],['Carte mère B650 · ATX',190,30,'AM5','DDR5','ATX'],['Carte mère B840 · Micro-ATX',110,25,'AM5','DDR5','mATX'],['Carte mère B850 · ATX',220,30,'AM5','DDR5','ATX'],['Carte mère X870E · ATX',400,35,'AM5','DDR5','ATX'],
-['Carte mère B860 · ATX',190,30,'LGA1851','DDR5','ATX'],
-['Carte mère A320M · Micro-ATX',55,20,'AM4','DDR4','mATX'],['Carte mère A520M · Micro-ATX',65,20,'AM4','DDR4','mATX'],['Carte mère B450M · Micro-ATX',85,20,'AM4','DDR4','mATX'],['Carte mère B450I · Mini-ITX',110,20,'AM4','DDR4','ITX'],['Carte mère B550M · Micro-ATX',100,25,'AM4','DDR4','mATX'],['Carte mère B550I · Mini-ITX',140,25,'AM4','DDR4','ITX'],['Carte mère X470 · ATX',130,28,'AM4','DDR4','ATX'],['Carte mère X570I · Mini-ITX',230,30,'AM4','DDR4','ITX'],
-['Carte mère A620M · Micro-ATX',90,25,'AM5','DDR5','mATX'],['Carte mère A620 · ATX',110,25,'AM5','DDR5','ATX'],['Carte mère B650M · Micro-ATX',140,28,'AM5','DDR5','mATX'],['Carte mère B650E · ATX',220,30,'AM5','DDR5','ATX'],['Carte mère B650I · Mini-ITX',230,30,'AM5','DDR5','ITX'],['Carte mère B850M · Micro-ATX',190,28,'AM5','DDR5','mATX'],['Carte mère B850I · Mini-ITX',260,30,'AM5','DDR5','ITX'],['Carte mère X670 · ATX',260,32,'AM5','DDR5','ATX'],['Carte mère X670E · ATX',330,35,'AM5','DDR5','ATX'],['Carte mère X870 · ATX',280,32,'AM5','DDR5','ATX'],['Carte mère X870I · Mini-ITX',400,32,'AM5','DDR5','ITX'],['Carte mère X870E · E-ATX',600,40,'AM5','DDR5','EATX'],
-['Carte mère H410M · Micro-ATX',60,20,'LGA1200','DDR4','mATX'],['Carte mère B460M · Micro-ATX',85,20,'LGA1200','DDR4','mATX'],['Carte mère H470 · ATX',110,22,'LGA1200','DDR4','ATX'],['Carte mère B560 · ATX',110,25,'LGA1200','DDR4','ATX'],['Carte mère Z490 · ATX',150,30,'LGA1200','DDR4','ATX'],['Carte mère Z590 · ATX',180,32,'LGA1200','DDR4','ATX'],
-['Carte mère B660M DDR4 · Micro-ATX',110,22,'LGA1700','DDR4','mATX'],['Carte mère B660 DDR4 · ATX',130,25,'LGA1700','DDR4','ATX'],['Carte mère B760 DDR4 · ATX',140,25,'LGA1700','DDR4','ATX'],['Carte mère Z690 DDR4 · ATX',190,30,'LGA1700','DDR4','ATX'],['Carte mère Z790 DDR4 · ATX',220,32,'LGA1700','DDR4','ATX'],['Carte mère H610M DDR5 · Micro-ATX',100,20,'LGA1700','DDR5','mATX'],['Carte mère B660M DDR5 · Micro-ATX',130,22,'LGA1700','DDR5','mATX'],['Carte mère B660 DDR5 · ATX',150,25,'LGA1700','DDR5','ATX'],['Carte mère B760M DDR5 · Micro-ATX',130,22,'LGA1700','DDR5','mATX'],['Carte mère B760I DDR5 · Mini-ITX',200,25,'LGA1700','DDR5','ITX'],['Carte mère Z790I DDR5 · Mini-ITX',330,32,'LGA1700','DDR5','ITX'],
-['Carte mère H810M · Micro-ATX',120,22,'LGA1851','DDR5','mATX'],['Carte mère B860M · Micro-ATX',150,25,'LGA1851','DDR5','mATX'],['Carte mère B860I · Mini-ITX',230,25,'LGA1851','DDR5','ITX'],['Carte mère Z890M · Micro-ATX',280,32,'LGA1851','DDR5','mATX'],['Carte mère Z890I · Mini-ITX',350,32,'LGA1851','DDR5','ITX'],['Carte mère Z890 · E-ATX',600,40,'LGA1851','DDR5','EATX'],['Carte mère Z890 · ATX',330,35,'LGA1851','DDR5','ATX']])
-};
+<footer>
+  <span>ButterFix · #buildwithus</span>
+  <span><a href="./">Accueil</a> · <a href="catalogue.html">Catalogue</a> · <a href="#guide">Guide</a></span>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
 
-var k=0;
-function ST(g,lab,w,sp,rows){return rows.map(function(r){return{id:'st'+(k++),n:lab+' '+r[0],cap:r[0],p:r[1],w:w,g:g,sp:sp}})}
-CAT.sto=[].concat(
-ST('HDD','HDD 3,5"',8,'3,5" · 7200 tr/min',[['1 To',45],['2 To',60],['4 To',95],['8 To',160]]),
-ST('SSD SATA','SSD SATA 2,5"',3,'2,5" · SATA 6 Gb/s',[['500 Go',45],['1 To',75],['2 To',140],['4 To',280]]),
-ST('SSD NVMe M.2','SSD NVMe PCIe 4.0',6,'M.2 NVMe · PCIe 4.0',[['500 Go',40],['1 To',70],['2 To',130],['4 To',280]]),
-ST('SSD NVMe M.2','SSD NVMe PCIe 5.0',8,'M.2 NVMe · PCIe 5.0',[['1 To',120],['2 To',200],['4 To',400]]));
-function CO(g,rows){return rows.map(function(r){return{id:'cl'+(k++),n:r[0],p:r[1],w:r[2],max:r[3],h:r[4],g:g,sp:r[5]}})}
-CAT.cool=[].concat(
-CO('Ventirad simple tour',[['Ventirad d’origine (fourni avec le processeur)',0,4,65,70,'65 W · 70 mm'],['Deepcool AK400',30,5,220,155,'220 W · 155 mm'],['Arctic Freezer 36',35,5,200,159,'200 W · 159 mm'],['Noctua NH-U12S',72,5,200,158,'200 W · 158 mm'],['Thermalright Assassin X 120 R SE',20,5,180,148,'180 W · 148 mm']]),
-CO('Ventirad double tour',[['Thermalright Peerless Assassin 120 SE',38,6,260,155,'260 W · 155 mm'],['Deepcool AK620',60,6,260,160,'260 W · 160 mm'],['Scythe Fuma 3',50,6,250,154,'250 W · 154 mm'],['be quiet! Dark Rock Pro 5',110,6,270,168,'270 W · 168 mm'],['Noctua NH-D15 G2',150,6,300,168,'300 W · 168 mm']]),
-CO('Ventirad low-profile',[['Thermalright AXP90-X47',22,4,90,47,'90 W · 47 mm'],['Thermalright AXP120-X67',30,4,120,67,'120 W · 67 mm'],['Noctua NH-L9x65',55,4,95,65,'95 W · 65 mm'],['Noctua NH-L12S',70,5,130,70,'130 W · 70 mm']]));
-[[120,45,150],[240,80,250],[280,100,280],[360,120,320],[420,150,350]].forEach(function(a){CAT.cool.push({id:'cl'+(k++),n:'Watercooling AIO '+a[0]+' mm',p:a[1],w:15,max:a[2],rad:a[0],g:'AIO '+a[0]+' mm',sp:'Radiateur '+a[0]+' mm · '+a[2]+' W'})});
-[[280,300],[360,350],[420,420]].forEach(function(a){CAT.cool.push({id:'cl'+(k++),n:'Kit watercooling custom '+a[0]+' mm',p:a[1],w:25,max:400,rad:a[0],g:'Watercooling custom',sp:'Boucle personnalisée · radiateur '+a[0]+' mm'})});
-function CO2(g,rows){return rows.map(function(r){return{id:'cl'+(k++),n:r[0],p:r[1],w:5,max:r[2],h:r[3],g:g,sp:r[2]+' W · '+r[3]+' mm'}})}
-CAT.cool=CAT.cool.concat(
-CO2('Ventirad simple tour',[['Deepcool AG400',20,180,150],['Deepcool AK500',45,240,164],['Thermalright Assassin King 120 SE',25,200,148],['Arctic Freezer 36 A-RGB',40,210,159],['Arctic Freezer 34 eSports DUO',35,210,157],['Cooler Master Hyper 212 Black Edition',35,180,159],['Cooler Master Hyper 212 Halo',40,180,159],['Noctua NH-U12A',110,220,158],['Noctua NH-U12S Redux',45,180,158],['Noctua NH-U9S',70,170,125],['be quiet! Pure Rock 2',40,150,155],['Scythe Mugen 6',45,200,154],['Endorfy Fera 5',25,150,154]]),
-CO2('Ventirad double tour',[['Thermalright Phantom Spirit 120 SE',40,260,155],['Thermalright Silver Soul 135',35,230,135],['Deepcool AK620 Zero Dark',65,260,160],['Deepcool Assassin IV',95,280,164],['Noctua NH-D15 chromax.black',100,250,165],['Noctua NH-D15S',95,200,160],['be quiet! Dark Rock Elite',110,280,168],['be quiet! Dark Rock Pro 4',90,250,163],['Corsair A115',100,270,164],['Corsair A500',75,250,167],['Endorfy Fortis 5',45,230,155],['Scythe Fuma 2 Rev.B',50,220,153]]),
-CO2('Ventirad low-profile',[['Noctua NH-L9i-17xx (Intel)',50,95,37],['Noctua NH-L9a-AM5 (AMD)',55,95,37],['Noctua NH-L12 Ghost S1',75,130,70],['Thermalright AXP90-X36',18,70,36],['Thermalright AXP90-X53',23,100,53],['be quiet! Shadow Rock LP',45,130,75],['Scythe Big Shuriken 3',45,100,69],['ID-Cooling IS-40X V3',15,130,40],['ID-Cooling IS-50X',20,130,50]]));
-var GO=['Ventirad simple tour','Ventirad double tour','Ventirad low-profile'];
-CAT.cool.forEach(function(x,i){x.o=GO.indexOf(x.g)<0?9:GO.indexOf(x.g);x.i=i});
-CAT.cool.sort(function(a,b){return a.o-b.o||a.i-b.i});
-function CS(g,forms,rows){return rows.map(function(r){return{id:'cs'+(k++),n:r[0],p:r[1],w:10,forms:forms,gpuMax:r[2],cpuH:r[3],rads:r[4]?r[4].split(',').map(Number):[],psu:r[5].split(','),g:g,sp:g+' · GPU '+r[2]+' mm max'}})}
-CAT['case']=[].concat(
-CS('Mini-ITX',['ITX'],[['Cooler Master NR200P',100,330,155,'240,280','SFX'],['Fractal Design Ridge',130,335,70,'','SFX']]),
-CS('Micro-ATX',['ITX','mATX'],[['Cooler Master MasterBox Q300L',60,360,159,'240','ATX'],['Fractal Design Pop Mini Air',80,405,170,'240,280','ATX']]),
-CS('ATX moyen tour',['ITX','mATX','ATX'],[['NZXT H5 Flow',100,365,165,'120,240,280','ATX'],['Corsair 4000D Airflow',95,360,170,'120,240,280,360','ATX'],['Lian Li Lancool 216',100,392,180,'240,280,360','ATX'],['Fractal Design North',150,355,170,'240,280,360','ATX'],['Lian Li O11 Dynamic EVO',165,420,167,'240,280,360','ATX'],['be quiet! Pure Base 500DX',100,369,190,'240,280,360','ATX']]),
-CS('E-ATX grand tour',['ITX','mATX','ATX','EATX'],[['Corsair 7000D Airflow',250,450,190,'120,240,280,360,420','ATX'],['Fractal Design Meshify 2 XL',230,549,185,'240,280,360,420','ATX'],['Phanteks Enthoo Pro 2',160,503,195,'240,280,360,420','ATX']]));
-CAT['case']=CAT['case'].concat(
-CS('Mini-ITX',['ITX'],[['Lian Li A4-H2O',110,322,55,'240','SFX'],['Fractal Design Terra',200,322,77,'','SFX'],['Ssupd Meshlicious',150,336,70,'280','SFX'],['Lian Li Q58',90,320,67,'','SFX']]),
-CS('Micro-ATX',['ITX','mATX'],[['Cooler Master NR400',55,346,166,'240','ATX'],['Thermaltake S100',60,330,170,'240','ATX'],['Lian Li Lancool 205M',60,365,163,'240,280','ATX'],['Deepcool CH360',90,320,180,'240,280','ATX']]),
-CS('ATX moyen tour',['ITX','mATX','ATX'],[['Corsair 3000D Airflow',70,360,170,'240,280,360','ATX'],['Corsair 5000D Airflow',170,420,170,'120,240,280,360','ATX'],['Corsair iCUE 5000X RGB',200,420,170,'240,280,360','ATX'],['NZXT H6 Flow',130,365,163,'240,280,360','ATX'],['NZXT H7 Flow',140,400,185,'240,280,360','ATX'],['NZXT H9 Flow',190,435,167,'240,280,360','ATX'],['Lian Li Lancool 215',95,384,176,'240,280,360','ATX'],['Lian Li O11 Vision',150,422,167,'240,280,360','ATX'],['Fractal Design Meshify 2',160,467,185,'240,280,360,420','ATX'],['Fractal Design Torrent',200,461,188,'240,280,360,420','ATX'],['Fractal Design Pop Air',90,405,170,'240,280,360','ATX'],['Phanteks Eclipse G360A',80,400,162,'240,280,360','ATX'],['Phanteks NV5',110,440,185,'240,280,360','ATX'],['Montech Air 903 Max',70,400,170,'240,280,360','ATX'],['Deepcool CC560',45,370,163,'240,280,360','ATX'],['Deepcool CH510',80,380,175,'240,280,360','ATX'],['Cooler Master MasterBox TD500 Mesh',90,410,165,'240,280,360','ATX'],['Cooler Master HAF 500',110,410,167,'240,280,360','ATX'],['Hyte Y60',200,422,180,'240,280,360','ATX'],['Thermaltake View 270 Plus',90,360,160,'240,280','ATX']]),
-CS('E-ATX grand tour',['ITX','mATX','ATX','EATX'],[['Lian Li O11 Dynamic XL',240,420,167,'240,280,360,420','ATX'],['Thermaltake Tower 900',230,400,190,'240,280,360,420','ATX'],['be quiet! Dark Base Pro 901',280,472,180,'240,280,360,420','ATX'],['Fractal Design Define 7 XL',250,491,185,'240,280,360,420','ATX'],['Cooler Master HAF 700',400,490,190,'240,280,360,420','ATX']]));
-var GC=['Mini-ITX','Micro-ATX','ATX moyen tour','E-ATX grand tour'];
-CAT['case'].forEach(function(x,i){x.o=GC.indexOf(x.g);x.i=i});
-CAT['case'].sort(function(a,b){return a.o-b.o||a.i-b.i});
-var PW={450:['Bronze'],550:['Bronze','Gold'],650:['Bronze','Gold'],750:['Bronze','Gold','Platinum'],850:['Gold','Platinum'],1000:['Gold','Platinum','Titanium'],1200:['Gold','Platinum','Titanium'],1600:['Platinum','Titanium']};
-CAT.psu=[];Object.keys(PW).forEach(function(wt){PW[wt].forEach(function(c){CAT.psu.push({id:'ps'+wt+c,n:'Alimentation '+wt+' W 80+ '+c,p:Math.round((25+wt*.1)*({Bronze:.9,Gold:1,Platinum:1.3,Titanium:1.6})[c]),cap:+wt,g:wt+' W',g2:'80+ '+c,sp:'80+ '+c+' · '+wt+' W'})})});
-// Vrais modèles de cartes mères par chipset (liste non exhaustive, noms à vérifier chez le revendeur)
-var MBL={
-'B450 · ATX':'MSI B450 TOMAHAWK MAX II|MSI B450 GAMING PLUS MAX|ASUS TUF GAMING B450-PLUS II|ASUS ROG STRIX B450-F GAMING II|Gigabyte B450 AORUS ELITE|Gigabyte B450 AORUS PRO|ASRock B450 Steel Legend|ASRock B450 Pro4',
-'B450M · Micro-ATX':'MSI B450M PRO-VDH MAX|MSI B450M MORTAR MAX|ASUS PRIME B450M-A II|Gigabyte B450M DS3H|ASRock B450M Steel Legend|ASRock B450M Pro4',
-'B550 · ATX':'MSI MAG B550 TOMAHAWK|MSI B550-A PRO|ASUS TUF GAMING B550-PLUS|ASUS ROG STRIX B550-F GAMING|Gigabyte B550 AORUS ELITE V2|Gigabyte B550 AORUS PRO|ASRock B550 Steel Legend|ASRock B550 Phantom Gaming 4',
-'B550M · Micro-ATX':'MSI MAG B550M MORTAR|MSI B550M PRO-VDH WIFI|ASUS TUF GAMING B550M-PLUS|ASUS PRIME B550M-A|Gigabyte B550M DS3H|Gigabyte B550M AORUS ELITE|ASRock B550M Pro4|ASRock B550M Steel Legend',
-'B550I · Mini-ITX':'ASUS ROG STRIX B550-I GAMING|Gigabyte B550I AORUS PRO AX|MSI MPG B550I GAMING EDGE WIFI|ASRock B550 Phantom Gaming-ITX/ax',
-'X570 · ATX':'ASUS TUF GAMING X570-PLUS|ASUS ROG STRIX X570-E GAMING|Gigabyte X570 AORUS ELITE|Gigabyte X570 AORUS MASTER|MSI MPG X570 GAMING PLUS|MSI MEG X570 UNIFY|ASRock X570 Taichi|ASRock X570 Steel Legend',
-'X470 · ATX':'MSI X470 GAMING PLUS MAX|ASUS TUF X470-PLUS GAMING|Gigabyte X470 AORUS GAMING 5 WIFI|ASRock X470 Master SLI',
-'A520M · Micro-ATX':'ASUS PRIME A520M-K|MSI A520M-A PRO|Gigabyte A520M DS3H|ASRock A520M-HDV',
-'A320M · Micro-ATX':'ASUS PRIME A320M-K|MSI A320M-A PRO|Gigabyte GA-A320M-S2H|ASRock A320M-HDV',
-'A620M · Micro-ATX':'ASUS PRIME A620M-A|MSI PRO A620M-E|Gigabyte A620M GAMING X|Gigabyte A620M S2H|ASRock A620M-HDV/M.2|ASRock A620M Pro RS WiFi',
-'A620 · ATX':'Gigabyte A620 AORUS ELITE AX',
-'B650 · ATX':'MSI MAG B650 TOMAHAWK WIFI|MSI PRO B650-S WIFI|ASUS TUF GAMING B650-PLUS WIFI|ASUS ROG STRIX B650-A GAMING WIFI|Gigabyte B650 AORUS ELITE AX|Gigabyte B650 GAMING X AX|ASRock B650 Steel Legend WiFi|ASRock B650 PG Lightning',
-'B650M · Micro-ATX':'MSI MAG B650M MORTAR WIFI|ASUS TUF GAMING B650M-PLUS WIFI|ASUS PRIME B650M-A WIFI II|Gigabyte B650M AORUS ELITE AX|Gigabyte B650M DS3H|ASRock B650M Pro RS WiFi|ASRock B650M PG Lightning',
-'B650E · ATX':'ASUS ROG STRIX B650E-F GAMING WIFI|Gigabyte B650E AORUS ELITE X AX ICE|ASRock B650E Steel Legend WiFi|ASRock B650E PG Riptide WiFi',
-'B650I · Mini-ITX':'ASUS ROG STRIX B650E-I GAMING WIFI|Gigabyte B650I AORUS ULTRA|MSI MPG B650I EDGE WIFI|ASRock B650E PG-ITX WiFi',
-'B850 · ATX':'MSI MAG B850 TOMAHAWK WIFI|MSI PRO B850-P WIFI|ASUS TUF GAMING B850-PLUS WIFI|ASUS ROG STRIX B850-A GAMING WIFI|Gigabyte B850 AORUS ELITE WIFI7|ASRock B850 Steel Legend WiFi',
-'B850M · Micro-ATX':'MSI MAG B850M MORTAR WIFI|ASUS TUF GAMING B850M-PLUS WIFI|ASUS PRIME B850M-A WIFI|Gigabyte B850M AORUS ELITE WIFI6E ICE|ASRock B850M Pro RS WiFi|ASRock B850M Steel Legend WiFi',
-'X670 · ATX':'Gigabyte X670 AORUS ELITE AX|MSI PRO X670-P WIFI|ASUS PRIME X670-P WIFI',
-'X670E · ATX':'ASUS ROG CROSSHAIR X670E HERO|ASUS ROG STRIX X670E-E GAMING WIFI|ASUS TUF GAMING X670E-PLUS WIFI|Gigabyte X670E AORUS MASTER|MSI MPG X670E CARBON WIFI|MSI MAG X670E TOMAHAWK WIFI|ASRock X670E Steel Legend',
-'X870 · ATX':'ASUS TUF GAMING X870-PLUS WIFI|Gigabyte X870 AORUS ELITE WIFI7|MSI MAG X870 TOMAHAWK WIFI|ASRock X870 Steel Legend WiFi',
-'X870E · ATX':'ASUS ROG STRIX X870E-E GAMING WIFI|ASUS ROG CROSSHAIR X870E HERO|Gigabyte X870E AORUS MASTER|MSI MPG X870E CARBON WIFI|ASRock X870E Nova WiFi',
-'X870E · E-ATX':'ASRock X870E Taichi',
-'X870I · Mini-ITX':'ASUS ROG STRIX X870-I GAMING WIFI|Gigabyte X870I AORUS PRO ICE|MSI MPG X870I EDGE TI WIFI',
-'H610M DDR4 · Micro-ATX':'ASUS PRIME H610M-K D4|MSI PRO H610M-E DDR4|Gigabyte H610M S2H V2 DDR4|ASRock H610M-HDV/M.2',
-'B660M DDR4 · Micro-ATX':'MSI MAG B660M MORTAR WIFI DDR4|ASUS TUF GAMING B660M-PLUS WIFI D4|ASUS PRIME B660M-A D4|Gigabyte B660M DS3H DDR4|Gigabyte B660M GAMING X DDR4|ASRock B660M Pro RS',
-'B760M DDR4 · Micro-ATX':'MSI PRO B760M-P DDR4|MSI MAG B760M MORTAR WIFI DDR4|ASUS PRIME B760M-A WIFI D4|ASUS TUF GAMING B760M-PLUS WIFI D4|Gigabyte B760M DS3H DDR4|Gigabyte B760M GAMING X DDR4|ASRock B760M Pro RS D4',
-'B760 DDR5 · ATX':'MSI MAG B760 TOMAHAWK WIFI|MSI PRO B760-P WIFI|ASUS TUF GAMING B760-PLUS WIFI|ASUS ROG STRIX B760-F GAMING WIFI|Gigabyte B760 AORUS ELITE AX|ASRock B760 Steel Legend WiFi',
-'B760M DDR5 · Micro-ATX':'MSI MAG B760M MORTAR WIFI|ASUS TUF GAMING B760M-PLUS WIFI|ASUS PRIME B760M-A WIFI|Gigabyte B760M AORUS ELITE AX|ASRock B760M Pro RS WiFi',
-'Z790 DDR5 · ATX':'ASUS ROG STRIX Z790-E GAMING WIFI|ASUS TUF GAMING Z790-PLUS WIFI|ASUS ROG MAXIMUS Z790 HERO|MSI MPG Z790 CARBON WIFI|MSI MAG Z790 TOMAHAWK WIFI|Gigabyte Z790 AORUS ELITE AX|Gigabyte Z790 AORUS MASTER|ASRock Z790 Steel Legend WiFi|ASRock Z790 PG Riptide',
-'Z690 DDR5 · ATX':'ASUS ROG STRIX Z690-E GAMING WIFI|MSI MAG Z690 TOMAHAWK WIFI|Gigabyte Z690 AORUS ELITE AX|ASRock Z690 Steel Legend',
-'B860 · ATX':'MSI MAG B860 TOMAHAWK WIFI|ASUS TUF GAMING B860-PLUS WIFI|ASUS ROG STRIX B860-F GAMING WIFI|Gigabyte B860 AORUS ELITE WIFI7|ASRock B860 Steel Legend WiFi',
-'B860M · Micro-ATX':'MSI MAG B860M MORTAR WIFI|ASUS TUF GAMING B860M-PLUS WIFI|ASUS PRIME B860M-A WIFI|Gigabyte B860M AORUS ELITE WIFI6E ICE|ASRock B860M Pro RS WiFi',
-'Z890 · ATX':'ASUS ROG STRIX Z890-E GAMING WIFI|ASUS ROG MAXIMUS Z890 HERO|ASUS TUF GAMING Z890-PLUS WIFI|MSI MPG Z890 CARBON WIFI|MSI MAG Z890 TOMAHAWK WIFI|Gigabyte Z890 AORUS ELITE WIFI7|Gigabyte Z890 AORUS MASTER|ASRock Z890 Steel Legend WiFi',
-'Z890 · E-ATX':'ASRock Z890 Taichi',
-'H510M · Micro-ATX':'ASUS PRIME H510M-K|MSI H510M-A PRO|Gigabyte H510M H|ASRock H510M-HDV',
-'B560M · Micro-ATX':'MSI MAG B560M MORTAR WIFI|ASUS TUF GAMING B560M-PLUS WIFI|Gigabyte B560M AORUS PRO|ASRock B560M Steel Legend',
-'Z590 · ATX':'ASUS ROG STRIX Z590-E GAMING WIFI|MSI MPG Z590 GAMING EDGE WIFI|Gigabyte Z590 AORUS ELITE AX|ASRock Z590 Steel Legend',
-'Z490 · ATX':'ASUS TUF GAMING Z490-PLUS|MSI MAG Z490 TOMAHAWK|Gigabyte Z490 AORUS ELITE|ASRock Z490 Steel Legend',
-'H410M · Micro-ATX':'ASUS PRIME H410M-K|MSI H410M PRO|Gigabyte H410M H V3|ASRock H410M-HVS',
-'B460M · Micro-ATX':'MSI MAG B460M MORTAR|ASUS TUF GAMING B460M-PLUS|Gigabyte B460M DS3H|ASRock B460M Pro4'
-};
-function mbTier(x){return /ROG|MAXIMUS|CROSSHAIR|MASTER|CARBON|Taichi|HERO|Nova|MEG|UNIFY|AORUS PRO|AORUS ULTRA|Phantom Gaming-ITX/.test(x)?1.5:/STRIX|AORUS ELITE|TOMAHAWK|MAG |Steel Legend|TUF|EDGE|GAMING X|MORTAR|Riptide|Pro4|Lightning/.test(x)?1.12:/PRIME|PRO |DS3H|HDV|S2H|Pro RS|GAMING PLUS|-K| H$|EAGLE|A-PRO/.test(x)?.88:1}
-CAT.mb.forEach(function(x,i){x.i=i});var SO=['AM4','AM5','LGA1200','LGA1700','LGA1851'];
-CAT.mb.sort(function(a,b){return SO.indexOf(a.sock)-SO.indexOf(b.sock)||a.p-b.p||a.i-b.i});
-var BRN=['Cooler Master','Fractal Design','be quiet!','Lian Li','Thermalright','Thermaltake','ID-Cooling','Noctua','Deepcool','Arctic','Scythe','Endorfy','Corsair','NZXT','Phanteks','Montech','Hyte','Ssupd'];
-function brandOf(n){for(var i=0;i<BRN.length;i++)if(n.indexOf(BRN[i])===0)return BRN[i];return n.split(' ')[0]}
-CAT.cool.forEach(function(x){if(!x.rad)x.g2=/origine/.test(x.n)?'Fourni':brandOf(x.n)});
-CAT['case'].forEach(function(x){x.g2=brandOf(x.n)});
-function byBrand(a,b){return a.o-b.o||(a.g2||'').localeCompare(b.g2||'')||a.i-b.i}
-CAT.cool.sort(byBrand);CAT['case'].sort(byBrand);
-</script>
-<script>
-// ---- Données : ajoute tes pièces ici. Champ optionnel img:"url" pour une photo. ----
-var CATS=[{k:'cpu',t:'Processeur'},{k:'mb',t:'Carte mère'},{k:'gpu',t:'Carte graphique'},{k:'ram',t:'Mémoire'},{k:'sto',t:'Stockage'},{k:'cool',t:'Refroidissement'},{k:'case',t:'Boîtier'},{k:'psu',t:'Alimentation'}];
-var D={
-cpu:[
-{id:'c1',n:'Core i3-10100F',p:75,w:65,sock:'LGA1200',s:35,sp:'LGA1200 · 4 cœurs'},
-{id:'c2',n:'Core i5-12400F',p:130,w:65,sock:'LGA1700',s:55,sp:'LGA1700 · 6 cœurs'},
-{id:'c3',n:'Core i5-13600K',p:290,w:125,sock:'LGA1700',s:82,sp:'LGA1700 · 14 cœurs'},
-{id:'c4',n:'Core i7-14700K',p:410,w:125,sock:'LGA1700',s:92,sp:'LGA1700 · 20 cœurs'},
-{id:'c5',n:'Ryzen 5 3600',p:85,w:65,sock:'AM4',s:45,sp:'AM4 · 6 cœurs'},
-{id:'c6',n:'Ryzen 5 5600X',p:135,w:65,sock:'AM4',s:60,sp:'AM4 · 6 cœurs'},
-{id:'c7',n:'Ryzen 7 5800X3D',p:280,w:105,sock:'AM4',s:85,sp:'AM4 · 3D V-Cache'},
-{id:'c8',n:'Ryzen 7 7800X3D',p:420,w:120,sock:'AM5',s:98,sp:'AM5 · 3D V-Cache'},
-{id:'c9',n:'Ryzen 7 9800X3D',p:490,w:120,sock:'AM5',s:100,sp:'AM5 · Gaming haut de gamme'}],
-mb:[
-{id:'m6',n:'MSI H510M-A PRO',p:70,w:20,sock:'LGA1200',ram:'DDR4',form:'mATX',sp:'LGA1200 · DDR4 · Micro-ATX'},
-{id:'m1',n:'MSI B450 TOMAHAWK MAX',p:95,w:25,sock:'AM4',ram:'DDR4',form:'ATX',sp:'AM4 · DDR4 · ATX'},
-{id:'m2',n:'Gigabyte B550 AORUS ELITE',p:130,w:25,sock:'AM4',ram:'DDR4',form:'ATX',sp:'AM4 · DDR4 · PCIe 4.0 · ATX'},
-{id:'m3',n:'ASUS TUF B650-PLUS WIFI',p:190,w:30,sock:'AM5',ram:'DDR5',form:'ATX',sp:'AM5 · DDR5 · WiFi · ATX'},
-{id:'m4',n:'ASUS PRIME H610M-D4',p:90,w:20,sock:'LGA1700',ram:'DDR4',form:'mATX',sp:'LGA1700 · DDR4 · Micro-ATX'},
-{id:'m5',n:'MSI MAG Z790 TOMAHAWK',p:260,w:35,sock:'LGA1700',ram:'DDR5',form:'ATX',sp:'LGA1700 · DDR5 · ATX'}],
-gpu:[
-{id:'g1',n:'Nvidia GTX 1650 4 Go',p:150,w:75,s:20,len:200,sp:'4 Go GDDR5 · entrée de gamme'},
-{id:'g2',n:'Nvidia RTX 3060 12 Go',p:290,w:170,s:50,len:240,sp:'12 Go GDDR6 · 1080p'},
-{id:'g3',n:'Nvidia RTX 4060 8 Go',p:330,w:115,s:62,len:245,sp:'8 Go · DLSS 3'},
-{id:'g4',n:'Nvidia RTX 4070 Super',p:650,w:220,s:85,len:300,sp:'12 Go GDDR6X · 1440p'},
-{id:'g5',n:'Nvidia RTX 4090 24 Go',p:1850,w:450,s:100,len:336,sp:'24 Go · 4K'},
-{id:'g6',n:'AMD Radeon RX 7800 XT',p:540,w:263,s:82,len:267,sp:'16 Go GDDR6 · rapport qualité/prix'}],
-ram:[
-{id:'r1',n:'16 Go (2×8) DDR4 3200',p:52,w:15,type:'DDR4',sp:'Kit double canal'},
-{id:'r2',n:'32 Go (2×16) DDR4 3600',p:79,w:15,type:'DDR4',sp:'DDR4 haute fréquence'},
-{id:'r3',n:'32 Go (2×16) DDR5 6000',p:125,w:15,type:'DDR5',sp:'Standard DDR5'},
-{id:'r4',n:'64 Go (2×32) DDR5 6400',p:230,w:20,type:'DDR5',sp:'Création et multitâche'}],
-sto:[
-{id:'s1',n:'SSD NVMe 500 Go',p:40,w:5,sp:'M.2 · rapide'},
-{id:'s2',n:'Crucial P3 1 To',p:70,w:6,sp:'M.2 · lecture 3500 Mo/s'},
-{id:'s3',n:'Samsung 990 PRO 2 To',p:175,w:8,sp:'M.2 · performances maximales'},
-{id:'s4',n:'Seagate Barracuda 4 To',p:95,w:8,sp:'Disque dur · stockage de masse'}],
-cool:[
-{id:'cl1',n:'Ventirad d’origine',p:25,w:4,max:65,sp:'Silencieux · jusqu’à 65 W'},
-{id:'cl2',n:'Thermalright Assassin 120',p:40,w:5,max:220,sp:'Double tour · jusqu’à 220 W'},
-{id:'cl3',n:'Watercooling AIO 240 mm',p:90,w:15,max:250,sp:'Liquide · jusqu’à 250 W'},
-{id:'cl4',n:'Watercooling AIO 360 mm',p:160,w:20,max:300,sp:'Liquide · jusqu’à 300 W'}],
-'case':[
-{id:'cs1',n:'Micro-ATX Mini Tower',p:75,w:8,forms:['mATX'],gpuMax:290,sp:'Micro-ATX · GPU 290 mm max'},
-{id:'cs2',n:'NZXT H5 Flow',p:110,w:10,forms:['ATX','mATX'],gpuMax:365,sp:'ATX · façade ventilée · GPU 365 mm'},
-{id:'cs3',n:'Corsair 4000D Airflow',p:95,w:10,forms:['ATX','mATX'],gpuMax:360,sp:'ATX · flux d’air · GPU 360 mm'},
-{id:'cs4',n:'Lian Li O11 Dynamic EVO',p:165,w:15,forms:['ATX','mATX'],gpuMax:420,sp:'ATX · double chambre · GPU 420 mm'}],
-psu:[
-{id:'p1',n:'MSI MAG 650W Bronze',p:70,cap:650,sp:'80+ Bronze'},
-{id:'p2',n:'Corsair RM750e 750W Gold',p:115,cap:750,sp:'80+ Gold · modulaire'},
-{id:'p3',n:'Seasonic Focus 850W Gold',p:145,cap:850,sp:'80+ Gold · 10 ans de garantie'}]
-};
-if(window.CAT){D.cpu=CAT.cpu;D.gpu=CAT.gpu;D.ram=CAT.ram;D.mb=CAT.mb;D.sto=CAT.sto;D.cool=CAT.cool;D['case']=CAT['case'];D.psu=CAT.psu}
-var BR={gn:[['ASUS',1.08],['MSI',1.05],['Gigabyte',1.03],['Zotac',.98],['Palit',.97],['PNY',.97],['Inno3D',.98]],
-ga:[['Sapphire',1.05],['PowerColor',1.02],['XFX',1],['ASRock',.99],['Gigabyte',1.03],['ASUS',1.08]],
-ram:[['Corsair Vengeance',1.1],['G.Skill Ripjaws',1],['Kingston Fury Beast',.97],['Crucial',.95],['TeamGroup T-Force',.93],['Patriot Viper',.92]],
-mb:[['ASUS',1.1],['MSI',1],['Gigabyte',1],['ASRock',.92]],
-hdd:[['Seagate Barracuda',1],['WD Blue',1.05],['Toshiba P300',.97]],
-sata:[['Samsung 870 EVO',1.15],['Crucial MX500',1],['WD Blue SA510',.95],['Kingston A400',.85]],
-n4:[['Samsung 990 EVO Plus',1.05],['WD_BLACK SN850X',1.2],['Crucial P3 Plus',.9],['Kingston NV3',.85],['Lexar NM790',.92]],
-n5:[['Crucial T705',1.2],['Samsung 9100 PRO',1.15],['WD_BLACK SN8100',1.1],['Corsair MP700 PRO',1.1]],
-aio:[['Arctic Liquid Freezer III',1],['Corsair iCUE',1.5],['Corsair Nautilus',.95],['NZXT Kraken',1.6],['Deepcool LS',.9],['MSI MAG CoreLiquid',1.1],['Thermalright Frozen Warframe',.85],['Cooler Master MasterLiquid',1.15],['be quiet! Pure Loop 2',1.2],['Lian Li Galahad II',1.5],['Fractal Design Lumen',1.2],['Thermaltake TH',1.1],['Endorfy Navis',.9],['ASUS ROG Ryuo',1.9]],
-cust:[['Alphacool',1],['EK',1.15],['Corsair Hydro X',1.2],['Bitspower',1.3],['Watercool',1.4],['Thermaltake Pacific',1.1]],
-psu:{Bronze:[['Corsair CX',1,'ATX','non modulaire',450,750],['Corsair CX-M',1.05,'ATX','semi-modulaire',450,750],['MSI MAG A-BN',.95,'ATX','non modulaire',450,750],['be quiet! System Power 10',1.05,'ATX','non modulaire',450,850],['Cooler Master MWE Bronze V2',.95,'ATX','non modulaire',450,750],['Thermaltake Smart BX1',.9,'ATX','non modulaire',450,750]],
-Gold:[['Corsair RMe',1,'ATX','full modulaire',650,1000],['Corsair RMx',1.15,'ATX','full modulaire',650,1200],['Seasonic Focus GX',1.1,'ATX','full modulaire',550,1000],['be quiet! Pure Power 12 M',1,'ATX','full modulaire',550,1200],['MSI MAG A-GL',.95,'ATX','full modulaire',650,1000],['ASUS TUF Gaming Gold',1.05,'ATX','full modulaire',550,1000],['Thermaltake Toughpower GF A3',1,'ATX','full modulaire',650,1000],['Cooler Master MWE Gold V2',.95,'ATX','full modulaire',650,1250],['NZXT C Gold',1.1,'ATX','full modulaire',650,1000],['Gigabyte P-GM',.92,'ATX','semi-modulaire',550,850],['Corsair SF-L',1.2,'SFX','full modulaire',650,850],['Cooler Master V SFX Gold',1.1,'SFX','full modulaire',650,850]],
-Platinum:[['Corsair HXi',1.2,'ATX','full modulaire',750,1500],['Seasonic Focus PX',1.15,'ATX','full modulaire',650,850],['Seasonic Prime PX',1.4,'ATX','full modulaire',750,1300],['be quiet! Straight Power 12',1.25,'ATX','full modulaire',750,1500],['ASUS ROG Thor II',1.5,'ATX','full modulaire',850,1600],['Thermaltake Toughpower PF3',1.15,'ATX','full modulaire',850,1650],['Cooler Master V Platinum',1.15,'ATX','full modulaire',850,1300],['Corsair SF Platinum',1.35,'SFX','full modulaire',750,1000]],
-Titanium:[['Corsair AXi',1.4,'ATX','full modulaire',1000,1600],['Seasonic Prime TX',1.3,'ATX','full modulaire',750,1600],['be quiet! Dark Power 13',1.35,'ATX','full modulaire',750,1000],['ASUS ROG Thor Titanium',1.5,'ATX','full modulaire',1000,1600]]}};
-function mk(it,list,nm,lab){it.vl=lab;it.vs=list.map(function(b){var v={};for(var k in it)if(k!=='vs')v[k]=it[k];v.id=it.id+'-'+slug(b[0]);v.base=it.id;v.n=nm(b[0],it,b);v.p=Math.round(it.p*b[1]);if(b[2])v.ptype=b[2];return v})}
-D.gpu.forEach(function(g){mk(g,/^Nvidia/.test(g.n)?BR.gn:BR.ga,function(b,i){return b+' '+i.n})});
-D.ram.forEach(function(r){mk(r,BR.ram,function(b,i){return b+' '+i.n})});
-D.mb.forEach(function(m){var k=m.n.replace('Carte mère ',''),l=MBL[k];
-  if(l)mk(m,l.split('|').map(function(x){return[x,mbTier(x)]}),function(b){return b},'modèles');
-  else mk(m,BR.mb,function(b){return b+' '+k})});
-D.sto.forEach(function(x){mk(x,BR[x.g==='HDD'?'hdd':x.g==='SSD SATA'?'sata':/5\.0/.test(x.n)?'n5':'n4'],function(b,i){return b+' '+i.cap},'modèles')});
-D.cool.forEach(function(x){if(x.rad)mk(x,x.g==='Watercooling custom'?BR.cust:BR.aio,function(b,i){return b+' '+i.n.replace('Watercooling ','').replace('Kit watercooling ','Kit ')},'marques')});
-D.psu.forEach(function(x){var c=x.g2.replace('80+ ',''),l=BR.psu[c].filter(function(a){return x.cap>=a[4]&&x.cap<=a[5]});
-  if(l.length)mk(x,l,function(b,i,r){return b+' '+i.cap+' W · '+r[3]},'modèles');else x.vs=null});
-D.psu=D.psu.filter(function(x){return x.vs});
-function slug(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-var opened={},filt2={},filt={},q="",sortBy="",RES={'1080p':1.0,'1440p':1.25,'4K':1.6}, res='1080p', tab='cpu', S={};
-var $=function(i){return document.getElementById(i)};
-function fmt(n){return n.toLocaleString('fr-FR')+' €'}
-function power(st){var t=0;for(var k in st){if(st[k]&&st[k].w)t+=st[k].w}return t}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="catalog.js" defer></script>
+<script defer>
+(function(){
+'use strict';
+var toasts=[];
+function toast(msg){
+  var t=document.getElementById('toast');
+  if(!t)return;
+  t.textContent=msg;t.className='show';
+  clearTimeout(toasts[0]);
+  toasts[0]=setTimeout(function(){t.className=''},3200);
+}
+function boot(){
+  if(!window.BF){
+    var s=document.getElementById('status');
+    if(s){s.className='status bad';s.innerHTML='<b>Catalogue indisponible</b>Le fichier catalog.js n’a pas pu être chargé. Recharge la page.'}
+    return;
+  }
+  var BF=window.BF, CAT=BF.CAT, D=BF.D, fmt=BF.fmt;
+  var CATS=[{k:'cpu',t:'Processeur',ico:'CPU'},{k:'mb',t:'Carte mère',ico:'CM'},{k:'gpu',t:'Carte graphique',ico:'GPU'},
+    {k:'ram',t:'Mémoire',ico:'RAM'},{k:'sto',t:'Stockage',ico:'SSD'},{k:'cool',t:'Refroidissement',ico:'COOL'},
+    {k:'case',t:'Boîtier',ico:'BOÎT'},{k:'psu',t:'Alimentation',ico:'ALIM'}];
+  var BLABEL={cpu:'processeur',mb:'carte mère',ram:'mémoire',gpu:'carte graphique',sto:'stockage',cool:'refroidissement',case:'boîtier',psu:'alimentation'};
+  var LS='butterfix.builds.v1', LSC='butterfix.current.v1';
+  var opened={},filt={},filt2={},q='',sortBy='',res='1080p',usage='jeu',tab='cpu',S={};
 
-// ---- Règles de compatibilité : chacune renvoie {cats, msg} ou rien ----
-function problems(st){
-  var o=[],c=st.cpu,m=st.mb,r=st.ram,g=st.gpu,cs=st['case'],cl=st.cool,ps=st.psu,w=power(st);
-  if(c&&m&&c.sock!==m.sock)o.push({cats:['cpu','mb'],msg:'Socket '+c.sock+' ≠ '+m.sock});
-  if(m&&r&&m.ram!==r.type)o.push({cats:['mb','ram'],msg:'Carte mère '+m.ram+', mémoire '+r.type});
-  if(m&&cs&&cs.forms.indexOf(m.form)<0)o.push({cats:['mb','case'],msg:'Carte mère '+m.form+' trop grande pour ce boîtier'});
-  if(g&&cs&&g.len>cs.gpuMax)o.push({cats:['gpu','case'],msg:'Carte graphique de '+g.len+' mm, boîtier limité à '+cs.gpuMax+' mm'});
-  if(c&&cl&&cl.max<c.w)o.push({cats:['cool','cpu'],msg:'Refroidissement limité à '+cl.max+' W, processeur à '+c.w+' W'});
-  if(cl&&cs&&cl.h&&cl.h>cs.cpuH)o.push({cats:['cool','case'],msg:'Ventirad de '+cl.h+' mm, boîtier limité à '+cs.cpuH+' mm'});
-  if(cl&&cs&&cl.rad&&cs.rads.indexOf(cl.rad)<0)o.push({cats:['cool','case'],msg:'Radiateur '+cl.rad+' mm non pris en charge par ce boîtier'});
-  if(ps&&cs&&ps.ptype&&cs.psu.indexOf(ps.ptype)<0)o.push({cats:['psu','case'],msg:'Ce boîtier n’accepte pas une alimentation '+ps.ptype});
-  if(ps&&ps.cap<w)o.push({cats:['psu'],msg:'Alimentation de '+ps.cap+' W pour '+w+' W'});
-  return o;
-}
-function warnings(st){
-  var w=power(st),ps=st.psu,o=[];
-  if(ps&&ps.cap>=w&&ps.cap<w*1.25)o.push('Alimentation juste : visez '+(Math.ceil(w*1.25/50)*50)+' W');
-  return o;
-}
-function reason(cat,item){
-  var t={};for(var k in S)t[k]=S[k];t[cat]=item;
-  var p=problems(t);
-  for(var i=0;i<p.length;i++){if(p[i].cats.indexOf(cat)>=0)return p[i].msg}
-  return null;
-}
+  function $(id){return document.getElementById(id)}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function storage(fn,fallback){try{return fn()}catch(e){return fallback}}
 
-// ---- Goulot d’étranglement : le CPU bride-t-il le GPU, selon la résolution ? ----
-function bottleneck(){
-  var c=S.cpu,g=S.gpu;
-  if(!c||!g)return {v:null,txt:'Choisissez un processeur et une carte graphique (avec sa marque).'};
-  var need=30+0.7*g.s,ratio=c.s*RES[res]/need;
-  if(ratio<0.95){var p=Math.round((1-ratio)*100);return {v:p,s:'CPU',txt:'Le processeur limite la carte graphique en '+res+' : environ '+p+' % de ses performances ne seront pas exploitées.'}}
-  var u=Math.max(0,Math.round((1-1/ratio)*100));
-  if(ratio<=1.35)return {v:u,s:'GPU',txt:'Bon équilibre en '+res+'. La carte graphique reste légèrement le facteur limitant, ce qui est normal en jeu.'};
-  return {v:u,s:'GPU',txt:'La carte graphique limite : le processeur est sous-exploité d’environ '+u+' % en '+res+'. Normal en jeu, mais une carte plus puissante serait mieux exploitée.'};
-}
+  // ---------- Sélection, encodage et décodage ----------
+  function selIds(){return CATS.map(function(c){return S[c.k]?S[c.k].id:''})}
+  function encode(){return encodeURIComponent(selIds().join(','))}
+  function findItem(cat,id){
+    if(!id)return null;
+    var bases=D[cat]||[];
+    for(var i=0;i<bases.length;i++){
+      if(bases[i].id===id)return bases[i];
+      var vs=bases[i].vs||[];
+      for(var j=0;j<vs.length;j++)if(vs[j].id===id)return vs[j];
+    }
+    return null;
+  }
+  function decode(str){
+    var out={sel:{},found:0,unknown:0},ids=[];
+    try{ids=decodeURIComponent(str).split(',')}catch(e){ids=str.split(',')}
+    CATS.forEach(function(c,i){
+      var id=(ids[i]||'').trim();
+      if(!id)return;
+      var it=findItem(c.k,id);
+      if(it){out.sel[c.k]=it;out.found++}else out.unknown++;
+    });
+    return out;
+  }
+  function persist(){
+    storage(function(){localStorage.setItem(LSC,JSON.stringify({ids:selIds(),res:res,usage:usage}))});
+  }
+  function restore(){
+    var raw=storage(function(){return localStorage.getItem(LSC)},null);
+    if(!raw)return false;
+    try{
+      var d=JSON.parse(raw);
+      if(d.res&&BF.RES[d.res])res=d.res;
+      if(d.usage==='creation'||d.usage==='jeu')usage=d.usage;
+      var r=decode((d.ids||[]).join(','));
+      if(r.found){S=r.sel;return true}
+    }catch(e){}
+    return false;
+  }
 
-// ---- Mode débutant : compose une config selon budget, qualité et restrictions ----
-var QUAL={'1080p standard':{r:'1080p',min:15,cap:24,c:40},'1080p élevé':{r:'1080p',min:26,cap:40,c:50},'1440p élevé':{r:'1440p',min:37,cap:58,c:55},'4K ultra':{r:'4K',min:50,cap:101,c:55}};
-function opts(cat){var o=[];D[cat].forEach(function(it){if(it.vs)o=o.concat(it.vs);else o.push(it)});return o.sort(function(a,b){return a.p-b.p})}
-function okWith(T,cat,it){var t={};for(var k in T)t[k]=T[k];t[cat]=it;return !problems(t).some(function(p){return p.cats.indexOf(cat)>=0})}
-function gbOf(it){var m=(it.cap||it.n).match(/(\d+)\s*(To|Go)/);return m?(m[2]==='To'?m[1]*1000:+m[1]):0}
-function pick(T,cat,f){return opts(cat).filter(function(it){return f(it)&&okWith(T,cat,it)})[0]||null}
-function sum(T){var t=0;for(var k in T)if(T[k])t+=T[k].p;return t}
-function build(g,o){
-  var T={gpu:g},q=QUAL[o.q],need=30+0.7*g.s;
-  T.cpu=pick(T,'cpu',function(c){return(o.cb==='AMD'?/^Ryzen/.test(c.n):o.cb==='Intel'?/^Core/.test(c.n):true)&&c.s>=q.c&&c.s*RES[q.r]/need>=1});if(!T.cpu)return null;
-  T.mb=pick(T,'mb',function(m){return !/A320|H410/.test(m.n)&&(o.box!=='compact'||m.form==='mATX')});if(!T.mb)return null;
-  T.ram=pick(T,'ram',function(r){return gbOf(r)>=o.ram});if(!T.ram)return null;
-  T['case']=pick(T,'case',function(c){return o.box==='compact'?(c.g==='Mini-ITX'||c.g==='Micro-ATX'):o.box==='atx'?c.g==='ATX moyen tour':true});if(!T['case'])return null;
-  T.cool=pick(T,'cool',function(c){if(/origine|low-profile/.test(c.n+c.g)||c.g==='Watercooling custom')return false;return o.silent?/double tour|AIO (240|280|360|420)/.test(c.g):true});if(!T.cool)return null;
-  T.sto=pick(T,'sto',function(s){return s.g==='SSD NVMe M.2'&&gbOf(s)>=o.sto});if(!T.sto)return null;
-  var w=power(T);T.psu=pick(T,'psu',function(p){return p.cap>=Math.ceil(w*1.25)});if(!T.psu)return null;
-  return T;
-}
-function plan(o){
-  var q=QUAL[o.q],best=null,min=null;
-  var gs=opts('gpu').filter(function(g){return g.s>=q.min&&g.s<=q.cap&&(o.gb==='all'||g.n.indexOf(o.gb)>=0)});
-  for(var i=gs.length-1;i>=0;i--){var T=build(gs[i],o);if(!T)continue;var t=sum(T);if(min===null||t<min)min=t;if(!best&&t<=o.b)best=T}
-  if(best){ // le budget restant améliore la RAM, puis le stockage
-    [['ram',32,'ram'],['sto',1000,'sto'],['sto',2000,'sto']].forEach(function(u){
-      if(u[0]==='ram'&&o.ram>=32)return;
-      var n=pick(best,u[0],function(it){return gbOf(it)>=u[1]&&(u[0]!=='sto'||it.g==='SSD NVMe M.2')});
-      if(!n||gbOf(n)<=gbOf(best[u[0]]))return;
-      var t={};for(var k in best)t[k]=best[k];t[u[0]]=n;
-      if(sum(t)<=o.b&&!problems(t).length)best=t;
+  // ---------- Compatibilité ----------
+  function reason(cat,item){
+    var t={};for(var k in S)t[k]=S[k];
+    t[cat]=item;
+    var p=BF.problems(t);
+    for(var i=0;i<p.length;i++)if(p[i].cats.indexOf(cat)>=0)return p[i];
+    return null;
+  }
+  function priceOf(it){
+    if(it.vs&&it.vs.length)return Math.min.apply(null,it.vs.map(function(v){return v.p}));
+    return it.p;
+  }
+
+  // ---------- Catalogue affiché ----------
+  function drawTabs(){
+    var box=$('tabs');box.innerHTML='';
+    CATS.forEach(function(c){
+      var b=el('button','tab');
+      b.type='button';
+      b.setAttribute('aria-current',c.k===tab?'true':'false');
+      b.appendChild(el('i',S[c.k]?'done':''));
+      b.appendChild(document.createTextNode(c.t));
+      b.onclick=function(){tab=c.k;drawTabs();drawTools();drawList()};
+      box.appendChild(b);
     });
   }
-  return {T:best,min:min,total:best?sum(best):0};
-}
-function compose(){
-  var o={q:$('q').value,b:+$('budget').value,gb:$('gb').value,cb:$('cb').value,box:$('box').value,ram:+$('ramn').value,sto:+$('ston').value,silent:$('silent').checked};
-  var r=plan(o),m=$('easy-msg');
-  if(!r.T){m.textContent=r.min===null?'Aucune configuration compatible avec ces restrictions : essaie d’en retirer une.':'Avec ces critères, il faut au minimum environ '+fmt(r.min)+'.';return}
-  S={};for(var k in r.T)S[k]=r.T[k];res=QUAL[o.q].r;
-  m.textContent='Configuration composée : '+fmt(r.total)+' sur '+fmt(o.b)+'. Il te reste '+fmt(o.b-r.total)+'. Tu peux tout modifier dans le catalogue ci-dessous.';
-  drawRes();drawTabs();drawList();update();
-}
-
-// ---- Rendu 3D réaliste (three.js) : éclairage PBR, ombres, ventilateurs, ailettes ----
-var V3=null;
-function init3D(){
-  if(V3!==null)return V3;
-  try{
-    var el=$('view3d');if(!window.THREE||!el)return(V3=false);
-    var w=el.clientWidth||340,h=250;
-    var r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.setSize(w,h);
-    r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
-    el.appendChild(r.domElement);
-    var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,w/h,1,600);
-    try{var pm=new THREE.PMREMGenerator(r),es=new THREE.Scene();
-      es.add(new THREE.Mesh(new THREE.BoxGeometry(120,120,120),new THREE.MeshBasicMaterial({color:0x2b2150,side:THREE.BackSide})));
-      [[0,50,0,70,2,70,0xffffff],[-55,0,10,2,50,50,0xb89cff],[55,5,25,2,40,40,0xffe9d6]].forEach(function(p){var m=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),new THREE.MeshBasicMaterial({color:p[6]}));m.position.set(p[0],p[1],p[2]);es.add(m)});
-      sc.environment=pm.fromScene(es,.03).texture}catch(x){}
-    sc.add(new THREE.HemisphereLight(0xc4a0ff,0x120a24,.5));
-    var dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(35,55,70);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);dl.shadow.bias=-.0005;
-    var sh=dl.shadow.camera;sh.left=-50;sh.right=50;sh.top=50;sh.bottom=-50;sh.near=1;sh.far=220;sc.add(dl);
-    var g=new THREE.Group();sc.add(g);g.rotation.y=-.6;
-    var drag=false,lx=0,auto=true,c2=r.domElement;
-    c2.onpointerdown=function(e){drag=true;lx=e.clientX;auto=false;try{c2.setPointerCapture(e.pointerId)}catch(x){}};
-    c2.onpointermove=function(e){if(drag){g.rotation.y=Math.max(-1.5,Math.min(1.5,g.rotation.y+(e.clientX-lx)*.01));lx=e.clientX}};
-    c2.onpointerup=function(){drag=false};
-    (function loop(){requestAnimationFrame(loop);if(auto)g.rotation.y=-.6+Math.sin(Date.now()/2800)*.25;r.render(sc,cam)})();
-    el.style.display='block';$('pcsvg').style.display='none';
-    V3={g:g,cam:cam};buildLegend();
-    return V3;
-  }catch(e){return(V3=false)}
-}
-var CN=null;
-function mat(col,ex){var o=Object.assign({color:col,roughness:.5,metalness:.3},ex||{});delete o.ns;delete o.nt;return new THREE.MeshStandardMaterial(o)}
-function tag(m,ex){if(ex&&(ex.ns||ex.nt))return;if(m.material&&m.material.emissive)m.userData={cat:CN,e0:[m.material.emissive.getHex(),m.material.emissiveIntensity]}}
-function put(g,m,x,y,z,ex){tag(m,ex);m.position.set(x,y,z);m.castShadow=m.receiveShadow=!(ex&&ex.ns);g.add(m);return m}
-function bx(g,x,y,z,w,h,d,col,ex){return put(g,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(col,ex)),x,y,z,ex)}
-function rb(g,x,y,z,w,h,d,col,rad,ex){ // boîte à coins arrondis
-  var s=new THREE.Shape(),a=w/2,b=h/2,r=Math.min(rad,a,b),P=Math.PI;
-  s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.absarc(a-r,-b+r,r,-P/2,0,false);s.lineTo(a,b-r);s.absarc(a-r,b-r,r,0,P/2,false);s.lineTo(-a+r,b);s.absarc(-a+r,b-r,r,P/2,P,false);s.lineTo(-a,-b+r);s.absarc(-a+r,-b+r,r,P,P*1.5,false);
-  var geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:6});geo.translate(0,0,-d/2);
-  return put(g,new THREE.Mesh(geo,mat(col,ex)),x,y,z,ex);
-}
-function cyl(g,x,y,z,rad,len,col,ex){var m=put(g,new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,28),mat(col,Object.assign({roughness:.4,metalness:.5},ex||{}))),x,y,z,ex);m.rotation.x=Math.PI/2;return m}
-function tube(g,pts,col){var c=new THREE.CatmullRomCurve3(pts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2])}));var m=new THREE.Mesh(new THREE.TubeGeometry(c,24,.55,8,false),mat(col,{roughness:.6}));m.castShadow=true;tag(m);g.add(m)}
-function fan(g,x,y,z,col){ // ventilateur 120 mm, axe dirigé vers l'avant du boîtier
-  var f=new THREE.Group();f.position.set(x,y,z);f.rotation.y=Math.PI/2;
-  bx(f,0,0,0,12,12,2.5,0x0f0d16);
-  var rg=new THREE.Mesh(new THREE.TorusGeometry(5.2,.22,8,36),mat(col,{emissive:col,emissiveIntensity:.9}));rg.position.z=1.3;tag(rg);f.add(rg);
-  cyl(f,0,0,1.2,1.7,1,0x1a1722);
-  for(var i=0;i<9;i++){var a=i*Math.PI*2/9,b=bx(f,Math.cos(a)*3.3,Math.sin(a)*3.3,1.1,3.2,1.5,.12,0x191620,{ns:1});b.rotation.z=a}
-  g.add(f);
-}
-function tower(g,x,y,z,w,h,th){ // pile d'ailettes + plaque supérieure
-  for(var i=0;i<24;i++)bx(g,x,y-h/2+i*h/23,z,w,.1,th,0xb4bacb,{metalness:.9,roughness:.25});
-  bx(g,x,y,z+th/2+.15,w,h,.3,0x1a1722,{metalness:.6,roughness:.35});
-  bx(g,x,y,z-th/2+.4,w-.6,3.6,.8,0xb87333,{metalness:.9,roughness:.3});
-}
-function render3D(){
-  var v=init3D();if(!v)return;
-  var g=v.g,n=0;CN='case';for(var k in S)if(S[k])n++;
-  $('v3msg').style.display=n?'none':'block';
-  while(g.children.length){var c=g.children.pop();c.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
-  var cs=S['case'],mb=S.mb,gp=S.gpu,cl=S.cool,rm=S.ram,ps=S.psu,st=S.sto;
-  var SZ={'Mini-ITX':[36,38,24],'Micro-ATX':[42,44,24],'ATX moyen tour':[47,49,24],'E-ATX grand tour':[54,57,26]};
-  var d=cs?SZ[cs.g]:SZ['ATX moyen tour'],L=d[0],H=d[1],D=d[2],ACC=0xb8a4ff;
-  v.cam.position.set(0,H*.12,Math.max(L,H*1.15)*1.85);v.cam.lookAt(0,-1,0);
-  var fl=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(L,H)*.9,Math.max(L,H)*.9,.4,48),mat(0x0d0a16,{roughness:.9,metalness:0}));fl.position.y=-H/2-.4;fl.receiveShadow=true;g.add(fl);
-  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L,H,D)),new THREE.LineBasicMaterial({color:ACC,transparent:true,opacity:cs?.9:.3})));
-  bx(g,0,0,-D/2+.1,L,H,.2,0x15121f,{transparent:true,opacity:cs?1:.35,nt:1});
-  bx(g,0,-H/2,0,L,.3,D,0x14111d,{nt:1});bx(g,0,H/2,0,L,.3,D,0x14111d,{nt:1});
-  bx(g,0,0,D/2,L,H,.1,0x6d3df0,{transparent:true,opacity:cs?.07:.03,metalness:0,ns:1});
-  var pl=new THREE.PointLight(0x6d3df0,1,80);pl.position.set(0,0,5);g.add(pl);
-  var z0=-D/2+.4,f=mb?mb.form:'ATX',mw=f==='ITX'?17:f==='EATX'?30.5:24.4,mh=f==='EATX'?33:f==='ATX'?30.5:f==='ITX'?17:24.4;
-  var mx=-L/2+2.5+mw/2,my=H/2-2.5-mh/2,cx=mx-2,cy=my+mh/2-9,gt=gp?(gp.s<20?2.2:gp.s<40?3.5:gp.s<70?4.5:5.5):4,gy=Math.max(my-mh*.12,-H/2+8.6+gt/2+1);
-  if(cs){var nf=cs.g==='Mini-ITX'?1:cs.g==='Micro-ATX'?2:3;for(var i=0;i<nf;i++)fan(g,L/2-1.5,H/2-7.5-i*12.6,0,ACC);fan(g,-L/2+1.5,cy+1,0,0x6d3df0)}
-  CN='mb';if(mb){
-    var PC={ASUS:0x23232d,MSI:0x2b1717,Gigabyte:0x1b2332,ASRock:0x1a2a2a},pc=0x1c1c26;for(var b in PC)if(mb.n.indexOf(b)===0)pc=PC[b];
-    bx(g,mx,my,z0+.1,mw,mh,.2,pc);
-    bx(g,mx-mw/2+2.2,my+mh/2-5,z0+1.3,3.5,10,2.2,0x3a3a48,{metalness:.7,roughness:.3});bx(g,mx-2,my+mh/2-1.8,z0+1.3,10,3.2,2.2,0x3a3a48,{metalness:.7,roughness:.3});
-    bx(g,mx+4,my-mh/2+9,z0+.9,6,6,1.4,0x2c2c3a,{metalness:.7});
-    bx(g,mx-mw/2+3+4.5,gy-gt/2-.4,z0+.8,9,.6,1.2,0x15151a);
-    bx(g,mx-mw/2+1.2,cy-1,z0+2.2,2.4,13,4,0x1d1d26,{metalness:.6});
-  }
-  CN='ram';if(rm){
-    var RC={'G.Skill':[0x1a1a1a,0xe02030],Corsair:[0x15151a,0xf2c230],Kingston:[0x222230,0xc0172c],Crucial:[0x16161a,0xe87722],TeamGroup:[0x1c1c24,0xd63a3a],Patriot:[0x1c1c20,0xd91b1b]},col=[0x1c1c24,0x6d3df0];
-    for(var key in RC)if(rm.n.indexOf(key)>=0)col=RC[key];
-    var cnt=+((rm.n.match(/\((\d)×/)||[0,2])[1]);
-    for(var i=0;i<cnt;i++){var sx=mx+mw/2-10+i*1.5;rb(g,sx,cy,z0+1.9,.9,13.3,3.4,col[0],.15,{metalness:.6,roughness:.35});bx(g,sx,cy+5.8,z0+1.9,1,2.2,3.5,col[1],{emissive:col[1],emissiveIntensity:.6})}
-  }
-  CN='cool';if(cl){
-    var zc=z0+.5;
-    if(cl.rad){
-      var lr=cl.rad===120?15.5:cl.rad/10+3.5,rx=L/2-lr/2-1,ry=H/2-1.6,rz=z0+6.5;
-      cyl(g,cx,cy,zc+1.6,3.4,3.2,0x2a2a38,{metalness:.7});cyl(g,cx,cy,zc+3.3,2.4,.3,0x6d3df0,{emissive:0x6d3df0,emissiveIntensity:.8});
-      bx(g,rx,ry,rz,lr,2.7,12.2,0x24242e,{metalness:.6});
-      tube(g,[[cx-1.5,cy+3,zc+2],[cx-1,(cy+ry)/2,zc+5],[rx-lr/2+2,ry-1.5,rz+1]],0x101018);
-      tube(g,[[cx+1.5,cy+3,zc+2],[cx+2,(cy+ry)/2,zc+6],[rx-lr/2+5,ry-1.5,rz-1]],0x101018);
-      if(cl.g==='Watercooling custom'){var rs=cyl(g,L/2-6,H/2-14,rz,2.4,13,0x2ad4ff,{emissive:0x2ad4ff,emissiveIntensity:.5,transparent:true,opacity:.8});rs.rotation.x=0;tube(g,[[L/2-6,H/2-8,rz],[L/2-6,ry,rz]],0x2ad4ff)}
-    }else{
-      var th=(cl.h||155)/10,dual=/double/.test(cl.g||''),zt=zc+th/2;
-      if(dual){tower(g,cx-4.6,cy,zt,3.5,12.5,th);tower(g,cx+4.6,cy,zt,3.5,12.5,th);bx(g,cx,cy,zt,2.2,12,th-1,0x16161c)}
-      else{tower(g,cx-2.5,cy,zt,4.5,12.5,th);bx(g,cx+1.4,cy,zt,2.5,12,th-1,0x16161c)}
-    }
-  }
-  CN='gpu';if(gp){
-    var gl=gp.len/10,gx=-L/2+2.5+gl/2,amd=/AMD/.test(gp.n),sc2=amd?0xed1c24:0x76b900;
-    rb(g,gx,gy,z0+6.4,gl,gt,12,0x1d1d26,Math.min(.8,gt/2-.01),{roughness:.35,metalness:.6});
-    bx(g,gx,gy,z0+12.45,gl-1,gt-.6,.15,sc2,{emissive:sc2,emissiveIntensity:.8});
-    bx(g,-L/2+2.1,gy,z0+6.4,.3,gt+.8,12,0x9aa0b4,{metalness:.9,roughness:.3});
-  }
-  CN='psu';if(ps){
-    var sfx=ps.ptype==='SFX',pd=sfx?[12.5,6.3,12]:[16,8.6,15],CC={Bronze:0xcd7f32,Gold:0xffd24a,Platinum:0xc8d0e0,Titanium:0x8aa0b8},cc=CC[(ps.g2||'').replace('80+ ','')]||0x6d3df0;
-    rb(g,-L/2+pd[0]/2+.5,-H/2+pd[1]/2+.3,z0+pd[2]/2,pd[0],pd[1],pd[2],0x14141c,.5,{roughness:.55});
-    bx(g,-L/2+pd[0]/2+.5,-H/2+pd[1]/2+.3,z0+pd[2]+.05,pd[0]-1.5,.8,.1,cc,{emissive:cc,emissiveIntensity:.6});
-  }
-  CN='sto';if(st){
-    if(st.g==='SSD NVMe M.2'){bx(g,cx-3,cy-8.5,z0+.35,8,2.2,.3,0x2a2a38);bx(g,cx-3,cy-8.5,z0+.55,5,1.6,.1,0x6d3df0,{emissive:0x6d3df0,emissiveIntensity:.4})}
-    else if(st.g==='HDD')bx(g,L/2-9,-H/2+7,z0+3,14.7,10,2.6,0x3a3a46,{metalness:.7});
-    else bx(g,L/2-7,-H/2+5,z0+3,10,7,.9,0x2a2a38,{metalness:.6});
-  }
-  refreshLegend();tint();
-}
-
-// ---- Légende des couleurs du rendu 3D ----
-var LEG=[['cool','Refroidissement',0x3dd6c6],['mb','Carte mère',0x5b8cff],['gpu','Carte graphique',0xff5d8f],['ram','RAM',0x7ee081],['sto','Stockage',0xb18cff],['psu','Alimentation',0xff9a62],['case','Boîtier et ventilateurs',0xe8e8f0]],hov=null,pin=null,allT=false;
-function tint(){
-  if(!V3)return;
-  V3.g.traverse(function(o){var u=o.userData;if(!u||!u.cat||!o.material||!o.material.emissive)return;
-    var c=LEG.filter(function(l){return l[0]===u.cat})[0],act=pin||hov,m=o.material;
-    if(act===u.cat){m.emissive.setHex(c[2]);m.emissiveIntensity=1.1}
-    else if(allT){m.emissive.setHex(c[2]);m.emissiveIntensity=act?.2:.5}
-    else{m.emissive.setHex(u.e0[0]);m.emissiveIntensity=u.e0[1]}});
-}
-function refreshLegend(){LEG.forEach(function(l){var b=$('lg-'+l[0]);if(!b)return;b.className='lg'+(S[l[0]]?'':' off');b.setAttribute('aria-pressed',pin===l[0])})}
-function buildLegend(){
-  var Lg=$('legend');Lg.innerHTML='';Lg.style.display='flex';
-  LEG.forEach(function(l){var b=document.createElement('button');b.id='lg-'+l[0];b.type='button';b.style.setProperty('--c','#'+('000000'+l[2].toString(16)).slice(-6));b.innerHTML='<i></i>'+l[1];
-    b.onmouseenter=b.onfocus=function(){hov=l[0];tint()};b.onmouseleave=b.onblur=function(){hov=null;tint()};
-    b.onclick=function(){pin=pin===l[0]?null:l[0];refreshLegend();tint()};Lg.appendChild(b)});
-  var a=document.createElement('button');a.className='lg';a.type='button';a.textContent='Tout colorer';a.setAttribute('aria-pressed',false);
-  a.onclick=function(){allT=!allT;a.setAttribute('aria-pressed',allT);tint()};Lg.appendChild(a);
-  var p=document.createElement('p');p.className='lg-note';p.textContent='Le processeur est sous le refroidissement. Survole ou touche une couleur pour repérer la pièce.';Lg.appendChild(p);
-}
-// ---- Guide d'optimisation personnalisé (selon les pièces choisies) ----
-function guide(){
-  var c=S.cpu,m=S.mb,r=S.ram,g=S.gpu,n=0;for(var k in S)if(S[k])n++;
-  if(!c&&!g&&!m)return '<p>Choisis au moins un processeur, une carte mère ou une carte graphique pour générer ton guide.</p>';
-  var amd=c&&/^Ryzen/.test(c.n),intel=c&&/^Core/.test(c.n),zen2=amd&&/Ryzen \d 3\d{3}/.test(c.n),x3d=c&&/X3D/.test(c.n),dual=c&&/(7900X3D|7950X3D|9900X3D|9950X3D)/.test(c.n),raptor=intel&&/Core i\d-1[34]\d{3}/.test(c.n),ultra=intel&&/Ultra/.test(c.n),nv=g&&/Nvidia/.test(g.n);
-  var ddr=r?r.type:(m?m.ram:null),mbb=m&&['ASUS','MSI','Gigabyte','ASRock'].filter(function(b){return m.n.indexOf(b)===0})[0];
-  var SUP={ASUS:'https://www.asus.com/support/',MSI:'https://www.msi.com/support',Gigabyte:'https://www.gigabyte.com/Support',ASRock:'https://www.asrock.com/support/index.asp'};
-  function i(h,t,l){return{h:h,t:t,l:l||[]}}
-  var secs=[
-  ['1. Dans le BIOS',[
-    i('Mets le BIOS à jour','Avant tout réglage, installe la dernière version du BIOS depuis le site du fabricant de ta carte mère.'+(raptor?' C’est indispensable avec les Core de 13e et 14e génération : les BIOS récents (microcode 0x12B ou plus récent) corrigent des problèmes d’instabilité liés aux tensions.':'')+(ultra?' Les premiers BIOS des Core Ultra étaient moins performants : les versions récentes améliorent les résultats.':''),mbb?[['Support '+mbb,SUP[mbb]]]:[]),
-    ddr&&i('Active le profil mémoire ('+(amd&&ddr==='DDR5'?'EXPO ou XMP':amd?'XMP, appelé DOCP chez certaines marques':'XMP')+')','Sans lui, ta RAM tourne à une fréquence de base bien plus lente que celle annoncée. Après l’avoir activé, vérifie la fréquence dans le Gestionnaire des tâches > Performances > Mémoire.'),
-    r&&i('Mémoire en double canal','Avec 2 barrettes, installe-les dans les emplacements indiqués par le manuel (souvent A2 et B2), pas côte à côte.'),
-    i('Resizable BAR','Active « Above 4G Decoding » puis « Resizable BAR » dans le BIOS : utile avec une carte graphique récente.'),
-    amd&&!zen2&&i('Curve Optimizer (undervolt du processeur)','Dans le BIOS, section Precision Boost Overdrive > Curve Optimizer : applique un décalage négatif de 10 sur tous les cœurs, teste la stabilité, puis augmente par paliers de 5. Si le PC plante, reviens en arrière.'+(x3d?' Les processeurs X3D supportent mal les tensions élevées : privilégie cette méthode à un overclocking manuel.':'')+(dual?' Avec deux blocs de cœurs, vérifie que les jeux tournent bien sur celui à cache 3D (voir Process Lasso plus bas).':'')),
-    zen2&&i('Ryzen 3000','Il n’y a pas de Curve Optimizer sur cette génération : les meilleurs gains viennent de la mémoire (profil XMP) et d’un bon refroidissement.'),
-    intel&&i('Limites de puissance et tensions','Utilise le profil « Intel Default Settings » du BIOS plutôt que les réglages « sans limite » de certaines cartes mères.'+(raptor?' Ne touche aux tensions qu’après avoir mis le BIOS à jour.':'')+' Si ton BIOS le permet, un petit décalage de tension négatif (par pas de 0,02 V) peut baisser les températures : teste la stabilité à chaque étape.')
-  ]],
-  ['2. Carte graphique',g?[
-    i('Pilote propre','Installe le pilote le plus récent depuis le site officiel. Si tu changes de marque de carte, désinstalle l’ancien pilote avec DDU en mode sans échec.',[[nv?'Pilotes Nvidia':'Pilotes AMD',nv?'https://www.nvidia.com/Download/index.aspx':'https://www.amd.com/en/support/download/drivers.html'],['DDU','https://www.wagnardsoft.com/']]),
-    i('Undervolt de la carte graphique',(nv?'Avec MSI Afterburner, ouvre l’éditeur de courbe (Ctrl+F), fixe un point autour de 900 à 950 mV à une fréquence proche de celle d’origine, applique, puis teste. ':'Dans le logiciel Adrenalin, onglet Performances > Réglage, baisse la tension du GPU par paliers de 25 mV. ')+'Plus simple : baisse la limite de puissance à 85-90 %, tu perds très peu de performances et la carte chauffe moins. Un plantage veut dire qu’il faut revenir en arrière.',[['MSI Afterburner','https://www.msi.com/Landing/afterburner/graphics-cards']]),
-    i('Latence et fluidité','Active '+(nv?'NVIDIA Reflex':'Radeon Anti-Lag')+' dans les jeux qui le proposent. Limite les images par seconde 3 à 4 en dessous de la fréquence de ton écran, avec G-Sync ou FreeSync, pour une meilleure régularité.')
-  ]:[]],
-  ['3. USB et périphériques',[
-    i('Branche tes périphériques au bon endroit','Souris et clavier directement derrière le PC, jamais sur un hub ni en façade. '+(amd?'Sur les cartes mères AMD, certains ports arrière sont reliés directement au processeur : beaucoup de joueurs y mettent leur souris. ':intel?'Sur les cartes mères Intel, les ports USB passent en général par le chipset : il n’y a pas de port « processeur » à chercher. ':'')+'Le gain réel est faible et pas toujours mesurable : des tests rapportés sur des forums ne trouvent parfois aucune différence de latence, tout au plus un suivi de souris un peu plus régulier. Compare par toi-même.'),
-    amd&&i('Savoir sur quel contrôleur est ta souris','Gestionnaire de périphériques > Affichage > Périphériques par connexion, puis repère ta souris. Un contrôleur « USB3 XHCI » portant le nom de la plateforme AMD est souvent celui relié au processeur, mais le schéma des ports du manuel de ta carte mère fait foi. Essaie les ports arrière un par un.',[['USB Device Tree Viewer','https://www.uwe-sieber.de/usbtreeview_e.html']]),
-    i('Lister tes contrôleurs USB','Dans PowerShell (lecture seule, ne modifie rien) : <code>Get-CimInstance Win32_USBController | Select-Object Name</code>')
-  ]],
-  ['4. Windows : latence et régularité',[
-    i('Mode Jeu','Paramètres > Jeux > Mode Jeu : à activer.'),
-    i('Plan d’alimentation','Choisis « Performances élevées »'+(amd?'. Installe aussi le pilote chipset AMD, qui ajoute un plan d’alimentation adapté à ton processeur':'')+'.'),
-    i('Capture en arrière-plan','Désactive la Xbox Game Bar et l’enregistrement en arrière-plan si tu ne t’en sers pas.'),
-    i('Souris','Désactive « Améliorer la précision du pointeur » dans les paramètres de la souris pour un mouvement constant.'),
-    i('Démarrage','Gestionnaire des tâches > Démarrage : désactive ce qui n’est pas utile.'),
-    i('Planification GPU accélérée (HAGS)','Teste avec et sans, et garde ce qui est le plus fluide dans tes jeux : l’effet varie selon les configurations.'),
-    i('À ne pas faire','Ne désactive ni Windows Defender ni les protections de sécurité pour gagner des images par seconde : le gain est faible et le risque est réel.')
-  ]],
-  ['5. Logiciels utiles',[
-    i('Process Lasso','Gère les priorités et l’affinité des processus (fonction ProBalance), pour garder les tâches de fond loin de ton jeu'+(dual?' et pour lancer tes jeux sur le bloc de cœurs à cache 3D de ton '+c.n:'')+'. Il existe une version gratuite et une licence payante : vérifie les conditions sur le site.',[['Bitsum','https://bitsum.com/']]),
-    i('ParkControl','Du même éditeur : règle la mise en veille des cœurs (core parking) et le plan d’alimentation. L’effet dépend du processeur : mesure avant et après plutôt que de supposer.',[['Bitsum','https://bitsum.com/']]),
-    i('Outils de mesure','HWiNFO pour les températures et les tensions, OCCT pour tester la stabilité, LatencyMon pour la latence du système, CapFrameX pour la régularité des images.',[['HWiNFO','https://www.hwinfo.com/'],['OCCT','https://www.ocbase.com/'],['LatencyMon','https://www.resplendence.com/latencymon'],['CapFrameX','https://www.capframex.com/']])
-  ]],
-  ['6. Pilotes officiels',[
-    i('Où les télécharger','Prends toujours les pilotes sur les sites des fabricants. Pour le chipset, utilise le site AMD ou Intel, et pour le Wi-Fi, le son et le réseau, la page de support de ta carte mère. Termine par Windows Update.',[[amd?'Pilotes AMD':'Pilotes Intel',amd?'https://www.amd.com/en/support/download/drivers.html':'https://www.intel.com/content/www/us/en/download-center/home.html']].concat(mbb?[['Support '+mbb,SUP[mbb]]]:[]))
-  ]],
-  ['7. Valider chaque changement',[
-    i('Un réglage à la fois','Après chaque modification : 20 à 30 minutes dans OCCT ou Cinebench, puis ton jeu favori pendant une heure. Au moindre plantage, écran noir ou redémarrage, reviens au réglage précédent.')
-  ]]];
-  var html='<p>Guide généré pour : '+[c,m,r,g].filter(Boolean).map(function(x){return x.n}).join(' · ')+'. Les gains varient d’une machine à l’autre, ne modifie qu’un réglage à la fois et note l’ancienne valeur. ButterFix ne garantit aucun gain d’images par seconde.</p>';
-  secs.forEach(function(s){var it=s[1].filter(Boolean);if(!it.length)return;html+='<h3 class="og">'+s[0]+'</h3>'+it.map(function(x){return '<div class="oi"><strong>'+x.h+'</strong><p>'+x.t+'</p>'+(x.l.length?'<p>'+x.l.map(function(l){return '<a href="'+l[1]+'" target="_blank" rel="noopener noreferrer">'+l[0]+'</a>'}).join('')+'</p>':'')+'</div>'}).join('')});
-  return html;
-}
-
-// ---- Affichage ----
-function drawTabs(){
-  $('tabs').innerHTML='';
-  CATS.forEach(function(c){
-    var b=document.createElement('button');b.className='tab';
-    b.setAttribute('aria-current',c.k===tab);
-    b.innerHTML='<i class="'+(S[c.k]?'done':'')+'"></i>'+c.t;
-    b.onclick=function(){tab=c.k;drawTabs();drawTools();drawList()};
-    $('tabs').appendChild(b);
-  });
-}
-function drawTools(){
-  var bar=$('tools');bar.innerHTML='';q='';sortBy='';
-  function row(list,all,cur,set){
-    if(list.length<2)return;
-    [all].concat(list).forEach(function(g){var b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',cur===g);b.onclick=function(){set(g);drawTools();drawList()};bar.appendChild(b)});
-    var br=document.createElement('span');br.style.flexBasis='100%';bar.appendChild(br);
-  }
-  var gs=[],g2=[],f=filt[tab]||'Tous';
-  D[tab].forEach(function(it){var g=it.g||it.sock;if(g&&gs.indexOf(g)<0)gs.push(g);if(it.g2&&(f==='Tous'||g===f)&&g2.indexOf(it.g2)<0)g2.push(it.g2)});
-  row(gs,'Tous',f,function(g){filt[tab]=g;filt2[tab]=null});
-  row(g2,'Toutes',filt2[tab]||'Toutes',function(g){filt2[tab]=g});
-  if(D[tab].length>8){
-    var inp=document.createElement('input');inp.type='search';inp.placeholder='Rechercher';inp.setAttribute('aria-label','Rechercher une pièce');
-    inp.oninput=function(){q=inp.value.toLowerCase();drawList()};bar.appendChild(inp);
-    var sel=document.createElement('select');sel.setAttribute('aria-label','Trier');
-    [['','Tri par défaut'],['pa','Prix croissant'],['pd','Prix décroissant'],['s','Performance']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
-    sel.onchange=function(){sortBy=sel.value;drawList()};bar.appendChild(sel);
-  }
-}
-function drawList(){
-  var box=$('list');box.innerHTML='';
-  var f=filt[tab]||'Tous',f2=filt2[tab]||'Toutes';
-  var items=D[tab].filter(function(it){return(f==='Tous'||(it.g||it.sock)===f)&&(f2==='Toutes'||it.g2===f2)&&(it.n.toLowerCase().indexOf(q)>=0||(it.vs||[]).some(function(v){return v.n.toLowerCase().indexOf(q)>=0}))});
-  if(sortBy==='pa')items.sort(function(a,b){return a.p-b.p});
-  if(sortBy==='pd')items.sort(function(a,b){return b.p-a.p});
-  if(sortBy==='s')items.sort(function(a,b){return(b.s||0)-(a.s||0)});
-  if(!items.length)box.innerHTML='<p class="s" style="color:var(--mut)">Aucune pièce ne correspond.</p>';
-  var lastH='';
-  items.forEach(function(it){
-    if(!sortBy){var hl=[f==='Tous'?(it.g||it.sock):null,it.g2].filter(Boolean).join(' · ');
-      if(hl&&hl!==lastH){var h=document.createElement('h3');h.className='grp';h.textContent=hl;box.appendChild(h);lastH=hl}}
-    var b=document.createElement('button'),why=reason(tab,it),vs=it.vs,cur=S[tab],on=cur&&(cur===it||cur.base===it.id);
-    var price=vs?'dès '+fmt(Math.min.apply(null,vs.map(function(v){return v.p}))):fmt(it.p);
-    b.className='card';b.setAttribute('aria-pressed',!!on);if(vs)b.setAttribute('aria-expanded',opened[tab]===it.id);
-    b.innerHTML='<span class="l"><img src="'+(it.img||'images/'+slug(it.n)+'.webp')+'" alt="" loading="lazy" onerror="this.remove()"><span><span class="n">'+it.n+'</span><br><span class="s">'+it.sp+(vs?' · '+vs.length+' '+(it.vl||'marques')+' au choix':'')+'</span>'+(why?'<div class="r">Incompatible : '+why+'</div>':'')+'</span></span><span class="p">'+price+'</span>';
-    b.onclick=function(){
-      if(vs){
-        if(!(S[tab]&&S[tab].base===it.id)){S[tab]=vs.slice().sort(function(a,b){return a.p-b.p})[0];opened[tab]=it.id;update();drawTabs()}
-        else opened[tab]=opened[tab]===it.id?null:it.id;
-      }else{S[tab]=(S[tab]===it)?null:it;update();drawTabs()}
-      drawList()};
-    box.appendChild(b);
-    if(vs&&opened[tab]===it.id){
-      var d=document.createElement('div');d.className='vars';
-      vs.forEach(function(v){
-        var vb=document.createElement('button');vb.className='var';vb.setAttribute('aria-pressed',S[tab]===v);
-        vb.innerHTML='<span class="l"><img src="images/'+slug(v.n)+'.webp" alt="" loading="lazy" onerror="this.remove()">'+v.n+'</span><b>'+fmt(v.p)+'</b>';
-        vb.onclick=function(){S[tab]=(S[tab]===v)?null:v;update();drawList();drawTabs()};d.appendChild(vb);
+  function drawTools(){
+    var bar=$('tools');bar.innerHTML='';q='';sortBy='';
+    var f=filt[tab]||'Tous';
+    var gs=[],g2=[];
+    D[tab].forEach(function(it){
+      var g=it.g||it.sock;
+      if(g&&gs.indexOf(g)<0)gs.push(g);
+      if(it.g2&&(f==='Tous'||g===f)&&g2.indexOf(it.g2)<0)g2.push(it.g2);
+    });
+    function row(list,allName,cur,set){
+      if(list.length<2)return;
+      [allName].concat(list).forEach(function(g){
+        var b=el('button','chip',g);b.type='button';
+        b.setAttribute('aria-pressed',cur===g?'true':'false');
+        b.onclick=function(){set(g);drawTools();drawList()};
+        bar.appendChild(b);
       });
-      box.appendChild(d);
     }
+    row(gs,'Tous',f,function(g){filt[tab]=g;filt2[tab]=null});
+    row(g2,'Toutes',filt2[tab]||'Toutes',function(g){filt2[tab]=g});
+
+    var inp=el('input');inp.type='search';inp.id='search';inp.placeholder='Rechercher une pièce';
+    inp.setAttribute('aria-label','Rechercher une pièce par nom');
+    inp.oninput=function(){q=inp.value.toLowerCase().trim();drawList()};
+    bar.appendChild(inp);
+
+    var sel=el('select');sel.setAttribute('aria-label','Trier la liste');
+    [['','Tri : par catégorie'],['pa','Prix croissant'],['pd','Prix décroissant'],['s','Performance (score)']].forEach(function(o){
+      var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op);
+    });
+    sel.selectedIndex=0;
+    sel.onchange=function(){sortBy=sel.value;drawList()};
+    bar.appendChild(sel);
+
+    var link=el('a','chip','Fiche technique');link.href='catalogue.html?cat='+tab;
+    link.textContent='Catalogue détaillé';link.style.textDecoration='none';
+    bar.appendChild(link);
+  }
+  function drawList(){
+    var box=$('list');box.innerHTML='';
+    var f=filt[tab]||'Tous',f2=filt2[tab]||'Toutes';
+    var items=(D[tab]||[]).filter(function(it){
+      var g=it.g||it.sock;
+      if(f!=='Tous'&&g!==f)return false;
+      if(f2!=='Toutes'&&it.g2!==f2)return false;
+      if(!q)return true;
+      if(it.n.toLowerCase().indexOf(q)>=0)return true;
+      return (it.vs||[]).some(function(v){return v.n.toLowerCase().indexOf(q)>=0});
+    });
+    if(sortBy==='pa')items.sort(function(a,b){return priceOf(a)-priceOf(b)});
+    if(sortBy==='pd')items.sort(function(a,b){return priceOf(b)-priceOf(a)});
+    if(sortBy==='s')items.sort(function(a,b){return (b.s||0)-(a.s||0)});
+    if(!items.length){box.appendChild(el('p','empty','Aucune pièce ne correspond à ce filtre.'));return}
+
+    var ico=(CATS.filter(function(c){return c.k===tab})[0]||{}).ico||'PC';
+    var lastH='';
+    items.forEach(function(it){
+      if(!sortBy){
+        var hl=[f==='Tous'?(it.g||it.sock):null,it.g2].filter(Boolean).join(' · ');
+        if(hl&&hl!==lastH){box.appendChild(el('h3','grp',hl));lastH=hl}
+      }
+      var b=el('button','card');
+      b.type='button';
+      var why=reason(tab,it),vs=it.vs,cur=S[tab];
+      var on=!!(cur&&(cur===it||cur.base===it.id||it.base===cur.id));
+      b.setAttribute('aria-pressed',on?'true':'false');
+      if(vs)b.setAttribute('aria-expanded',opened[tab]===it.id?'true':'false');
+      var left=el('span','l'),icon=el('span','ico',ico),text=el('span');
+      text.appendChild(el('span','n',it.n));
+      text.appendChild(document.createElement('br'));
+      text.appendChild(el('span','s',it.sp+(vs?' · '+vs.length+' '+(it.vl||'marques')+' au choix':'')));
+      if(why){var r=el('div','r','Incompatible : '+why.msg);r.title=why.tip||'';text.appendChild(r)}
+      left.appendChild(icon);left.appendChild(text);
+      var p=el('span','p',(vs?'dès ':'')+fmt(priceOf(it)));
+      b.appendChild(left);b.appendChild(p);
+      b.onclick=function(){
+        if(vs){
+          if(!(S[tab]&&S[tab].base===it.id)){
+            S[tab]=vs.slice().sort(function(a,b){return a.p-b.p})[0];
+            opened[tab]=it.id;drawTabs();update();
+          }else{opened[tab]=opened[tab]===it.id?null:it.id}
+        }else{
+          S[tab]=(S[tab]===it)?null:it;
+          drawTabs();update();
+        }
+        drawList();
+      };
+      box.appendChild(b);
+
+      if(vs&&opened[tab]===it.id){
+        var d=el('div','vars');
+        vs.forEach(function(v){
+          var vb=el('button','var');vb.type='button';
+          vb.setAttribute('aria-pressed',S[tab]===v?'true':'false');
+          vb.appendChild(el('span',null,v.n));
+          vb.appendChild(el('b',null,fmt(v.p)));
+          vb.onclick=function(){S[tab]=(S[tab]===v)?null:v;drawTabs();update();drawList()};
+          d.appendChild(vb);
+        });
+        box.appendChild(d);
+      }
+    });
+  }
+
+  // ---------- Résumé ----------
+  function drawRes(){
+    var box=$('res');box.innerHTML='';
+    var names={'1080p':'1080p','1440p':'1440p','4K':'2160p'};
+    Object.keys(BF.RES).forEach(function(r){
+      var b=el('button',null,names[r]||r);b.type='button';
+      b.setAttribute('aria-pressed',r===res?'true':'false');
+      b.title=BF.RES_LABEL[r]||r;
+      b.onclick=function(){res=r;drawRes();update()};
+      box.appendChild(b);
+    });
+    var ub=$('usage');ub.innerHTML='';
+    [['jeu','Jeu'],['creation','Création']].forEach(function(u){
+      var b=el('button',null,u[1]);b.type='button';
+      b.setAttribute('aria-pressed',usage===u[0]?'true':'false');
+      b.onclick=function(){usage=u[0];drawRes();update()};
+      ub.appendChild(b);
+    });
+  }
+  function update(){
+    var total=0,w=BF.power(S),n=0;
+    var build=$('build');build.innerHTML='';
+    CATS.forEach(function(c){
+      var it=S[c.k];
+      var node=$('v-'+c.k);
+      if(node)node.setAttribute('class','p'+(it?' on':''));
+      if(!it)return;
+      n++;total+=it.p;
+      var li=document.createElement('li');
+      li.appendChild(el('span',null,it.n));
+      var right=el('span',null,fmt(it.p)+' ');
+      var btn=el('button',null,'✕');
+      btn.type='button';btn.setAttribute('aria-label','Retirer '+it.n);
+      btn.onclick=function(){S[c.k]=null;drawTabs();update();drawList()};
+      right.appendChild(btn);li.appendChild(right);
+      build.appendChild(li);
+    });
+    if(!n)build.appendChild(el('li','empty','Aucune pièce choisie'));
+    $('total').textContent=fmt(total);
+    $('pw').textContent=w+' W';
+    var rec=Math.ceil(w*1.3/50)*50;
+    $('pw-note').textContent=w?('Pic estimé : '+w+' W. Une alimentation de '+rec+' W ou plus laisse de la marge. Estimation, pas une mesure au mur.'):'Choisis des pièces pour estimer la consommation.';
+
+    var filled=8-BF.missing(S).length;
+    $('prog-txt').textContent=filled+' / 8';
+    $('prog-bar').style.width=(filled/8*100)+'%';
+
+    var p=BF.problems(S),wr=BF.warnings(S),st=$('status');
+    if(!n){st.className='status';st.innerHTML='<b>Aucune pièce choisie</b>Commence par le processeur, ou utilise le mode débutant.'}
+    else if(p.length){
+      st.className='status bad';
+      st.innerHTML='<b>'+p.length+' incompatibilité'+(p.length>1?'s':'')+'</b><ul>'+p.map(function(x){
+        return '<li>'+esc(x.msg)+(x.tip?'<span class="tip">'+esc(x.tip)+'</span>':'')+'</li>';
+      }).join('')+'</ul>';
+    }else if(filled<8){
+      st.className='status';
+      st.innerHTML='<b>Aucun conflit détecté</b><ul><li>Il reste : '+BF.missing(S).map(function(k){return BLABEL[k]||k}).join(', ')+'.</li></ul>';
+    }else{
+      st.className='status ok';
+      st.innerHTML='<b>Configuration complète et compatible</b><ul>'+wr.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+    }
+
+    var bn=BF.bottleneck(S.cpu,S.gpu,res,usage);
+    $('bn-val').textContent=bn.v===null?'–':(bn.s==='CPU'?'CPU limite':'GPU limite')+' · '+bn.v+' %';
+    $('bn-bar').style.width=Math.min(100,bn.v||0)+'%';
+    $('bn-txt').textContent=bn.txt;
+    $('bn-note').textContent=bn.note||'';
+
+    try{history.replaceState(null,'',n?'#b='+encode():location.pathname)}catch(e){}
+    persist();
+    render3D();
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+  // ---------- Sauvegarde locale ----------
+  function readBuilds(){
+    var raw=storage(function(){return localStorage.getItem(LS)},null);
+    if(!raw)return [];
+    try{var a=JSON.parse(raw);return Array.isArray(a)?a:[]}catch(e){return []}
+  }
+  function writeBuilds(a){storage(function(){localStorage.setItem(LS,JSON.stringify(a.slice(0,20)))})}
+  function drawSaved(){
+    var a=readBuilds(),box=$('saved');box.innerHTML='';
+    $('saved-n').textContent=a.length;
+    if(!a.length){box.appendChild(el('li','empty','Aucune configuration enregistrée.'));return}
+    a.forEach(function(b){
+      var li=document.createElement('li');
+      li.appendChild(el('span','nm',b.name||'Sans nom'));
+      var btns=el('span','btns');
+      var load=el('button',null,'Charger');load.type='button';
+      load.onclick=function(){
+        var r=decode((b.ids||[]).join(','));
+        if(!r.found){toast('Cette configuration ne correspond plus au catalogue actuel.');return}
+        S=r.sel;
+        if(b.res&&BF.RES[b.res])res=b.res;
+        if(b.usage)usage=b.usage;
+        drawTabs();drawRes();update();drawList();
+        toast('Configuration « '+(b.name||'Sans nom')+' » chargée.');
+      };
+      var del=el('button',null,'Supprimer');del.type='button';
+      del.setAttribute('aria-label','Supprimer '+(b.name||'cette configuration'));
+      del.onclick=function(){
+        writeBuilds(readBuilds().filter(function(x){return x !== b}));
+        drawSaved();toast('Configuration supprimée.');
+      };
+      btns.appendChild(load);btns.appendChild(del);
+      li.appendChild(btns);box.appendChild(li);
+    });
+  }
+  function saveBuild(){
+    if(!Object.keys(S).some(function(k){return S[k]})){toast('Choisis au moins une pièce avant de sauvegarder.');return}
+    var name=($('savename').value||'').trim().slice(0,40)||('Config du '+new Date().toLocaleDateString('fr-FR'));
+    var a=readBuilds();
+    a.unshift({name:name,ids:selIds(),res:res,usage:usage,at:Date.now(),total:Object.keys(S).reduce(function(t,k){return t+(S[k]?S[k].p:0)},0)});
+    writeBuilds(a);
+    $('savename').value='';
+    drawSaved();
+    toast('Configuration enregistrée dans ce navigateur.');
+  }
+
+  // ---------- Partage ----------
+  function shareUrl(){return location.origin+location.pathname+'#b='+encode()}
+  function copyText(txt,okMsg){
+    var done=function(){toast(okMsg||'Lien copié.')};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done,fallback);
+    }else fallback();
+    function fallback(){
+      var ta=document.createElement('textarea');
+      ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='-1000px';
+      document.body.appendChild(ta);ta.select();
+      var ok=false;
+      try{ok=document.execCommand('copy')}catch(e){}
+      ta.remove();
+      toast(ok?'Lien copié.':'Copie impossible : sélectionne l’adresse de la page.');
+    }
+  }
+
+  // ---------- Vue 3D ----------
+  var V3=null,v3failed=false,rafId=0,renderer=null;
+  function webglOk(){
+    try{
+      var c=document.createElement('canvas');
+      return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));
+    }catch(e){return false}
+  }
+  function init3D(){
+    if(V3!==null)return V3;
+    var el3=$('view3d');
+    if(!window.THREE||!el3||!webglOk()){v3failed=true;return (V3=false)}
+    try{
+      var w=el3.clientWidth||340,h=el3.clientHeight||260;
+      var r=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+      r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+      r.setSize(w,h,false);
+      r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+      r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
+      el3.appendChild(r.domElement);
+      renderer=r;
+      var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,w/h,1,600);
+      try{
+        var pm=new THREE.PMREMGenerator(r),es=new THREE.Scene();
+        es.add(new THREE.Mesh(new THREE.BoxGeometry(120,120,120),new THREE.MeshBasicMaterial({color:0x2b2150,side:THREE.BackSide})));
+        [[0,50,0,70,2,70,0xffffff],[-55,0,10,2,50,50,0xb89cff],[55,5,25,2,40,40,0xffe9d6]].forEach(function(p){
+          var m=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),new THREE.MeshBasicMaterial({color:p[6]}));
+          m.position.set(p[0],p[1],p[2]);es.add(m);
+        });
+        sc.environment=pm.fromScene(es,.03).texture;
+        pm.dispose();
+      }catch(x){}
+      sc.add(new THREE.HemisphereLight(0xc4a0ff,0x120a24,.5));
+      var dl=new THREE.DirectionalLight(0xffffff,.9);
+      dl.position.set(35,55,70);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);dl.shadow.bias=-.0005;
+      var sh=dl.shadow.camera;sh.left=-50;sh.right=50;sh.top=50;sh.bottom=-50;sh.near=1;sh.far=220;sc.add(dl);
+      var g=new THREE.Group();sc.add(g);g.rotation.y=-.6;
+      var drag=false,lx=0,auto=true,c2=r.domElement;
+      c2.style.touchAction='pan-y';
+      c2.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;auto=false;try{c2.setPointerCapture(e.pointerId)}catch(x){}});
+      c2.addEventListener('pointermove',function(e){if(drag){g.rotation.y=Math.max(-1.5,Math.min(1.5,g.rotation.y+(e.clientX-lx)*.01));lx=e.clientX}});
+      c2.addEventListener('pointerup',function(){drag=false});
+      c2.addEventListener('pointercancel',function(){drag=false});
+      function loop(){
+        rafId=requestAnimationFrame(loop);
+        if(document.hidden)return;
+        if(auto)g.rotation.y=-.6+Math.sin(Date.now()/2800)*.25;
+        r.render(sc,cam);
+      }
+      rafId=requestAnimationFrame(loop);
+      if(window.ResizeObserver){
+        new ResizeObserver(function(){
+          var w2=el3.clientWidth,h2=el3.clientHeight;
+          if(!w2||!h2)return;
+          cam.aspect=w2/h2;cam.updateProjectionMatrix();r.setSize(w2,h2,false);
+        }).observe(el3);
+      }
+      V3={g:g,cam:cam,scene:sc,renderer:r};
+      el3.style.display='block';
+      buildLegend();
+      return V3;
+    }catch(e){v3failed=true;V3=false;return V3}
+  }
+  function dispose3D(){
+    if(rafId){cancelAnimationFrame(rafId);rafId=0}
+    if(V3&&V3.g){
+      V3.g.traverse(function(o){
+        if(o.geometry)o.geometry.dispose();
+        if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.dispose();m.dispose()})}
+      });
+      while(V3.g.children.length)V3.g.remove(V3.g.children[0]);
+      if(renderer){renderer.dispose();if(renderer.domElement&&renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement)}
+    }
+    V3=null;renderer=null;
+  }
+  window.addEventListener('pagehide',dispose3D);
+
+  var CN=null;
+  function mat(col,ex){var o=Object.assign({color:col,roughness:.5,metalness:.3},ex||{});delete o.ns;delete o.nt;return new THREE.MeshStandardMaterial(o)}
+  function tag(m,ex){if(ex&&(ex.ns||ex.nt))return;if(m.material&&m.material.emissive)m.userData={cat:CN,e0:[m.material.emissive.getHex(),m.material.emissiveIntensity]}}
+  function put(g,m,x,y,z,ex){tag(m,ex);m.position.set(x,y,z);m.castShadow=m.receiveShadow=!(ex&&ex.ns);g.add(m);return m}
+  function bx(g,x,y,z,w,h,d,col,ex){return put(g,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(col,ex)),x,y,z,ex)}
+  function rb(g,x,y,z,w,h,d,col,rad,ex){
+    var s=new THREE.Shape(),a=w/2,b=h/2,r=Math.min(rad,a,b),P=Math.PI;
+    s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.absarc(a-r,-b+r,r,-P/2,0,false);s.lineTo(a,b-r);s.absarc(a-r,b-r,r,0,P/2,false);
+    s.lineTo(-a+r,b);s.absarc(-a+r,b-r,r,P/2,P,false);s.lineTo(-a,-b+r);s.absarc(-a+r,-b+r,r,P,P*1.5,false);
+    var geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:6});geo.translate(0,0,-d/2);
+    return put(g,new THREE.Mesh(geo,mat(col,ex)),x,y,z,ex);
+  }
+  function cyl(g,x,y,z,rad,len,col,ex){var m=put(g,new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,28),mat(col,Object.assign({roughness:.4,metalness:.5},ex||{}))),x,y,z,ex);m.rotation.x=Math.PI/2;return m}
+  function tube(g,pts,col){
+    var c=new THREE.CatmullRomCurve3(pts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2])}));
+    var m=new THREE.Mesh(new THREE.TubeGeometry(c,24,.55,8,false),mat(col,{roughness:.6}));
+    m.castShadow=true;tag(m);g.add(m);
+  }
+  function fan(g,x,y,z,col){
+    var f=new THREE.Group();f.position.set(x,y,z);f.rotation.y=Math.PI/2;
+    bx(f,0,0,0,12,12,2.5,0x0f0d16);
+    var rg=new THREE.Mesh(new THREE.TorusGeometry(5.2,.22,8,36),mat(col,{emissive:col,emissiveIntensity:.9}));
+    rg.position.z=1.3;tag(rg);f.add(rg);
+    cyl(f,0,0,1.2,1.7,1,0x1a1722);
+    for(var i=0;i<9;i++){var a=i*Math.PI*2/9,b=bx(f,Math.cos(a)*3.3,Math.sin(a)*3.3,1.1,3.2,1.5,.12,0x191620,{ns:1});b.rotation.z=a}
+    g.add(f);
+  }
+  function tower(g,x,y,z,w,h,th){
+    for(var i=0;i<24;i++)bx(g,x,y-h/2+i*h/23,z,w,.1,th,0xb4bacb,{metalness:.9,roughness:.25});
+    bx(g,x,y,z+th/2+.15,w,h,.3,0x1a1722,{metalness:.6,roughness:.35});
+    bx(g,x,y,z-th/2+.4,w-.6,3.6,.8,0xb87333,{metalness:.9,roughness:.3});
+  }
+  function render3D(){
+    var v=V3;
+    if(!v)return;
+    var g=v.g,n=0;CN='case';
+    for(var k in S)if(S[k])n++;
+    var msg=$('v3msg');if(msg)msg.style.display=n?'none':'block';
+    while(g.children.length){
+      var c=g.children.pop();
+      c.traverse(function(o){
+        if(o.geometry)o.geometry.dispose();
+        if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.dispose();m.dispose()});
+      });
+    }
+    var cs=S['case'],mb=S.mb,gp=S.gpu,cl=S.cool,rm=S.ram,ps=S.psu,st=S.sto;
+    var SZ={'Mini-ITX':[36,38,24],'Micro-ATX':[42,44,24],'ATX moyen tour':[47,49,24],'E-ATX grand tour':[54,57,26]};
+    var d=cs?SZ[cs.g]:SZ['ATX moyen tour'],L=d[0],H=d[1],Dp=d[2],ACC=0xb8a4ff;
+    v.cam.position.set(0,H*.12,Math.max(L,H*1.15)*1.85);v.cam.lookAt(0,-1,0);
+    var fl=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(L,H)*.9,Math.max(L,H)*.9,.4,48),mat(0x0d0a16,{roughness:.9,metalness:0}));
+    fl.position.y=-H/2-.4;fl.receiveShadow=true;g.add(fl);
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L,H,Dp)),new THREE.LineBasicMaterial({color:ACC,transparent:true,opacity:cs?.9:.3})));
+    bx(g,0,0,-Dp/2+.1,L,H,.2,0x15121f,{transparent:true,opacity:cs?1:.35,nt:1});
+    bx(g,0,-H/2,0,L,.3,Dp,0x14111d,{nt:1});bx(g,0,H/2,0,L,.3,Dp,0x14111d,{nt:1});
+    bx(g,0,0,Dp/2,L,H,.1,0x6d3df0,{transparent:true,opacity:cs?.07:.03,metalness:0,ns:1});
+    var pl=new THREE.PointLight(0x6d3df0,1,80);pl.position.set(0,0,5);g.add(pl);
+    var z0=-Dp/2+.4,f=mb?mb.form:'ATX';
+    var mw=f==='ITX'?17:f==='EATX'?30.5:24.4,mh=f==='EATX'?33:f==='ATX'?30.5:f==='ITX'?17:24.4;
+    var mx=-L/2+2.5+mw/2,my=H/2-2.5-mh/2,cx=mx-2,cy=my+mh/2-9;
+    var gt=gp?(gp.s<20?2.2:gp.s<40?3.5:gp.s<70?4.5:5.5):4,gy=Math.max(my-mh*.12,-H/2+8.6+gt/2+1);
+    if(cs){
+      var nf=cs.g==='Mini-ITX'?1:cs.g==='Micro-ATX'?2:3;
+      for(var i=0;i<nf;i++)fan(g,L/2-1.5,H/2-7.5-i*12.6,0,ACC);
+      fan(g,-L/2+1.5,cy+1,0,0x6d3df0);
+    }
+    CN='mb';
+    if(mb){
+      var PC={ASUS:0x23232d,MSI:0x2b1717,Gigabyte:0x1b2332,ASRock:0x1a2a2a},pc=0x1c1c26;
+      for(var b in PC)if(mb.n.indexOf(b)===0)pc=PC[b];
+      bx(g,mx,my,z0+.1,mw,mh,.2,pc);
+      bx(g,mx-mw/2+2.2,my+mh/2-5,z0+1.3,3.5,10,2.2,0x3a3a48,{metalness:.7,roughness:.3});
+      bx(g,mx-2,my+mh/2-1.8,z0+1.3,10,3.2,2.2,0x3a3a48,{metalness:.7,roughness:.3});
+      bx(g,mx+4,my-mh/2+9,z0+.9,6,6,1.4,0x2c2c3a,{metalness:.7});
+      bx(g,mx-mw/2+3+4.5,gy-gt/2-.4,z0+.8,9,.6,1.2,0x15151a);
+      bx(g,mx-mw/2+1.2,cy-1,z0+2.2,2.4,13,4,0x1d1d26,{metalness:.6});
+    }
+    CN='ram';
+    if(rm){
+      var RC={'G.Skill':[0x1a1a1a,0xe02030],Corsair:[0x15151a,0xf2c230],Kingston:[0x222230,0xc0172c],Crucial:[0x16161a,0xe87722],TeamGroup:[0x1c1c24,0xd63a3a],Patriot:[0x1c1c20,0xd91b1b]},col=[0x1c1c24,0x6d3df0];
+      for(var key in RC)if(rm.n.indexOf(key)>=0)col=RC[key];
+      var cnt=BF.sticks(rm)||2;
+      for(var i2=0;i2<cnt;i2++){
+        var sx=mx+mw/2-10+i2*1.5;
+        rb(g,sx,cy,z0+1.9,.9,13.3,3.4,col[0],.15,{metalness:.6,roughness:.35});
+        bx(g,sx,cy+5.8,z0+1.9,1,2.2,3.5,col[1],{emissive:col[1],emissiveIntensity:.6});
+      }
+    }
+    CN='cool';
+    if(cl){
+      var zc=z0+.5;
+      if(cl.rad){
+        var lr=cl.rad===120?15.5:cl.rad/10+3.5,rx=L/2-lr/2-1,ry=H/2-1.6,rz=z0+6.5;
+        cyl(g,cx,cy,zc+1.6,3.4,3.2,0x2a2a38,{metalness:.7});
+        cyl(g,cx,cy,zc+3.3,2.4,.3,0x6d3df0,{emissive:0x6d3df0,emissiveIntensity:.8});
+        bx(g,rx,ry,rz,lr,2.7,12.2,0x24242e,{metalness:.6});
+        tube(g,[[cx-1.5,cy+3,zc+2],[cx-1,(cy+ry)/2,zc+5],[rx-lr/2+2,ry-1.5,rz+1]],0x101018);
+        tube(g,[[cx+1.5,cy+3,zc+2],[cx+2,(cy+ry)/2,zc+6],[rx-lr/2+5,ry-1.5,rz-1]],0x101018);
+        if(cl.g==='Watercooling custom'){
+          var rs=cyl(g,L/2-6,H/2-14,rz,2.4,13,0x2ad4ff,{emissive:0x2ad4ff,emissiveIntensity:.5,transparent:true,opacity:.8});
+          rs.rotation.x=0;tube(g,[[L/2-6,H/2-8,rz],[L/2-6,ry,rz]],0x2ad4ff);
+        }
+      }else{
+        var th=(cl.h||155)/10,dual=/double/.test(cl.g||''),zt=zc+th/2;
+        if(dual){tower(g,cx-4.6,cy,zt,3.5,12.5,th);tower(g,cx+4.6,cy,zt,3.5,12.5,th);bx(g,cx,cy,zt,2.2,12,th-1,0x16161c)}
+        else{tower(g,cx-2.5,cy,zt,4.5,12.5,th);bx(g,cx+1.4,cy,zt,2.5,12,th-1,0x16161c)}
+      }
+    }
+    CN='gpu';
+    if(gp){
+      var gl=gp.len/10,gx=-L/2+2.5+gl/2,amd=/AMD/.test(gp.n),sc2=amd?0xed1c24:0x76b900;
+      rb(g,gx,gy,z0+6.4,gl,gt,12,0x1d1d26,Math.min(.8,gt/2-.01),{roughness:.35,metalness:.6});
+      bx(g,gx,gy,z0+12.45,gl-1,gt-.6,.15,sc2,{emissive:sc2,emissiveIntensity:.8});
+      bx(g,-L/2+2.1,gy,z0+6.4,.3,gt+.8,12,0x9aa0b4,{metalness:.9,roughness:.3});
+    }
+    CN='psu';
+    if(ps){
+      var sfx=ps.ptype==='SFX',pd=sfx?[12.5,6.3,12]:[16,8.6,15];
+      var CC={Bronze:0xcd7f32,Gold:0xffd24a,Platinum:0xc8d0e0,Titanium:0x8aa0b8},cc=CC[(ps.g2||'').replace('80+ ','')]||0x6d3df0;
+      rb(g,-L/2+pd[0]/2+.5,-H/2+pd[1]/2+.3,z0+pd[2]/2,pd[0],pd[1],pd[2],0x14141c,.5,{roughness:.55});
+      bx(g,-L/2+pd[0]/2+.5,-H/2+pd[1]/2+.3,z0+pd[2]+.05,pd[0]-1.5,.8,.1,cc,{emissive:cc,emissiveIntensity:.6});
+    }
+    CN='sto';
+    if(st){
+      if(st.g==='SSD NVMe M.2'){bx(g,cx-3,cy-8.5,z0+.35,8,2.2,.3,0x2a2a38);bx(g,cx-3,cy-8.5,z0+.55,5,1.6,.1,0x6d3df0,{emissive:0x6d3df0,emissiveIntensity:.4})}
+      else if(st.g==='HDD')bx(g,L/2-9,-H/2+7,z0+3,14.7,10,2.6,0x3a3a46,{metalness:.7});
+      else bx(g,L/2-7,-H/2+5,z0+3,10,7,.9,0x2a2a38,{metalness:.6});
+    }
+    refreshLegend();tint();
+  }
+
+  var LEG=[['cool','Refroidissement',0x3dd6c6],['mb','Carte mère',0x5b8cff],['gpu','Carte graphique',0xff5d8f],['ram','RAM',0x7ee081],['sto','Stockage',0xb18cff],['psu','Alimentation',0xff9a62],['case','Boîtier et ventilateurs',0xe8e8f0]],hov=null,pin=null,allT=false;
+  function tint(){
+    if(!V3)return;
+    V3.g.traverse(function(o){
+      var u=o.userData;
+      if(!u||!u.cat||!o.material||!o.material.emissive)return;
+      var c=LEG.filter(function(l){return l[0]===u.cat})[0],act=pin||hov,m=o.material;
+      if(!c)return;
+      if(act===u.cat){m.emissive.setHex(c[2]);m.emissiveIntensity=1.1}
+      else if(allT){m.emissive.setHex(c[2]);m.emissiveIntensity=act?.2:.5}
+      else{m.emissive.setHex(u.e0[0]);m.emissiveIntensity=u.e0[1]}
+    });
+  }
+  function refreshLegend(){
+    LEG.forEach(function(l){
+      var b=$('lg-'+l[0]);
+      if(!b)return;
+      b.className='lg'+(S[l[0]]?'':' off');
+      b.setAttribute('aria-pressed',pin===l[0]?'true':'false');
+    });
+  }
+  function buildLegend(){
+    var Lg=$('legend');
+    if(!Lg)return;
+    Lg.innerHTML='';Lg.style.display='flex';
+    LEG.forEach(function(l){
+      var b=el('button','lg');
+      b.id='lg-'+l[0];b.type='button';
+      b.style.setProperty('--c','#'+('000000'+l[2].toString(16)).slice(-6));
+      var dot=el('i');b.appendChild(dot);b.appendChild(document.createTextNode(l[1]));
+      b.onmouseenter=b.onfocus=function(){hov=l[0];tint()};
+      b.onmouseleave=b.onblur=function(){hov=null;tint()};
+      b.onclick=function(){pin=pin===l[0]?null:l[0];refreshLegend();tint()};
+      Lg.appendChild(b);
+    });
+    var a=el('button','lg','Tout colorer');a.type='button';a.setAttribute('aria-pressed','false');
+    a.onclick=function(){allT=!allT;a.setAttribute('aria-pressed',allT?'true':'false');tint()};
+    Lg.appendChild(a);
+    Lg.appendChild(el('p','lg-note','Le processeur est sous le refroidissement. Survole ou touche une couleur pour repérer la pièce.'));
+  }
+
+  // ---------- Mode débutant ----------
+  var QUAL={'1080p standard':{r:'1080p',min:15,cap:24,c:40},'1080p élevé':{r:'1080p',min:26,cap:40,c:50},'1440p élevé':{r:'1440p',min:37,cap:58,c:55},'4K ultra':{r:'4K',min:50,cap:101,c:55}};
+  function opts(cat){var o=[];D[cat].forEach(function(it){if(it.vs)o=o.concat(it.vs);else o.push(it)});return o.sort(function(a,b){return a.p-b.p})}
+  function okWith(T,cat,it){var t={};for(var k in T)t[k]=T[k];t[cat]=it;return !BF.problems(t).some(function(p){return p.cats.indexOf(cat)>=0})}
+  function gbOf(it){var m=(it.cap||it.n).match(/(\d+)\s*(To|Go)/);return m?(m[2]==='To'?m[1]*1000:+m[1]):0}
+  function pick(T,cat,f){return opts(cat).filter(function(it){return f(it)&&okWith(T,cat,it)})[0]||null}
+  function sum(T){var t=0;for(var k in T)if(T[k])t+=T[k].p;return t}
+  function build(g,o){
+    var T={gpu:g},q=QUAL[o.q],need=30+0.7*g.s;
+    T.cpu=pick(T,'cpu',function(c){return(o.cb==='AMD'?/^Ryzen/.test(c.n):o.cb==='Intel'?/^Core/.test(c.n):true)&&c.s>=q.c&&c.s*BF.RES[q.r]/need>=1});
+    if(!T.cpu)return null;
+    T.mb=pick(T,'mb',function(m){return !/A320|H410/.test(m.n)&&(o.box!=='compact'||m.form==='mATX')});
+    if(!T.mb)return null;
+    T.ram=pick(T,'ram',function(r){return gbOf(r)>=o.ram});
+    if(!T.ram)return null;
+    T['case']=pick(T,'case',function(c){return o.box==='compact'?(c.g==='Mini-ITX'||c.g==='Micro-ATX'):o.box==='atx'?c.g==='ATX moyen tour':true});
+    if(!T['case'])return null;
+    T.cool=pick(T,'cool',function(c){if(/origine|low-profile/.test(c.n+c.g)||c.g==='Watercooling custom')return false;return o.silent?/double tour|AIO (240|280|360|420)/.test(c.g):true});
+    if(!T.cool)return null;
+    T.sto=pick(T,'sto',function(s){return s.g==='SSD NVMe M.2'&&gbOf(s)>=o.sto});
+    if(!T.sto)return null;
+    var w=BF.power(T);
+    T.psu=pick(T,'psu',function(p){return p.cap>=Math.ceil(w*1.25)});
+    if(!T.psu)return null;
+    return T;
+  }
+  function plan(o){
+    var q=QUAL[o.q],best=null,min=null;
+    var gs=opts('gpu').filter(function(g){return g.s>=q.min&&g.s<=q.cap&&(o.gb==='all'||g.n.indexOf(o.gb)>=0)});
+    for(var i=gs.length-1;i>=0;i--){
+      var T=build(gs[i],o);
+      if(!T)continue;
+      var t=sum(T);
+      if(min===null||t<min)min=t;
+      if(!best&&t<=o.b)best=T;
+    }
+    if(best){
+      [['ram',32],['sto',1000],['sto',2000]].forEach(function(u){
+        if(u[0]==='ram'&&o.ram>=32)return;
+        var n=pick(best,u[0],function(it){return gbOf(it)>=u[1]&&(u[0]!=='sto'||it.g==='SSD NVMe M.2')});
+        if(!n||gbOf(n)<=gbOf(best[u[0]]))return;
+        var t={};for(var k in best)t[k]=best[k];
+        t[u[0]]=n;
+        if(sum(t)<=o.b&&!BF.problems(t).length)best=t;
+      });
+    }
+    return {T:best,min:min,total:best?sum(best):0};
+  }
+  function compose(){
+    var o={q:$('q').value,b:+$('budget').value,gb:$('gb').value,cb:$('cb').value,box:$('box').value,ram:+$('ramn').value,sto:+$('ston').value,silent:$('silent').checked};
+    var m=$('easy-msg');
+    if(!(o.b>=400)){m.textContent='Indique un budget de 400 € ou plus.';return}
+    var r=plan(o);
+    if(!r.T){
+      m.textContent=r.min===null?'Aucune configuration compatible avec ces restrictions : retire une contrainte.':'Avec ces critères, il faut au minimum environ '+fmt(r.min)+'. Augmente le budget ou baisse la qualité visée.';
+      return;
+    }
+    S={};for(var k in r.T)S[k]=r.T[k];
+    res=QUAL[o.q].r;
+    m.textContent='Configuration composée : '+fmt(r.total)+' sur '+fmt(o.b)+'. Il te reste '+fmt(Math.max(0,o.b-r.total))+'. Tu peux tout modifier dans le catalogue ci-dessous.';
+    drawTabs();drawRes();drawList();update();
+  }
+
+  // ---------- Guide ----------
+  function guide(){
+    var c=S.cpu,m=S.mb,r=S.ram,g=S.gpu;
+    if(!c&&!g&&!m)return '<p>Choisis au moins un processeur, une carte mère ou une carte graphique pour générer ton guide.</p>';
+    var amd=c&&/^Ryzen/.test(c.n),intel=c&&/^Core/.test(c.n),zen2=amd&&/Ryzen \d 3\d{3}/.test(c.n),x3d=c&&/X3D/.test(c.n),dual=c&&/(7900X3D|7950X3D|9900X3D|9950X3D)/.test(c.n),raptor=intel&&/Core i\d-1[34]\d{3}/.test(c.n),ultra=intel&&/Ultra/.test(c.n),nv=g&&/Nvidia/.test(g.n);
+    var ddr=r?r.type:(m?m.ram:null),mbb=m&&['ASUS','MSI','Gigabyte','ASRock'].filter(function(b){return m.n.indexOf(b)===0})[0];
+    var SUP={ASUS:'https://www.asus.com/support/',MSI:'https://www.msi.com/support',Gigabyte:'https://www.gigabyte.com/Support',ASRock:'https://www.asrock.com/support/index.asp'};
+    function i(h,t,l){return{h:h,t:t,l:l||[]}}
+    var secs=[
+    ['1. Dans le BIOS',[
+      i('Mets le BIOS à jour','Avant tout réglage, installe la dernière version du BIOS depuis le site du fabricant de ta carte mère.'+(raptor?' C’est indispensable avec les Core de 13e et 14e génération : les BIOS récents (microcode 0x12B ou plus récent) corrigent des problèmes d’instabilité liés aux tensions.':'')+(ultra?' Les premiers BIOS des Core Ultra étaient moins performants : les versions récentes améliorent les résultats.':''),mbb?[['Support '+mbb,SUP[mbb]]]:[]),
+      ddr&&i('Active le profil mémoire ('+(amd&&ddr==='DDR5'?'EXPO ou XMP':amd?'XMP, appelé DOCP chez certaines marques':'XMP')+')','Sans lui, ta RAM tourne à une fréquence de base bien plus lente que celle annoncée. Après l’avoir activé, vérifie la fréquence dans le Gestionnaire des tâches > Performances > Mémoire.'),
+      r&&i('Mémoire en double canal','Avec 2 barrettes, installe-les dans les emplacements indiqués par le manuel (souvent A2 et B2), pas côte à côte.'),
+      i('Resizable BAR','Active « Above 4G Decoding » puis « Resizable BAR » dans le BIOS : utile avec une carte graphique récente.'),
+      amd&&!zen2&&i('Curve Optimizer (undervolt du processeur)','Dans le BIOS, section Precision Boost Overdrive > Curve Optimizer : applique un décalage négatif de 10 sur tous les cœurs, teste la stabilité, puis augmente par paliers de 5. Si le PC plante, reviens en arrière.'+(x3d?' Les processeurs X3D supportent mal les tensions élevées : privilégie cette méthode à un overclocking manuel.':'')+(dual?' Avec deux blocs de cœurs, vérifie que les jeux tournent bien sur celui à cache 3D (voir Process Lasso plus bas).':'')),
+      zen2&&i('Ryzen 3000','Il n’y a pas de Curve Optimizer sur cette génération : les meilleurs gains viennent de la mémoire (profil XMP) et d’un bon refroidissement.'),
+      intel&&i('Limites de puissance et tensions','Utilise le profil « Intel Default Settings » du BIOS plutôt que les réglages « sans limite » de certaines cartes mères.'+(raptor?' Ne touche aux tensions qu’après avoir mis le BIOS à jour.':'')+' Si ton BIOS le permet, un petit décalage de tension négatif (par pas de 0,02 V) peut baisser les températures : teste la stabilité à chaque étape.')
+    ]],
+    ['2. Carte graphique',g?[
+      i('Pilote propre','Installe le pilote le plus récent depuis le site officiel. Si tu changes de marque de carte, désinstalle l’ancien pilote avec DDU en mode sans échec.',[[nv?'Pilotes Nvidia':'Pilotes AMD',nv?'https://www.nvidia.com/Download/index.aspx':'https://www.amd.com/en/support/download/drivers.html'],['DDU','https://www.wagnardsoft.com/']]),
+      i('Undervolt de la carte graphique',(nv?'Avec MSI Afterburner, ouvre l’éditeur de courbe (Ctrl+F), fixe un point autour de 900 à 950 mV à une fréquence proche de celle d’origine, applique, puis teste. ':'Dans le logiciel Adrenalin, onglet Performances > Réglage, baisse la tension du GPU par paliers de 25 mV. ')+'Plus simple : baisse la limite de puissance à 85-90 %, tu perds très peu de performances et la carte chauffe moins. Un plantage veut dire qu’il faut revenir en arrière.',[['MSI Afterburner','https://www.msi.com/Landing/afterburner/graphics-cards']]),
+      i('Latence et fluidité','Active '+(nv?'NVIDIA Reflex':'Radeon Anti-Lag')+' dans les jeux qui le proposent. Limite les images par seconde 3 à 4 en dessous de la fréquence de ton écran, avec G-Sync ou FreeSync, pour une meilleure régularité.')
+    ]:[]],
+    ['3. USB et périphériques',[
+      i('Branche tes périphériques au bon endroit','Souris et clavier directement derrière le PC, jamais sur un hub ni en façade. '+(amd?'Sur les cartes mères AMD, certains ports arrière sont reliés directement au processeur : beaucoup de joueurs y mettent leur souris. ':intel?'Sur les cartes mères Intel, les ports USB passent en général par le chipset : il n’y a pas de port « processeur » à chercher. ':'')+'Le gain réel est faible et pas toujours mesurable : compare par toi-même.'),
+      amd&&i('Savoir sur quel contrôleur est ta souris','Gestionnaire de périphériques > Affichage > Périphériques par connexion, puis repère ta souris. Un contrôleur « USB3 XHCI » portant le nom de la plateforme AMD est souvent celui relié au processeur, mais le schéma des ports du manuel de ta carte mère fait foi.',[['USB Device Tree Viewer','https://www.uwe-sieber.de/usbtreeview_e.html']]),
+      i('Lister tes contrôleurs USB','Dans PowerShell (lecture seule, ne modifie rien) : <code>Get-CimInstance Win32_USBController | Select-Object Name</code>')
+    ]],
+    ['4. Windows : latence et régularité',[
+      i('Mode Jeu','Paramètres > Jeux > Mode Jeu : à activer.'),
+      i('Plan d’alimentation','Choisis « Performances élevées »'+(amd?'. Installe aussi le pilote chipset AMD, qui ajoute un plan d’alimentation adapté à ton processeur':'')+'.'),
+      i('Capture en arrière-plan','Désactive la Xbox Game Bar et l’enregistrement en arrière-plan si tu ne t’en sers pas.'),
+      i('Souris','Désactive « Améliorer la précision du pointeur » dans les paramètres de la souris pour un mouvement constant.'),
+      i('Démarrage','Gestionnaire des tâches > Démarrage : désactive ce qui n’est pas utile.'),
+      i('Planification GPU accélérée (HAGS)','Teste avec et sans, et garde ce qui est le plus fluide dans tes jeux : l’effet varie selon les configurations.'),
+      i('À ne pas faire','Ne désactive ni Windows Defender ni les protections de sécurité pour gagner des images par seconde : le gain est faible et le risque est réel.')
+    ]],
+    ['5. Logiciels utiles',[
+      i('Process Lasso','Gère les priorités et l’affinité des processus (fonction ProBalance), pour garder les tâches de fond loin de ton jeu'+(dual?' et pour lancer tes jeux sur le bloc de cœurs à cache 3D de ton '+c.n:'')+'. Il existe une version gratuite et une licence payante : vérifie les conditions sur le site.',[['Bitsum','https://bitsum.com/']]),
+      i('ParkControl','Du même éditeur : règle la mise en veille des cœurs (core parking) et le plan d’alimentation. L’effet dépend du processeur : mesure avant et après.',[['Bitsum','https://bitsum.com/']]),
+      i('Outils de mesure','HWiNFO pour les températures et les tensions, OCCT pour tester la stabilité, LatencyMon pour la latence du système, CapFrameX pour la régularité des images.',[['HWiNFO','https://www.hwinfo.com/'],['OCCT','https://www.ocbase.com/'],['LatencyMon','https://www.resplendence.com/latencymon'],['CapFrameX','https://www.capframex.com/']])
+    ]],
+    ['6. Pilotes officiels',[
+      i('Où les télécharger','Prends toujours les pilotes sur les sites des fabricants. Pour le chipset, utilise le site AMD ou Intel, et pour le Wi-Fi, le son et le réseau, la page de support de ta carte mère. Termine par Windows Update.',[[amd?'Pilotes AMD':'Pilotes Intel',amd?'https://www.amd.com/en/support/download/drivers.html':'https://www.intel.com/content/www/us/en/download-center/home.html']].concat(mbb?[['Support '+mbb,SUP[mbb]]]:[]))
+    ]],
+    ['7. Valider chaque changement',[
+      i('Un réglage à la fois','Après chaque modification : 20 à 30 minutes dans OCCT ou Cinebench, puis ton jeu favori pendant une heure. Au moindre plantage, écran noir ou redémarrage, reviens au réglage précédent.')
+    ]]];
+    var html='<p>Guide généré pour : '+[c,m,r,g].filter(Boolean).map(function(x){return esc(x.n)}).join(' · ')+'. Les gains varient d’une machine à l’autre : ne modifie qu’un réglage à la fois et note l’ancienne valeur. ButterFix ne garantit aucun gain d’images par seconde.</p>';
+    secs.forEach(function(s){
+      var it=s[1].filter(Boolean);
+      if(!it.length)return;
+      html+='<h3 class="og">'+s[0]+'</h3>'+it.map(function(x){
+        return '<div class="oi"><strong>'+x.h+'</strong><p>'+x.t+'</p>'+(x.l.length?'<p>'+x.l.map(function(l){
+          return '<a href="'+l[1]+'" target="_blank" rel="noopener noreferrer">'+l[0]+'</a>';
+        }).join('')+'</p>':'')+'</div>';
+      }).join('');
+    });
+    return html;
+  }
+
+  // ---------- Liaison des contrôles ----------
+  $('compose').onclick=compose;
+  $('mkguide').onclick=function(){$('opt-out').innerHTML=guide()};
+  $('share').onclick=function(){
+    if(!Object.keys(S).some(function(k){return S[k]})){toast('Choisis au moins une pièce avant de partager.');return}
+    copyText(shareUrl(),'Lien de ta configuration copié.');
+  };
+  $('save').onclick=saveBuild;
+  window.addEventListener('hashchange',function(){
+    var mh=/(?:^#|&)b=([^&]*)/.exec(location.hash);
+    if(!mh)return;
+    var rr=decode(mh[1]);
+    if(!rr.found){toast('Lien invalide : aucune pièce reconnue.');return}
+    S=rr.sel;drawTabs();drawRes();update();drawList();
+    toast(rr.unknown?'Configuration chargée : certaines pièces du lien n’existent plus.':'Configuration chargée depuis le lien.');
   });
+  $('savename').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveBuild()}});
+  $('vtoggle').onclick=function(){
+    var b=$('vtoggle'),svg=$('pcsvg'),v3=$('view3d');
+    var on=b.getAttribute('aria-pressed')==='true';
+    if(on){
+      b.setAttribute('aria-pressed','false');b.textContent='Afficher la 3D';
+      v3.style.display='none';svg.style.display='block';$('legend').style.display='none';
+      return;
+    }
+    var v=init3D();
+    if(!v){
+      b.setAttribute('aria-pressed','false');
+      toast(v3failed?'La vue 3D n’est pas disponible ici (WebGL désactivé ou three.js non chargé). Le schéma 2D reste affiché.':'Vue 3D indisponible.');
+      return;
+    }
+    b.setAttribute('aria-pressed','true');b.textContent='Voir le schéma';
+    svg.style.display='none';v3.style.display='block';
+    $('v3msg').style.display='none';
+    render3D();
+  };
+
+  // ---------- Démarrage ----------
+  var fromLink=false,linkNote='';
+  var hash=location.hash||'',search=location.search||'';
+  var m=/(?:^#|&)b=([^&]*)/.exec(hash)||/[?&]b=([^&]*)/.exec(search);
+  if(m){
+    var r=decode(m[1]);
+    if(r.found){S=r.sel;fromLink=true}
+    if(r.unknown)linkNote=(r.found?'Certaines pièces du lien n’existent plus et ont été ignorées.':'Lien invalide : aucune pièce reconnue. Vérifie le lien ou recompose ta configuration.');
+  }
+  if(!fromLink)restore();
+  drawRes();drawTabs();drawTools();drawList();drawSaved();update();
+  if(linkNote)toast(linkNote);
+  else if(fromLink)toast('Configuration chargée depuis le lien.');
 }
-function update(){
-  var total=0,w=power(S),keys=Object.keys(D),n=0;
-  $('build').innerHTML='';
-  CATS.forEach(function(c){
-    var it=S[c.k];$('v-'+c.k).setAttribute('class','p'+(it?' on':''));
-    if(!it)return;n++;total+=it.p;
-    var li=document.createElement('li');
-    li.innerHTML='<span>'+it.n+'</span><span>'+fmt(it.p)+' <button aria-label="Retirer '+it.n+'">✕</button></span>';
-    li.querySelector('button').onclick=function(){S[c.k]=null;update();drawList();drawTabs()};
-    $('build').appendChild(li);
-  });
-  $('total').textContent=fmt(total);$('pw').textContent=w+' W';
-  var p=problems(S),wr=warnings(S),st=$('status');
-  if(!n){st.className='status';st.innerHTML='<b>Aucune pièce choisie</b>Commencez par le processeur.'}
-  else if(p.length){st.className='status bad';st.innerHTML='<b>'+p.length+' incompatibilité'+(p.length>1?'s':'')+'</b><ul>'+p.map(function(x){return '<li>'+x.msg+'</li>'}).join('')+'</ul>'}
-  else{st.className='status ok';st.innerHTML='<b>Aucune incompatibilité</b>'+(wr.length?'<ul>'+wr.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')}
-  var b=bottleneck();
-  $('bn-val').textContent=b.v===null?'–':b.v+' % · '+b.s;$('bn-bar').style.width=(b.v||0)+'%';$('bn-txt').textContent=b.txt;
-  var ids=CATS.map(function(c){return S[c.k]?S[c.k].id:''}).join(',');
-  try{history.replaceState(null,'',n?'#b='+ids:location.pathname)}catch(e){}
-  render3D();
-}
-function drawRes(){
-  $('res').innerHTML='';
-  Object.keys(RES).forEach(function(r){
-    var b=document.createElement('button');b.textContent=r;b.setAttribute('aria-pressed',r===res);
-    b.onclick=function(){res=r;drawRes();update()};$('res').appendChild(b);
-  });
-}
-$('share').onclick=function(){
-  var b=$('share');
-  navigator.clipboard.writeText(location.href).then(function(){b.textContent='Lien copié'},function(){b.textContent='Copiez l’adresse de la page'});
-  setTimeout(function(){b.textContent='Copier le lien de ma config'},2000);
-};
-// Charger une config depuis le lien
-(function(){
-  var m=location.hash.match(/b=([^&]*)/);if(!m)return;
-  var ids=m[1].split(',');
-  CATS.forEach(function(c,i){D[c.k].forEach(function(it){if(it.id===ids[i])S[c.k]=it;(it.vs||[]).forEach(function(v){if(v.id===ids[i])S[c.k]=v})})});
+window.addEventListener('DOMContentLoaded',boot);
 })();
-$('compose').onclick=compose;
-$('mkguide').onclick=function(){$('opt-out').innerHTML=guide()};
-drawRes();drawTabs();drawTools();drawList();update();
 </script>
+<noscript><p style="max-width:1280px;margin:0 auto;padding:1rem 1.5rem">ButterFix a besoin de JavaScript pour vérifier la compatibilité des pièces. Le catalogue reste lisible sans JavaScript.</p></noscript>
 </body>
 </html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://violetantz.github.io/ButterFix/sitemap.xml

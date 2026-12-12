@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ButterFix — Catalogue et comparateur de composants PC</title>
+<meta name="description" content="Catalogue ButterFix : recherche rapide, filtres par catégorie et par marque, tri par prix ou par performance, fiches techniques et comparaison de plusieurs composants.">
+<meta name="theme-color" content="#0e0c16">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ButterFix">
+<meta property="og:title" content="ButterFix — Catalogue et comparateur">
+<meta property="og:description" content="Processeurs, cartes graphiques, cartes mères, mémoire, stockage, refroidissement, boîtiers et alimentations : cherche, filtre et compare.">
+<meta property="og:image" content="logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0c16; --panel:#140b30; --raise:#1c1045; --line:#37296b; --brand:#1f0063;
+  --text:#f3f0fa; --mut:#b4adca; --violet:#6d3df0; --accent:#b8a4ff;
+  --display:'Bricolage Grotesque','Trebuchet MS',sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.5;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#14061f;padding:.6rem 1rem;z-index:30;font-weight:700}
+.skip:focus{left:1rem;top:.5rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1280px;margin:0 auto;padding:1.2rem 1.5rem;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:800;font-size:1.4rem;text-decoration:none;color:var(--text)}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:1rem;flex-wrap:wrap;font-weight:600;font-size:.95rem}
+nav a{color:var(--mut);text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
+nav a:hover{color:var(--text)}
+nav a[aria-current="page"]{color:var(--text);border-color:var(--accent)}
+main{max-width:1280px;margin:0 auto;padding:1rem 1.5rem 8rem}
+h1{font-family:var(--display);font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.05}
+.lead{color:var(--mut);margin:.6rem 0 1.2rem;max-width:70ch}
+.notice{border:1px solid var(--line);border-left:3px solid var(--violet);border-radius:8px;padding:.7rem .9rem;font-size:.86rem;color:var(--mut);margin-bottom:1.2rem;background:var(--panel)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:.6rem;margin-bottom:.8rem}
+.filters label{display:flex;flex-direction:column;gap:.25rem;font-size:.78rem;color:var(--mut);font-weight:600}
+.filters input,.filters select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:.5rem .7rem;font-size:.9rem;font-weight:400}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.chip{padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:.82rem;font-weight:600}
+.chip:hover{color:var(--text);border-color:var(--violet)}
+.chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--accent)}
+.count{color:var(--mut);font-size:.86rem;margin:.4rem 0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.card:hover{border-color:var(--violet)}
+.card.sel{border-color:var(--accent);background:var(--raise)}
+.card h2{font-family:var(--display);font-size:1rem;line-height:1.25}
+.card .sp{color:var(--mut);font-size:.85rem;flex:1}
+.card .p{font-family:var(--display);font-weight:800;font-size:1.25rem;color:var(--accent)}
+.card .tag{display:inline-block;font-size:.72rem;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.05rem .45rem;margin-right:.3rem}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.acts button,.acts a{border:1px solid var(--line);border-radius:8px;padding:.35rem .65rem;font-size:.82rem;font-weight:600;color:var(--mut);text-decoration:none}
+.acts button:hover,.acts a:hover{color:var(--text);border-color:var(--accent)}
+.acts button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--accent)}
+.empty{color:var(--mut);padding:2rem 0}
+.cmpbar{position:fixed;left:0;right:0;bottom:0;background:var(--raise);border-top:1px solid var(--accent);padding:.7rem 1.5rem;display:none;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:10}
+.cmpbar.show{display:flex}
+.cmpbar p{font-size:.88rem;color:var(--mut);flex:1 1 240px;overflow-wrap:anywhere}
+.cmpbar button.primary{background:var(--brand);border:1px solid var(--accent);color:#fff;font-weight:700;border-radius:8px;padding:.55rem 1rem}
+.cmpbar button.clear{color:var(--mut);font-weight:600;text-decoration:underline}
+dialog{border:1px solid var(--accent);border-radius:14px;background:var(--panel);color:var(--text);padding:0;max-width:min(880px,94vw);width:100%}
+dialog::backdrop{background:rgba(6,4,14,.75)}
+.dlg-head{display:flex;justify-content:space-between;align-items:start;gap:1rem;padding:1.1rem 1.2rem;border-bottom:1px solid var(--line)}
+.dlg-head h2{font-family:var(--display);font-size:1.2rem}
+.dlg-head button{color:var(--mut);font-size:1.3rem;line-height:1;padding:.2rem .5rem;border-radius:6px}
+.dlg-head button:hover{color:var(--text)}
+.dlg-body{padding:1.1rem 1.2rem;max-height:70vh;overflow:auto}
+.dlg-body table{border-collapse:collapse;width:100%;font-size:.88rem}
+.dlg-body th,.dlg-body td{text-align:left;vertical-align:top;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+.dlg-body th{color:var(--mut);font-weight:600;width:42%}
+.dlg-foot{padding:.8rem 1.2rem;border-top:1px solid var(--line);display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+.dlg-foot button{border:1px solid var(--accent);border-radius:8px;background:var(--brand);color:#fff;font-weight:700;padding:.5rem .9rem}
+.scroll{overflow-x:auto}
+.note{color:var(--mut);font-size:.82rem;margin-top:.6rem}
+footer{max-width:1280px;margin:0 auto;padding:1.5rem;border-top:1px solid var(--line);color:var(--mut);font-size:.9rem;display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+footer a{color:var(--mut)}footer a:hover{color:var(--text)}
+@media(max-width:900px){.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.filters{grid-template-columns:1fr}}
+@media(max-width:600px){header{row-gap:.5rem}nav{width:100%;gap:.9rem;font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#resultats">Aller aux résultats</a>
+<header>
+  <a class="logo" href="./">Butter<span>Fix</span></a>
+  <nav aria-label="Navigation principale">
+    <a href="./">Accueil</a>
+    <a href="catalogue.html" aria-current="page">Catalogue</a>
+    <a href="configurateur.html">Configurateur</a>
+  </nav>
+</header>
+<main>
+  <h1>Catalogue et comparateur</h1>
+  <p class="lead">Cherche une pièce, filtre par catégorie, par famille ou par marque, trie par prix ou par performance, ouvre une fiche technique et compare jusqu’à 4 composants.</p>
+  <p class="notice"><strong>Prix indicatifs.</strong> Ils sont saisis à la main pour donner un ordre de grandeur : ButterFix n’interroge aucun revendeur en temps réel. Vérifie le tarif avant d’acheter. Les scores sont des indices relatifs pour comparer, pas des mesures.</p>
+
+  <div class="filters" role="search" aria-label="Filtres du catalogue">
+    <label for="q">Recherche<input id="q" type="search" placeholder="ex. 7800X3D, RTX 5070, B650" autocomplete="off"></label>
+    <label for="cat">Catégorie
+      <select id="cat">
+        <option value="all">Toutes</option>
+        <option value="cpu">Processeurs</option>
+        <option value="gpu">Cartes graphiques</option>
+        <option value="mb">Cartes mères</option>
+        <option value="ram">Mémoire</option>
+        <option value="sto">Stockage</option>
+        <option value="cool">Refroidissement</option>
+        <option value="case">Boîtiers</option>
+        <option value="psu">Alimentations</option>
+      </select>
+    </label>
+    <label for="fam">Famille / socket
+      <select id="fam"><option value="all">Toutes</option></select>
+    </label>
+    <label for="brand">Marque
+      <select id="brand"><option value="all">Toutes</option></select>
+    </label>
+    <label for="sort">Tri
+      <select id="sort">
+        <option value="cat">Par catégorie</option>
+        <option value="pa">Prix croissant</option>
+        <option value="pd">Prix décroissant</option>
+        <option value="s">Performance (score)</option>
+        <option value="n">Nom (A → Z)</option>
+      </select>
+    </label>
+  </div>
+  <div class="chips" id="pricechips" role="group" aria-label="Filtre de prix">
+    <button class="chip" type="button" data-max="" aria-pressed="true">Tous les prix</button>
+    <button class="chip" type="button" data-max="150" aria-pressed="false">≤ 150 €</button>
+    <button class="chip" type="button" data-max="300" aria-pressed="false">≤ 300 €</button>
+    <button class="chip" type="button" data-max="600" aria-pressed="false">≤ 600 €</button>
+    <button class="chip" type="button" data-max="1200" aria-pressed="false">≤ 1 200 €</button>
+  </div>
+
+  <p class="count" id="count" role="status" aria-live="polite"></p>
+  <section id="resultats" class="grid" aria-label="Résultats"></section>
+</main>
+
+<div class="cmpbar" id="cmpbar" role="region" aria-label="Comparaison en cours">
+  <p id="cmp-txt"></p>
+  <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+    <button class="primary" id="cmp-go" type="button">Comparer</button>
+    <button class="clear" id="cmp-clear" type="button">Vider</button>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-head">
+    <h2 id="dlg-title"></h2>
+    <button type="button" id="dlg-x" aria-label="Fermer">✕</button>
+  </div>
+  <div class="dlg-body" id="dlg-body"></div>
+  <div class="dlg-foot"><button type="button" id="dlg-ok">Fermer</button></div>
+</dialog>
+
+<footer>
+  <span>ButterFix · #buildwithus</span>
+  <span><a href="./">Accueil</a> · <a href="configurateur.html">Configurateur</a></span>
+</footer>
+
+<script src="catalog.js"></script>
+<script>
+(function(){
+'use strict';
+if(!window.BF){
+  var r=document.getElementById('resultats');
+  if(r)r.innerHTML='<p class="empty">Le catalogue (catalog.js) n’a pas pu être chargé.</p>';
+  return;
+}
+var BF=window.BF,D=BF.D,fmt=BF.fmt;
+var ORDER=['cpu','gpu','mb','ram','sto','cool','case','psu'];
+var LABEL={cpu:'Processeurs',gpu:'Cartes graphiques',mb:'Cartes mères',ram:'Mémoire',sto:'Stockage',cool:'Refroidissement',case:'Boîtiers',psu:'Alimentations'};
+var ALL=[];
+ORDER.forEach(function(cat){
+  (D[cat]||[]).forEach(function(it){ALL.push({cat:cat,it:it})});
+});
+function $(id){return document.getElementById(id)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+var state={q:'',cat:'all',fam:'all',brand:'all',sort:'cat',max:'',cmp:[]};
+
+// Deep link : catalogue.html?cat=gpu
+var pm=/[?&]cat=([a-z]+)/.exec(location.search);
+if(pm&&D[pm[1]])state.cat=pm[1];
+
+function brandsOf(item){
+  var out=[];
+  (item.vs||[]).forEach(function(v){
+    var b=BF.brandOf(v.n);
+    if(b&&out.indexOf(b)<0)out.push(b);
+  });
+  return out;
+}
+function familyOf(e){return e.it.g||e.it.sock||e.it.type||''}
+function fmtCount(n){return n.toLocaleString('fr-FR')}
+
+function fillSelects(){
+  var fams=[],brands=[];
+  ALL.forEach(function(e){
+    if(state.cat!=='all'&&e.cat!==state.cat)return;
+    var f=familyOf(e);
+    if(f&&fams.indexOf(f)<0)fams.push(f);
+    brandsOf(e.it).forEach(function(b){if(brands.indexOf(b)<0)brands.push(b)});
+  });
+  fams.sort(function(a,b){return String(a).localeCompare(String(b),'fr')});
+  brands.sort(function(a,b){return a.localeCompare(b,'fr')});
+  var fs=$('fam');fs.innerHTML='';fs.appendChild(new Option('Toutes','all'));
+  fams.forEach(function(f){fs.appendChild(new Option(f,f))});
+  var bs=$('brand');bs.innerHTML='';bs.appendChild(new Option('Toutes','all'));
+  brands.forEach(function(b){bs.appendChild(new Option(b,b))});
+  if(fams.indexOf(state.fam)<0)state.fam='all';
+  if(brands.indexOf(state.brand)<0)state.brand='all';
+  fs.value=state.fam;bs.value=state.brand;
+}
+function match(e){
+  if(state.cat!=='all'&&e.cat!==state.cat)return false;
+  if(state.fam!=='all'&&familyOf(e)!==state.fam)return false;
+  if(state.brand!=='all'&&brandsOf(e.it).indexOf(state.brand)<0)return false;
+  if(state.max&&e.it.p>+state.max)return false;
+  if(state.q){
+    var q=state.q;
+    if(e.it.n.toLowerCase().indexOf(q)<0&&(e.it.sp||'').toLowerCase().indexOf(q)<0&&
+       !(e.it.vs||[]).some(function(v){return v.n.toLowerCase().indexOf(q)>=0}))return false;
+  }
+  return true;
+}
+function sortList(list){
+  var s=state.sort;
+  if(s==='pa')list.sort(function(a,b){return a.it.p-b.it.p});
+  else if(s==='pd')list.sort(function(a,b){return b.it.p-a.it.p});
+  else if(s==='s')list.sort(function(a,b){return (b.it.s||0)-(a.it.s||0)||a.it.p-b.it.p});
+  else if(s==='n')list.sort(function(a,b){return a.it.n.localeCompare(b.it.n,'fr')});
+  else list.sort(function(a,b){return ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||a.it.p-b.it.p});
+  return list;
+}
+function card(e){
+  var it=e.it;
+  var c=el('article','card'+(state.cmp.indexOf(e.cat+'|'+it.id)>=0?' sel':''));
+  c.appendChild(el('span','tag',LABEL[e.cat]));
+  c.appendChild(el('h2',null,it.n));
+  var sp=el('p','sp',it.sp||'');
+  c.appendChild(sp);
+  var row=el('div','row');
+  row.appendChild(el('span','p',fmt(it.p)));
+  if(it.s!=null)row.appendChild(el('span','tag','score '+it.s));
+  c.appendChild(row);
+  var acts=el('div','acts');
+
+  var det=el('button',null,'Fiche');det.type='button';
+  det.setAttribute('aria-label','Voir la fiche technique de '+it.n);
+  det.onclick=function(){openDetail(e)};
+  acts.appendChild(det);
+
+  var cmp=el('button',null,'Comparer');cmp.type='button';
+  cmp.setAttribute('aria-pressed',state.cmp.indexOf(e.cat+'|'+it.id)>=0?'true':'false');
+  cmp.onclick=function(){toggleCmp(e);draw()};
+  acts.appendChild(cmp);
+
+  var use=el('a',null,'Configurer');
+  use.href='configurateur.html#b='+encodeURIComponent(buildLink(e.cat,it.id));
+  use.title='Ouvrir ce composant dans le configurateur';
+  acts.appendChild(use);
+
+  c.appendChild(acts);
+  return c;
+}
+function buildLink(cat,id){
+  return ORDER.map(function(k){return k===cat?id:''}).join(',');
+}
+function draw(){
+  var list=ALL.filter(match);
+  sortList(list);
+  var grid=$('resultats');grid.innerHTML='';
+  $('count').textContent=fmtCount(list.length)+' pièce'+(list.length>1?'s':'')+' affichée'+(list.length>1?'s':'')+(state.cat==='all'?'':' · '+LABEL[state.cat]);
+  if(!list.length){
+    var p=el('p','empty','Aucune pièce ne correspond. Essaie un autre mot ou retire un filtre.');
+    p.style.gridColumn='1 / -1';grid.appendChild(p);
+    return;
+  }
+  var frag=document.createDocumentFragment();
+  list.forEach(function(e){frag.appendChild(card(e))});
+  grid.appendChild(frag);
+}
+
+// ---------- Comparaison ----------
+function toggleCmp(e){
+  var key=e.cat+'|'+e.it.id,i=state.cmp.indexOf(key);
+  if(i>=0)state.cmp.splice(i,1);
+  else{
+    if(state.cmp.length>=4){alert('4 composants au maximum. Retire-en un pour en ajouter un autre.');return}
+    state.cmp.push(key);
+  }
+  updateBar();
+}
+function itemsOfCmp(){
+  return state.cmp.map(function(k){
+    var p=k.split('|'),e=ALL.filter(function(x){return x.cat===p[0]&&x.it.id===p[1]})[0];
+    return e;
+  }).filter(Boolean);
+}
+function updateBar(){
+  var bar=$('cmpbar');
+  var items=itemsOfCmp();
+  if(!items.length){bar.className='cmpbar';$('cmp-txt').textContent='';return}
+  bar.className='cmpbar show';
+  $('cmp-txt').textContent='À comparer ('+items.length+'/4) : '+items.map(function(e){return e.it.n}).join(' · ');
+  $('cmp-go').disabled=items.length<2;
+  $('cmp-go').style.opacity=items.length<2?'.55':'1';
+}
+function cmpRows(items){
+  var rows=[['Catégorie',items.map(function(e){return LABEL[e.cat]})],
+    ['Prix indicatif',items.map(function(e){return fmt(e.it.p)})]];
+  function add(label,fn){
+    var vals=items.map(fn);
+    if(vals.every(function(v){return v==null||v===''}))return;
+    rows.push([label,vals.map(function(v){return v==null||v===''?'—':v})]);
+  }
+  add('Score relatif',function(e){return e.it.s});
+  add('Consommation (pic estimé)',function(e){return e.it.w!=null?e.it.w+' W':null});
+  add('Socket',function(e){return e.it.sock});
+  add('Mémoire',function(e){return e.cat==='ram'?e.it.type:e.it.ram});
+  add('Format',function(e){
+    var f=e.it.form;return f?({ATX:'ATX',mATX:'Micro-ATX',ITX:'Mini-ITX',EATX:'E-ATX'})[f]:e.it.ptype;
+  });
+  add('Longueur de carte graphique',function(e){return e.it.len?e.it.len+' mm':null});
+  add('Capacité / puissance',function(e){return e.it.cap?(e.it.cap+(e.cat==='sto'?' Go':' W')):null});
+  add('Boîtier : GPU max',function(e){return e.it.gpuMax?e.it.gpuMax+' mm':null});
+  add('Boîtier : ventirad max',function(e){return e.it.cpuH?e.it.cpuH+' mm':null});
+  add('Boîtier : radiateurs',function(e){return e.it.rads&&e.it.rads.length?e.it.rads.join(', ')+' mm':null});
+  add('Refroidissement : TDP max',function(e){return e.it.max?e.it.max+' W':null});
+  add('Hauteur du ventirad',function(e){return e.it.h?e.it.h+' mm':null});
+  add('Caractéristiques (résumé)',function(e){return e.it.sp});
+  return rows;
+}
+function openCompare(){
+  var items=itemsOfCmp();
+  if(items.length<2)return;
+  var rows=cmpRows(items);
+  var html='<div class="scroll"><table><caption class="skip">Comparaison de composants</caption><thead><tr><th scope="col">Critère</th>';
+  items.forEach(function(e){html+='<th scope="col">'+esc(e.it.n)+'</th>'});
+  html+='</tr></thead><tbody>';
+  rows.forEach(function(r){
+    html+='<tr><th scope="row">'+esc(r[0])+'</th>';
+    r[1].forEach(function(v){html+='<td>'+esc(v)+'</td>'});
+    html+='</tr>';
+  });
+  html+='</tbody></table></div><p class="note">'+esc(BF.META.priceNote)+' '+esc(BF.META.scoreNote)+'</p>';
+  openDialog('Comparaison de '+items.length+' composants',html);
+}
+
+// ---------- Fiche technique ----------
+function specRows(e){
+  var it=e.it,rows=[['Catégorie',LABEL[e.cat]],['Prix indicatif',fmt(it.p)+' (non vérifié en temps réel)']];
+  function add(k,v){if(v!=null&&v!=='')rows.push([k,v])}
+  add('Résumé',it.sp);
+  add('Consommation (pic estimé)',it.w!=null?it.w+' W':null);
+  add('Score relatif',it.s!=null?it.s+' / 100 (indice ButterFix)':null);
+  add('Socket',it.sock);
+  if(it.ram)add('Mémoire compatible',it.ram+' (une seule génération par carte mère)');
+  if(it.form)add('Format de carte mère',({ATX:'ATX',mATX:'Micro-ATX',ITX:'Mini-ITX',EATX:'E-ATX'})[it.form]);
+  if(it.len)add('Longueur',it.len+' mm');
+  if(it.cap)add(e.cat==='sto'?'Capacité':'Puissance',it.cap+(e.cat==='sto'?' Go':' W'));
+  if(it.max)add('Dissipation maximale annoncée',it.max+' W');
+  if(it.h)add('Hauteur du ventirad',it.h+' mm');
+  if(it.rad)add('Taille du radiateur',it.rad+' mm');
+  if(it.forms)add('Formats acceptés',it.forms.map(function(f){return ({ATX:'ATX',mATX:'Micro-ATX',ITX:'Mini-ITX',EATX:'E-ATX'})[f]||f}).join(', '));
+  if(it.gpuMax)add('Longueur de carte graphique max',it.gpuMax+' mm');
+  if(it.cpuH)add('Hauteur de ventirad max',it.cpuH+' mm');
+  if(it.rads)add('Radiateurs acceptés',it.rads.length?it.rads.join(', ')+' mm':'aucun');
+  if(it.psu)add('Format d’alimentation',it.psu.join(' ou '));
+  if(it.ptype)add('Format d’alimentation',it.ptype);
+  if(it.g2)add('Certification',it.g2);
+  if(it.type&&e.cat==='ram')add('Génération',it.type);
+  if(it.vs&&it.vs.length)add('Modèles / marques au choix',it.vs.map(function(v){return v.n}).join(' · '));
+  return rows;
+}
+function openDetail(e){
+  var rows=specRows(e),html='<table><tbody>';
+  rows.forEach(function(r){html+='<tr><th scope="row">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>'});
+  html+='</tbody></table><p class="note">'+esc(BF.META.priceNote)+' '+esc(BF.META.scoreNote)+' Certaines valeurs (longueur, hauteur, puissance) varient selon le modèle exact : vérifie la fiche du fabricant.</p>';
+  openDialog(e.it.n,html);
+}
+function openDialog(title,html){
+  $('dlg-title').textContent=title;
+  $('dlg-body').innerHTML=html;
+  var d=$('dlg');
+  if(typeof d.showModal==='function')d.showModal();
+  else d.setAttribute('open','');
+}
+
+// ---------- Événements ----------
+$('q').addEventListener('input',function(e){state.q=e.target.value.trim().toLowerCase();draw()});
+$('cat').addEventListener('change',function(e){state.cat=e.target.value;fillSelects();draw()});
+$('fam').addEventListener('change',function(e){state.fam=e.target.value;draw()});
+$('brand').addEventListener('change',function(e){state.brand=e.target.value;draw()});
+$('sort').addEventListener('change',function(e){state.sort=e.target.value;draw()});
+Array.prototype.forEach.call(document.querySelectorAll('#pricechips .chip'),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#pricechips .chip'),function(x){x.setAttribute('aria-pressed','false')});
+    b.setAttribute('aria-pressed','true');
+    state.max=b.getAttribute('data-max')||'';
+    draw();
+  };
+});
+$('cmp-go').onclick=openCompare;
+$('cmp-clear').onclick=function(){state.cmp=[];updateBar();draw()};
+$('dlg-x').onclick=function(){$('dlg').close()};
+$('dlg-ok').onclick=function(){$('dlg').close()};
+
+$('cat').value=state.cat;
+fillSelects();
+draw();
+})();
+</script>
+<noscript><p style="max-width:1280px;margin:0 auto;padding:1rem 1.5rem">Le catalogue interactif a besoin de JavaScript. Les fiches restent disponibles via le configurateur.</p></noscript>
+</body>
+</html>

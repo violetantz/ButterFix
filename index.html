@@ -4,7 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ButterFix — Configure ton PC sans mauvaise surprise</title>
-<meta name="description" content="Configurateur PC avec vérification de compatibilité, goulot d'étranglement par résolution et lien de partage.">
+<meta name="description" content="Configurateur PC avec vérification de compatibilité, goulot d'étranglement par résolution, catalogue filtrable et lien de partage. Sans compte.">
+<meta name="theme-color" content="#0e0c16">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ButterFix">
+<meta property="og:title" content="ButterFix — Ton PC, sans mauvaise surprise">
+<meta property="og:description" content="Choisis tes pièces une par une : ButterFix vérifie socket, mémoire, format du boîtier, taille de la carte graphique et puissance de l’alimentation.">
+<meta property="og:image" content="logo.jpg">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "ButterFix",
+  "description": "Configurateur et comparateur de composants PC pour le Butterfly Gang.",
+  "inLanguage": "fr"
+}
+</script>
 <script>try{if(sessionStorage.getItem('bf'))document.documentElement.className='seen'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +39,8 @@ html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.55}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#14061f;padding:.6rem 1rem;z-index:10;font-weight:700}
+.skip:focus{left:1rem;top:.5rem}
 
 /* Papillon animé : les deux ailes battent, puis il se pose en fond */
 :root{--sx:-24vw;--fo:.4}
@@ -71,20 +91,27 @@ footer{max-width:1280px;margin:0 auto;padding:1.5rem;color:var(--mut);border-top
   .bg::after{background:linear-gradient(180deg,rgba(14,12,22,.2),var(--bg) 85%)}
   .points{grid-template-columns:1fr}
 }
+@media(max-width:600px){
+  header{flex-direction:column;align-items:flex-start;row-gap:.45rem}
+  nav{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.92rem;width:100%}
+  nav a{margin-left:0}
+  .hero{min-height:auto}
+}
 @media(prefers-reduced-motion:reduce){.fly,.wing,.hero>div,.tag{animation:none}}
 </style>
 </head>
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
 <div class="bg" aria-hidden="true">
-  <div class="fly"><img class="wing l" src="papillon-gauche.webp" alt=""><img class="wing r" src="papillon-droite.webp" alt=""></div>
+  <div class="fly"><img class="wing l" src="papillon-gauche.webp" alt="" width="388" height="521" decoding="async"><img class="wing r" src="papillon-droite.webp" alt="" width="388" height="521" decoding="async"></div>
 </div>
 
 <header>
   <a class="logo" href="./">Butter<span>Fix</span></a>
-  <nav aria-label="Navigation principale"><a href="#avantages">Avantages</a><a href="configurateur.html">Configurateur</a></nav>
+  <nav aria-label="Navigation principale"><a href="#avantages">Avantages</a><a href="catalogue.html">Catalogue</a><a href="configurateur.html">Configurateur</a></nav>
 </header>
 
-<main>
+<main id="contenu">
   <section class="hero">
     <div>
       <p class="tag">#buildwithus</p>
@@ -92,6 +119,7 @@ footer{max-width:1280px;margin:0 auto;padding:1.5rem;color:var(--mut);border-top
       <p class="lead">Choisis tes pièces une par une : ButterFix vérifie à chaque étape que tout va ensemble, de la carte mère à l’alimentation.</p>
       <div class="cta">
         <a class="btn" href="configurateur.html">Configurer mon PC</a>
+        <a class="link" href="catalogue.html">Parcourir le catalogue</a>
         <a class="link" href="#avantages">Voir ce que ça vérifie</a>
       </div>
     </div>
@@ -104,11 +132,11 @@ footer{max-width:1280px;margin:0 auto;padding:1.5rem;color:var(--mut);border-top
     </div>
     <div>
       <h2>Goulot d’étranglement par résolution</h2>
-      <p>Vois si ton processeur bride ta carte graphique en 1080p, en 1440p ou en 4K, avant d’acheter.</p>
+      <p>Vois si ton processeur bride ta carte graphique en 1080p, en 1440p ou en 4K, avant d’acheter. C’est une estimation, pas une mesure.</p>
     </div>
     <div>
       <h2>Une config, un lien</h2>
-      <p>Copie le lien de ta configuration pour la partager ou la retrouver plus tard. Aucun compte à créer.</p>
+      <p>Ta configuration reste dans ton navigateur, se retrouve au rechargement et se partage par un lien. Aucun compte à créer.</p>
     </div>
   </section>
 
@@ -120,7 +148,10 @@ footer{max-width:1280px;margin:0 auto;padding:1.5rem;color:var(--mut);border-top
   </section>
 </main>
 
-<footer><span>ButterFix</span><span>#buildwithus</span></footer>
+<footer>
+    <span>ButterFix · #buildwithus</span>
+    <span><a href="catalogue.html">Catalogue</a> · <a href="configurateur.html">Configurateur</a> · <a href="configurateur.html#guide">Guide d’optimisation</a></span>
+  </footer>
 <script>
 try{sessionStorage.setItem('bf','1')}catch(e){}
 </script>

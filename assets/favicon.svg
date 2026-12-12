@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ButterFix">
+  <rect width="64" height="64" rx="12" fill="#0e0c16"/>
+  <g fill="none" stroke="#b8a4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 32C25 18 12 15 9 22c-3 7 8 13 19 12"/>
+    <path d="M33 32C39 18 52 15 55 22c3 7-8 13-19 12"/>
+    <path d="M31 34C24 38 16 46 20 50c4 4 11-3 12-13"/>
+    <path d="M33 34c7 4 15 12 11 16-4 4-11-3-12-13"/>
+  </g>
+  <path d="M32 29v8" stroke="#6d3df0" stroke-width="3" stroke-linecap="round"/>
+</svg>
