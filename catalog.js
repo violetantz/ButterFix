@@ -323,7 +323,59 @@ function estimatedTotal(st){
   return {est:est,total:total,count:n,note:est?('Dont '+fmt(est)+' estimés sur '+fmt(total)+' ('+n+' pièce'+(n>1?'s':'')+' déclinée'+(n>1?'s':'')+').'):''};
 }
 
-var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,fmt:fmt,power:power,problems:problems,
+// ---------------------------------------------------------------------------
+// Configuration en cours : format de partage et test de compatibilité.
+// L’ordre des familles est celui du lien #b= : ne pas le changer, les liens
+// déjà partagés en dépendent.
+// ---------------------------------------------------------------------------
+var CAT_ORDER=['cpu','mb','gpu','ram','sto','cool','case','psu'];
+
+function findItem(cat,id){
+  if(!id)return null;
+  var bases=D[cat]||[];
+  for(var i=0;i<bases.length;i++){
+    if(bases[i].id===id)return bases[i];
+    var vs=bases[i].vs||[];
+    for(var j=0;j<vs.length;j++)if(vs[j].id===id)return vs[j];
+  }
+  return null;
+}
+
+function encodeIds(sel){
+  return CAT_ORDER.map(function(k){return sel&&sel[k]?sel[k].id:''}).join(',');
+}
+
+// Renvoie {sel, found, unknown}. Tolère les anciens liens et les identifiants
+// disparus : les pièces reconnues sont gardées.
+function decodeIds(str){
+  var out={sel:{},found:0,unknown:0},ids=[];
+  try{ids=decodeURIComponent(String(str||'')).split(',')}catch(e){ids=String(str||'').split(',')}
+  CAT_ORDER.forEach(function(cat,i){
+    var id=(ids[i]||'').trim();
+    if(!id)return;
+    var it=findItem(cat,id);
+    if(it){out.sel[cat]=it;out.found++}else out.unknown++;
+  });
+  return out;
+}
+
+// Problèmes que l’ajout de cette pièce fait apparaître. La pièce de la même
+// famille déjà présente est remplacée : on compare donc sans elle.
+// Une liste vide veut dire : la pièce passe avec le reste de la configuration.
+function unfits(build,cat,item){
+  var base={},withItem={},k;
+  for(k in build)if(k!==cat&&build[k])base[k]=build[k];
+  for(k in base)withItem[k]=base[k];
+  withItem[cat]=item;
+  var before=problems(base).map(function(p){return p.msg});
+  return problems(withItem).filter(function(p){return before.indexOf(p.msg)<0});
+}
+
+function fits(build,cat,item){return unfits(build,cat,item).length===0}
+
+var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,CAT_ORDER:CAT_ORDER,
+  findItem:findItem,encodeIds:encodeIds,decodeIds:decodeIds,unfits:unfits,fits:fits,
+  fmt:fmt,power:power,problems:problems,
   warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,estimatedTotal:estimatedTotal,slug:slug,
   mbTier:mbTier,brandOf:brandOf};
 root.BF=BF;

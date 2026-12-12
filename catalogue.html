@@ -49,6 +49,12 @@ h1{font-family:var(--display);font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.0
 .chip{padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:.82rem;font-weight:600}
 .chip:hover{color:var(--text);border-color:var(--violet)}
 .chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--accent)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.cfgbox{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;font-size:.85rem;color:var(--mut);margin-bottom:.8rem}
+.cfgbox p{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.cfgbox strong{color:var(--text)}
+.cfgbox a{font-weight:600;white-space:nowrap}
+.cfgbox[hidden]{display:none}
 .count{color:var(--mut);font-size:.86rem;margin:.4rem 0 1rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
@@ -137,6 +143,14 @@ footer a{color:var(--mut)}footer a:hover{color:var(--text)}
       </select>
     </label>
   </div>
+  <div class="chips" id="compatrow" role="group" aria-label="Filtre de compatibilité">
+    <button class="chip" type="button" id="onlycompat" aria-pressed="false" disabled>Compatible avec ma configuration</button>
+  </div>
+  <div class="cfgbox" id="cfgbox" hidden>
+    <p><strong>Ta configuration :</strong> <span id="cfg-txt"></span></p>
+    <a id="cfg-link" href="configurateur.html">Modifier</a>
+  </div>
+
   <div class="chips" id="pricechips" role="group" aria-label="Filtre de prix">
     <button class="chip" type="button" data-max="" aria-pressed="true">Tous les prix</button>
     <button class="chip" type="button" data-max="150" aria-pressed="false">≤ 150 €</button>
@@ -191,11 +205,60 @@ function $(id){return document.getElementById(id)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
-var state={q:'',cat:'all',fam:'all',brand:'all',sort:'cat',max:'',cmp:[]};
+var state={q:'',cat:'all',fam:'all',brand:'all',sort:'cat',max:'',cmp:[],compat:false};
 
-// Deep link : catalogue.html?cat=gpu
+// Deep link : catalogue.html?cat=gpu&compat=1
 var pm=/[?&]cat=([a-z]+)/.exec(location.search);
 if(pm&&D[pm[1]])state.cat=pm[1];
+
+// Configuration en cours, enregistrée par le configurateur (même origine).
+var LSKEY='butterfix.current.v1',buildRaw='';
+function readRaw(){try{return localStorage.getItem(LSKEY)||''}catch(e){return ''}}
+function readBuild(){
+  try{
+    var d=JSON.parse(readRaw()||'{}');
+    return BF.decodeIds((d.ids||[]).join(',')).sel;
+  }catch(e){return {}}
+}
+function countBuild(){return BF.CAT_ORDER.filter(function(k){return MYBUILD[k]}).length}
+var MYBUILD=readBuild();
+buildRaw=readRaw();
+state.compat=/[?&]compat=1/.test(location.search);
+
+// Affiche la configuration reprise du configurateur et l’état du filtre.
+function syncCfg(){
+  var chip=$('onlycompat'),box=$('cfgbox'),n=countBuild();
+  chip.disabled=!n;
+  chip.title=n?'N’afficher que les pièces qui passent avec ta configuration':'Choisis d’abord des pièces dans le configurateur';
+  if(!n){
+    state.compat=false;
+    chip.setAttribute('aria-pressed','false');
+    box.hidden=true;
+    return;
+  }
+  box.hidden=false;
+  var pr=BF.problems(MYBUILD);
+  $('cfg-txt').textContent=n+'/'+BF.CAT_ORDER.length+' pièces · '+BF.CAT_ORDER.filter(function(k){return MYBUILD[k]}).map(function(k){return MYBUILD[k].n}).join(' · ')+(pr.length?' · '+pr.length+' incompatibilité'+(pr.length>1?'s':'')+' à corriger':'');
+  $('cfg-link').href='configurateur.html#b='+encodeURIComponent(BF.encodeIds(MYBUILD));
+  $('cfg-link').textContent=pr.length?'Corriger':'Modifier';
+  chip.setAttribute('aria-pressed',state.compat?'true':'false');
+}
+function syncUrl(){
+  var q=[];
+  if(state.cat!=='all')q.push('cat='+state.cat);
+  if(state.compat)q.push('compat=1');
+  try{history.replaceState(null,'',location.pathname+(q.length?'?'+q.join('&'):''))}catch(e){}
+}
+function setCompat(on){
+  if(on&&!countBuild())return;
+  state.compat=on;
+  syncCfg();syncUrl();draw();
+}
+function refreshBuild(){
+  var raw=readRaw();
+  if(raw===buildRaw)return false;
+  buildRaw=raw;MYBUILD=readBuild();syncCfg();return true;
+}
 
 function brandsOf(item){
   var out=[];
@@ -226,7 +289,16 @@ function fillSelects(){
   if(brands.indexOf(state.brand)<0)state.brand='all';
   fs.value=state.fam;bs.value=state.brand;
 }
+// Une famille passe si l’un de ses modèles passe. La contrainte dépend parfois
+// du modèle seul (format d’alimentation, par exemple) : la pièce de base n’est
+// alors pas sélectionnable, on ne la teste pas.
+function compatOk(e){
+  var vs=e.it.vs||[];
+  if(!vs.length)return BF.fits(MYBUILD,e.cat,e.it);
+  return vs.some(function(v){return BF.fits(MYBUILD,e.cat,v)});
+}
 function match(e){
+  if(state.compat&&!compatOk(e))return false;
   if(state.cat!=='all'&&e.cat!==state.cat)return false;
   if(state.fam!=='all'&&familyOf(e)!==state.fam)return false;
   if(state.brand!=='all'&&brandsOf(e.it).indexOf(state.brand)<0)return false;
@@ -285,9 +357,9 @@ function draw(){
   var list=ALL.filter(match);
   sortList(list);
   var grid=$('resultats');grid.innerHTML='';
-  $('count').textContent=fmtCount(list.length)+' pièce'+(list.length>1?'s':'')+' affichée'+(list.length>1?'s':'')+(state.cat==='all'?'':' · '+LABEL[state.cat]);
+  $('count').textContent=fmtCount(list.length)+' pièce'+(list.length>1?'s':'')+' affichée'+(list.length>1?'s':'')+(state.cat==='all'?'':' · '+LABEL[state.cat])+(state.compat?' · compatibles avec ta config':'');
   if(!list.length){
-    var p=el('p','empty','Aucune pièce ne correspond. Essaie un autre mot ou retire un filtre.');
+    var p=el('p','empty',state.compat?'Aucune pièce ne passe avec ta configuration actuelle. Change de catégorie ou modifie ta config.':'Aucune pièce ne correspond. Essaie un autre mot ou retire un filtre.');
     p.style.gridColumn='1 / -1';grid.appendChild(p);
     return;
   }
@@ -404,7 +476,10 @@ function openDialog(title,html){
 
 // ---------- Événements ----------
 $('q').addEventListener('input',function(e){state.q=e.target.value.trim().toLowerCase();draw()});
-$('cat').addEventListener('change',function(e){state.cat=e.target.value;fillSelects();draw()});
+$('cat').addEventListener('change',function(e){state.cat=e.target.value;fillSelects();syncUrl();draw()});
+$('onlycompat').onclick=function(){setCompat(!state.compat)};
+window.addEventListener('storage',function(e){if(e.key===LSKEY){if(refreshBuild())draw()}});
+window.addEventListener('focus',function(){if(refreshBuild())draw()});
 $('fam').addEventListener('change',function(e){state.fam=e.target.value;draw()});
 $('brand').addEventListener('change',function(e){state.brand=e.target.value;draw()});
 $('sort').addEventListener('change',function(e){state.sort=e.target.value;draw()});
@@ -423,6 +498,7 @@ $('dlg-ok').onclick=function(){$('dlg').close()};
 
 $('cat').value=state.cat;
 fillSelects();
+syncCfg();
 draw();
 })();
 </script>

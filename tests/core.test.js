@@ -192,3 +192,52 @@ test('la part estimée du total est calculée et expliquée', () => {
   assert.match(withModel.note, /Dont .* estimés/);
   assert.strictEqual(BF.estimatedTotal({}).note, '');
 });
+
+test('filtre de compatibilité : socket, mémoire et longueur GPU', () => {
+  const am4Board = { mb: find('mb', /B450 · ATX/) };
+  assert.strictEqual(BF.fits(am4Board, 'cpu', find('cpu', /Ryzen 5 5600$/)), true);
+  assert.strictEqual(BF.fits(am4Board, 'cpu', find('cpu', /Ryzen 5 7600$/)), false);
+  assert.ok(BF.unfits(am4Board, 'cpu', find('cpu', /Ryzen 5 7600$/)).some((p) => /Socket/.test(p.msg)));
+
+  const ddr4Board = { mb: find('mb', /B450 · ATX/) };
+  assert.strictEqual(BF.fits(ddr4Board, 'ram', find('ram', /32 Go \(2×16\) 3200 MHz DDR4/)), true);
+  assert.strictEqual(BF.fits(ddr4Board, 'ram', find('ram', /32 Go \(2×16\) 5200 MHz DDR5/)), false);
+
+  const smallCase = { case: find('case', /NR200P/) };
+  assert.strictEqual(BF.fits(smallCase, 'gpu', find('gpu', /RTX 4060 8 Go/)), true);
+  assert.strictEqual(BF.fits(smallCase, 'gpu', find('gpu', /RTX 5090/)), false);
+});
+
+test('filtre de compatibilité : alim insuffisante détectée hors de la catégorie testée', () => {
+  const weak = { psu: findVariant('psu', /Corsair CX 450 W/) };
+  assert.strictEqual(BF.fits(weak, 'gpu', find('gpu', /RTX 4060 8 Go/)), true);
+  assert.strictEqual(BF.fits(weak, 'gpu', find('gpu', /RTX 5090/)), false);
+  assert.ok(BF.unfits(weak, 'gpu', find('gpu', /RTX 5090/)).some((p) => /Alimentation/.test(p.msg)));
+});
+
+test('filtre de compatibilité : la pièce de même famille est remplacée, pas ajoutée', () => {
+  const current = { gpu: find('gpu', /RTX 4060 8 Go/), case: find('case', /NR200P/) };
+  assert.strictEqual(BF.fits(current, 'gpu', find('gpu', /RTX 5090/)), false);
+  assert.strictEqual(BF.fits({ gpu: find('gpu', /RTX 4060 8 Go/) }, 'gpu', find('gpu', /RTX 5090/)), true);
+});
+
+test('filtre de compatibilité : un conflit déjà présent ne masque pas tout', () => {
+  const broken = { case: find('case', /NR200P/), mb: find('mb', /X870E · E-ATX/) };
+  assert.ok(BF.problems(broken).length > 0, 'la configuration de test doit déjà être en conflit');
+  assert.strictEqual(BF.fits(broken, 'ram', find('ram', /32 Go \(2×16\) 5200 MHz DDR5/)), true);
+});
+
+test('identifiants de configuration : encodage et décodage partagés', () => {
+  const cpu = find('cpu', /Ryzen 7 9800X3D/);
+  const gpu = BF.CAT.gpu[0].vs[0];
+  const ids = BF.encodeIds({ cpu, gpu });
+  assert.strictEqual(ids.split(',').length, 8);
+  const back = BF.decodeIds(ids);
+  assert.strictEqual(back.found, 2);
+  assert.strictEqual(back.sel.cpu.id, cpu.id);
+  assert.strictEqual(back.sel.gpu.id, gpu.id);
+  assert.strictEqual(BF.decodeIds('inconnu,zzz').found, 0);
+  assert.strictEqual(BF.decodeIds('inconnu,zzz').unknown, 2);
+  assert.strictEqual(BF.encodeIds({}), ',,,,,,,');
+  assert.strictEqual(BF.decodeIds('').found, 0);
+});

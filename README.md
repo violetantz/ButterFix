@@ -41,6 +41,17 @@ Les tests tournent aussi dans le workflow GitHub Actions avant tout import de pr
 - Le goulot d’étranglement est une estimation : elle ne tient compte ni du jeu, ni du pilote, ni du refroidissement.
 - Aucun prix n’est inventé à l’exécution : le workflow de prix n’écrit que des offres marquées `verified: true` dans `data/prices.json` (fichier livré vide).
 
+## Filtre « compatible avec ma configuration »
+
+Le catalogue lit la configuration en cours (même `localStorage`, même origine) et peut masquer les pièces qui ne passent pas.
+
+- Le test réutilise `BF.problems` : socket, génération de mémoire, format de carte mère, longueur GPU, hauteur et TDP du ventirad, radiateur, format et puissance d’alimentation.
+- Une pièce d’une famille déjà choisie **remplace** l’ancienne, elle ne s’y ajoute pas.
+- Une famille reste affichée si au moins un de ses modèles passe (le format d’alimentation dépend du modèle, pas de la famille).
+- Si la configuration en cours a déjà des conflits, ils sont signalés dans le bandeau du catalogue.
+- Sans configuration enregistrée, le filtre reste désactivé.
+- L’état du filtre est conservé dans l’URL (`catalogue.html?cat=gpu&compat=1`).
+
 ## Sauvegarde et partage
 
 - La configuration en cours est enregistrée automatiquement dans `localStorage` (`butterfix.current.v1`) : un rechargement ne la perd pas.

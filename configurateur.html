@@ -313,28 +313,8 @@ function boot(){
 
   // ---------- Sélection, encodage et décodage ----------
   function selIds(){return CATS.map(function(c){return S[c.k]?S[c.k].id:''})}
-  function encode(){return encodeURIComponent(selIds().join(','))}
-  function findItem(cat,id){
-    if(!id)return null;
-    var bases=D[cat]||[];
-    for(var i=0;i<bases.length;i++){
-      if(bases[i].id===id)return bases[i];
-      var vs=bases[i].vs||[];
-      for(var j=0;j<vs.length;j++)if(vs[j].id===id)return vs[j];
-    }
-    return null;
-  }
-  function decode(str){
-    var out={sel:{},found:0,unknown:0},ids=[];
-    try{ids=decodeURIComponent(str).split(',')}catch(e){ids=str.split(',')}
-    CATS.forEach(function(c,i){
-      var id=(ids[i]||'').trim();
-      if(!id)return;
-      var it=findItem(c.k,id);
-      if(it){out.sel[c.k]=it;out.found++}else out.unknown++;
-    });
-    return out;
-  }
+  function encode(){return encodeURIComponent(BF.encodeIds(S))}
+  function decode(str){return BF.decodeIds(str)}
   function persist(){
     storage(function(){localStorage.setItem(LSC,JSON.stringify({ids:selIds(),res:res,usage:usage}))});
   }

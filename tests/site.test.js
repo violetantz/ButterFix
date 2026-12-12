@@ -65,6 +65,16 @@ test('les anciens prix codés en dur ne sont plus réécrits par le workflow', (
   assert.ok(!/cron: '0 \* \* \* \*'/.test(wf), 'le workflow tourne encore toutes les heures');
 });
 
+test('le catalogue propose le filtre de compatibilité avec la config en cours', () => {
+  const html = read('catalogue.html');
+  assert.match(html, /id="onlycompat"/);
+  assert.match(html, /id="cfgbox"/);
+  assert.ok(html.includes('BF.fits(MYBUILD,e.cat,e.it)'), 'le filtre n’utilise pas les règles partagées');
+  assert.match(html, /function compatOk/, 'le filtre n’accepte pas une famille dont un modèle passe');
+  assert.ok(html.includes('BF.decodeIds'), 'la configuration en cours n’est pas relue par le module partagé');
+  assert.ok(html.includes("butterfix.current.v1"), 'la clé de sauvegarde locale a changé');
+});
+
 test('les prix estimés des modèles sont signalés dans l’interface', () => {
   const html = read('configurateur.html');
   assert.ok(html.includes('dès ≈ '), 'le prix d’une famille n’est pas marqué comme estimé');
