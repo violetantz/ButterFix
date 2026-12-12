@@ -8,6 +8,7 @@
     "test:e2e": "playwright test",
     "serve": "python3 -m http.server 3002",
     "prices": "node scripts/update-prices.js",
+    "prices:build": "node scripts/build-prices.js",
     "prices:apply": "node scripts/update-prices.js --apply"
   },
   "dependencies": {

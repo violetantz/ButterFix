@@ -1,5 +1,94 @@
 {
-  "_comment": "Prix vérifiés, saisis à la main depuis une fiche revendeur. Laisser offers vide tant qu’aucun prix n’a été vérifié : le script n’écrit rien dans ce cas.",
+  "_comment": "Prix relevés à la main sur la fiche d’un revendeur, le jour indiqué dans checked_at. Aucun prix n’est inventé : une offre sans source, sans date ou sans verified:true est refusée. « npm run prices:build » régénère data/prices.js utilisé par le site.",
   "currency": "EUR",
-  "offers": []
+  "offers": [
+    {
+      "component_id": "cAM51",
+      "model": "AMD Ryzen 5 7600 (boîte, Wraith Stealth)",
+      "price": 209.95,
+      "currency": "EUR",
+      "source": "LDLC",
+      "url": "https://www.ldlc.com/fiche/PB00536100.html",
+      "checked_at": "2026-12-12",
+      "stock": "out",
+      "verified": true
+    },
+    {
+      "component_id": "cAM515",
+      "model": "AMD Ryzen 7 9800X3D (tray, sans ventilateur)",
+      "price": 469.95,
+      "currency": "EUR",
+      "source": "LDLC",
+      "url": "https://www.ldlc.com/fiche/PB00664304.html",
+      "checked_at": "2026-12-12",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "gRX70000-gigabyte",
+      "model": "Gigabyte Radeon RX 7600 GAMING OC 8G",
+      "price": 589.95,
+      "currency": "EUR",
+      "source": "LDLC",
+      "url": "https://www.ldlc.com/fiche/PB00555869.html",
+      "checked_at": "2026-12-12",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "gRX70000-sapphire",
+      "model": "Sapphire Pulse Radeon RX 7600 8 Go",
+      "price": 629.95,
+      "currency": "EUR",
+      "source": "LDLC",
+      "url": "https://www.ldlc.com/fiche/PB00554415.html",
+      "checked_at": "2026-12-12",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "gRX70000-asus",
+      "model": "ASUS Radeon RX 7600 DUAL O8G",
+      "price": 629.95,
+      "currency": "EUR",
+      "source": "LDLC",
+      "url": "https://www.ldlc.com/fiche/PB00555881.html",
+      "checked_at": "2026-12-12",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cs102",
+      "model": "Fractal Design Pop Air Solid (Noir)",
+      "price": 99.95,
+      "currency": "EUR",
+      "source": "LDLC",
+      "url": "https://www.ldlc.com/fiche/PB00519438.html",
+      "checked_at": "2026-12-12",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "ps850Gold-corsair-rmx",
+      "model": "Corsair RM850x Cybenetics Gold (2024), 850 W",
+      "price": 164.95,
+      "currency": "EUR",
+      "source": "LDLC",
+      "url": "https://www.ldlc.com/fiche/PB00656151.html",
+      "checked_at": "2026-12-12",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "mx25-asus-prime-b650m-a-wifi-ii",
+      "model": "ASUS PRIME B650M-A WIFI II",
+      "price": 169.95,
+      "currency": "EUR",
+      "source": "LDLC",
+      "url": "https://www.ldlc.com/fiche/PB00544994.html",
+      "checked_at": "2026-12-12",
+      "stock": "out",
+      "verified": true
+    }
+  ]
 }

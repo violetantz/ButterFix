@@ -52,10 +52,25 @@ Le fichier `playwright.config.js` démarre un serveur `python3 -m http.server` s
 ## Données et honnêteté des prix
 
 - **Les prix sont indicatifs.** Ils sont saisis à la main, aucun revendeur n’est interrogé. L’interface le rappelle sur les trois pages.
+- **Quelques prix sont vérifiés.** `data/prices.json` garde les prix relevés sur une fiche revendeur, avec l’URL, la date et le stock. Un prix vérifié remplace l’estimation : le « ≈ » disparaît et la ligne affiche « vérifié le 12/12/2026 · LDLC », plus « · rupture » quand le revendeur n’a plus de stock.
 - **Les prix des modèles déclinés sont des estimations.** Le prix d’un modèle (marque, version) est calculé à partir du prix de la famille avec un coefficient. L’interface affiche « ≈ » devant ces prix, explique le signe et indique la part estimée du total (« Dont X € estimés »).
 - Les scores (`s`) sont des indices relatifs ButterFix, pas des mesures de banc d’essai.
 - Le goulot d’étranglement est une estimation : elle ne tient compte ni du jeu, ni du pilote, ni du refroidissement.
 - Aucun prix n’est inventé à l’exécution : le workflow de prix n’écrit que des offres marquées `verified: true` dans `data/prices.json` (fichier livré vide).
+
+## Prix vérifiés
+
+`data/prices.json` est la source. Chaque offre porte `component_id`, `price`, `source`, `url`, `checked_at`, `stock` et `verified: true`. Une offre sans source, sans date ou sans `verified: true` est refusée.
+
+```bash
+npm run prices:build   # régénère data/prices.js, chargé avant catalog.js
+npm test               # vérifie que data/prices.js est à jour et que les prix sont appliqués
+```
+
+- Le site ne fait aucune requête vers un revendeur : les prix sont figés dans le dépôt.
+- Un prix vérifié remplace le prix estimé du catalogue ; les autres pièces gardent le « ≈ ».
+- Pour ajouter un prix : ouvre la fiche du revendeur, note le prix affiché, l’URL, la date et le stock, ajoute l’offre, puis relance `npm run prices:build`.
+- Un prix vérifié peut bouger vite : la date affichée dit quand il a été relevé, pas qu’il est valable aujourd’hui.
 
 ## Filtre « compatible avec ma configuration »
 

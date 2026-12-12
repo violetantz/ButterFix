@@ -294,12 +294,16 @@ function bottleneck(c,g,res,usage){
 
 // Fiabilité des données affichées. Les prix du catalogue sont des ordres de
 // grandeur saisis à la main : ils ne viennent d’aucune API de revendeur.
+// Quelques modèles ont en plus un prix relevé sur une fiche revendeur :
+// data/prices.json en est la source, data/prices.js sa version pour le site.
 var META={
-  priceNote:'Prix indicatifs, non vérifiés en temps réel. Vérifie le tarif chez le revendeur avant d’acheter.',
+  priceNote:'Prix indicatifs. Un prix vérifié porte sa source et sa date ; les autres sont des estimations à contrôler chez le revendeur avant d’acheter.',
   variantNote:'Le signe ≈ marque un prix estimé à partir du prix de la famille (marque ou version déclinée). Ce n’est pas un prix relevé chez un revendeur.',
+  verifiedNote:'Un prix vérifié vient d’une fiche revendeur, relevé le jour indiqué. Il peut avoir changé depuis : vérifie le tarif avant d’acheter.',
   scoreNote:'Scores et consommations : ordres de grandeur pour comparer, pas des mesures.',
   updated:'2026-12',
-  verified:false
+  verified:false,
+  verifiedCount:0
 };
 
 function flat(cat){
@@ -323,6 +327,8 @@ function sheetRows(st){
       detail:it?(it.sp||''):'',
       price:it?it.p:0,
       priceText:it?((it.est?'≈ ':'')+fmt(it.p)):'—',
+      priceNote:it?priceNote(it):'',
+      verified:!!(it&&it.verified),
       est:!!(it&&it.est)
     };
   });
@@ -391,8 +397,52 @@ function unfits(build,cat,item){
 
 function fits(build,cat,item){return unfits(build,cat,item).length===0}
 
+// ---------------------------------------------------------------------------
+// Prix vérifiés. data/prices.js est généré depuis data/prices.json par
+// scripts/build-prices.js. Un prix vérifié remplace l’estimation, perd le
+// signe ≈ et garde sa source, sa date et son lien.
+// ---------------------------------------------------------------------------
+function priceDate(iso){
+  var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));
+  return m?(m[3]+'/'+m[2]+'/'+m[1]):'';
+}
+function priceNote(it){
+  if(!it)return'';
+  if(it.verified&&it.verified.date){
+    return 'vérifié le '+priceDate(it.verified.date)+' · '+(it.verified.source||'revendeur')+
+      (it.verified.stock==='out'?' · rupture':'');
+  }
+  return it.est?'estimé':'';
+}
+function priceIndex(){
+  var map={},c,i;
+  for(c in CAT){
+    var arr=CAT[c]||[];
+    for(i=0;i<arr.length;i++){
+      map[arr[i].id]=arr[i];
+      (arr[i].vs||[]).forEach(function(v){map[v.id]=v});
+    }
+  }
+  return map;
+}
+function applyPrices(table){
+  var map=priceIndex(),n=0,id,o,it;
+  for(id in (table||{})){
+    o=table[id];it=map[id];
+    if(!it||!o||typeof o.p!=='number'||!(o.p>0))continue;
+    it.p=o.p;it.est=false;
+    it.verified={source:o.source||'',date:o.date||'',url:o.url||'',stock:o.stock||'',model:o.model||''};
+    n++;
+  }
+  META.verifiedCount=n;
+  return n;
+}
+if(!root.BF_PRICES&&typeof require==='function'){try{require('./data/prices.js')}catch(e){}}
+if(root.BF_PRICES)applyPrices(root.BF_PRICES);
+
 var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,CAT_ORDER:CAT_ORDER,CAT_LABEL:CAT_LABEL,
   sheetRows:sheetRows,findItem:findItem,encodeIds:encodeIds,decodeIds:decodeIds,unfits:unfits,fits:fits,
+  priceNote:priceNote,priceDate:priceDate,applyPrices:applyPrices,
   fmt:fmt,power:power,problems:problems,
   warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,estimatedTotal:estimatedTotal,slug:slug,
   mbTier:mbTier,brandOf:brandOf};

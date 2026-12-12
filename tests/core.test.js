@@ -163,14 +163,15 @@ test('les avertissements de données sont explicites', () => {
   assert.match(BF.META.scoreNote, /mesure/i);
 });
 
-test('tout prix de modèle décliné est marqué comme estimé', () => {
+test('tout prix de modèle décliné est marqué comme estimé ou vérifié', () => {
   let variants = 0;
   ['cpu', 'gpu', 'mb', 'ram', 'sto', 'cool', 'case', 'psu'].forEach((cat) => {
     BF.CAT[cat].forEach((base) => {
       assert.ok(!base.est, `la pièce de base ne doit pas être estimée : ${base.n}`);
       (base.vs || []).forEach((v) => {
         variants++;
-        assert.strictEqual(v.est, true, `prix non marqué estimé : ${v.n}`);
+        assert.ok(v.est === true || !!v.verified, `prix ni estimé ni vérifié : ${v.n}`);
+        if (v.verified) assert.match(BF.priceNote(v), /^vérifié le \d{2}\/\d{2}\/\d{4} · /);
         assert.ok(v.base === base.id, `lien vers la famille absent : ${v.n}`);
       });
     });
@@ -259,4 +260,64 @@ test('lignes de la fiche imprimable : huit familles, prix et trous', () => {
   assert.strictEqual(empty.name, 'Non choisie');
   assert.strictEqual(empty.priceText, '—');
   assert.strictEqual(empty.item, null);
+});
+
+// ---------------------------------------------------------------------------
+// Prix vérifiés : data/prices.json est la source, data/prices.js la version
+// chargée par le site. Aucun prix n’est accepté sans source, date et source.
+// ---------------------------------------------------------------------------
+const fs = require('node:fs');
+const path = require('node:path');
+const PRICES_JSON = path.join(__dirname, '..', 'data', 'prices.json');
+const PRICES_JS = path.join(__dirname, '..', 'data', 'prices.js');
+
+test('data/prices.js est à jour avec data/prices.json', () => {
+  const out = require('node:child_process').spawnSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-prices.js'), '--check'], { encoding: 'utf8' });
+  assert.strictEqual(out.status, 0, out.stderr || out.stdout);
+});
+
+test('chaque offre vérifiée remplace le prix du catalogue', () => {
+  const data = JSON.parse(fs.readFileSync(PRICES_JSON, 'utf8'));
+  assert.ok(Array.isArray(data.offers) && data.offers.length >= 5, 'le fichier doit contenir les premiers prix vérifiés');
+  let applied = 0;
+  for (const o of data.offers) {
+    assert.ok(o.verified === true, `offre non vérifiée : ${o.component_id}`);
+    assert.ok(o.source && o.url && o.checked_at, `source, lien ou date manquants : ${o.component_id}`);
+    let item = null;
+    for (const cat of BF.CAT_ORDER) {
+      for (const it of BF.CAT[cat]) {
+        if (it.id === o.component_id || (it.vs || []).some((v) => v.id === o.component_id)) {
+          item = it.id === o.component_id ? it : it.vs.find((v) => v.id === o.component_id);
+        }
+      }
+    }
+    assert.ok(item, `identifiant absent du catalogue : ${o.component_id}`);
+    assert.strictEqual(item.p, o.price, `prix non appliqué : ${o.component_id}`);
+    assert.ok(!item.est, `un prix vérifié ne doit plus être estimé : ${o.component_id}`);
+    assert.strictEqual(item.verified.source, o.source);
+    assert.strictEqual(item.verified.date, o.checked_at);
+    assert.match(BF.priceNote(item), /^vérifié le \d{2}\/\d{2}\/\d{4} · /);
+    applied++;
+  }
+  assert.strictEqual(BF.META.verifiedCount, applied);
+});
+
+test('aucune offre inventée : chaque prix vérifié porte un lien revendeur', () => {
+  const data = JSON.parse(fs.readFileSync(PRICES_JSON, 'utf8'));
+  for (const o of data.offers) {
+    assert.match(o.url, /^https:\/\/www\.ldlc\.com\/fiche\//, `source non reconnue : ${o.component_id}`);
+    assert.ok(o.price > 0 && o.price < 5000, `prix hors bornes : ${o.component_id}`);
+    assert.match(o.checked_at, /^\d{4}-\d{2}-\d{2}$/);
+  }
+});
+
+test('data/prices.js ne sert que la table des prix', () => {
+  const txt = fs.readFileSync(PRICES_JS, 'utf8');
+  const table = require(PRICES_JS);
+  assert.ok(Object.keys(table).length >= 5);
+  for (const id of Object.keys(table)) {
+    assert.ok(table[id].p > 0 && table[id].source && table[id].date, `entrée incomplète : ${id}`);
+  }
+  assert.ok(!/service_role|supabase|eyJ[A-Za-z0-9_-]{20,}/i.test(txt), 'le fichier généré contient autre chose que des prix');
+  assert.ok(!/\brequire\(/.test(txt.replace(/typeof require/g, '')), 'le fichier généré ne doit rien charger');
 });

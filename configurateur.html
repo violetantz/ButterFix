@@ -101,6 +101,7 @@ main>section{min-width:0}
 .card .n{font-weight:700}
 .card .s{color:var(--mut);font-size:.86rem}
 .card .r{color:var(--err);font-size:.82rem;font-weight:600;margin-top:.15rem}
+.verif{display:block;font-size:.72rem;font-weight:600;color:var(--accent);margin-top:.15rem;letter-spacing:.01em}
 .card .p{font-family:var(--display);font-weight:800;font-size:1.15rem;white-space:nowrap}
 .ico{width:40px;height:40px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;background:rgba(109,61,240,.18);border:1px solid rgba(184,164,255,.25);color:var(--accent);font-family:var(--display);font-weight:800;font-size:.72rem;margin-right:.8rem;letter-spacing:.03em}
 .empty{color:var(--mut);padding:1rem 0}
@@ -284,6 +285,7 @@ footer a:hover{color:var(--text)}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="data/prices.js" defer></script>
 <script src="catalog.js" defer></script>
 <script defer>
 (function(){
@@ -345,6 +347,11 @@ function boot(){
   function priceOf(it){
     if(it.vs&&it.vs.length)return Math.min.apply(null,it.vs.map(function(v){return v.p}));
     return it.p;
+  }
+  // Une famille n’affiche plus ≈ si tous ses modèles ont un prix vérifié.
+  function allVer(it){
+    var vs=it.vs||[];
+    return vs.length>0&&vs.every(function(v){return !!v.verified});
   }
 
   // ---------- Catalogue affiché ----------
@@ -437,8 +444,9 @@ function boot(){
       text.appendChild(el('span','s',it.sp+(vs?' · '+vs.length+' '+(it.vl||'marques')+' au choix':'')));
       if(why){var r=el('div','r','Incompatible : '+why.msg);r.title=why.tip||'';text.appendChild(r)}
       left.appendChild(icon);left.appendChild(text);
-      var p=el('span','p',vs?'dès ≈ '+fmt(priceOf(it)):fmt(it.p));
-      if(vs)p.title='Prix estimé à partir du prix de la famille, non relevé chez un revendeur.';
+      var p=el('span','p',vs?(allVer(it)?'dès '+fmt(priceOf(it)):'dès ≈ '+fmt(priceOf(it))):fmt(it.p));
+      if(vs&&!allVer(it))p.title='Prix estimé à partir du prix de la famille, non relevé chez un revendeur.';
+      if(it.verified)p.title=BF.priceNote(it);
       b.appendChild(left);b.appendChild(p);
       b.onclick=function(){
         if(vs){
@@ -463,6 +471,7 @@ function boot(){
           var vp=el('b',null,(v.est?'≈ ':'')+fmt(v.p));
           if(v.est)vp.title='Prix estimé à partir du prix de la famille, non relevé chez un revendeur.';
           vb.appendChild(vp);
+          if(v.verified)vb.appendChild(el('span','verif',BF.priceNote(v)));
           vb.onclick=function(){S[tab]=(S[tab]===v)?null:v;drawTabs();update();drawList()};
           d.appendChild(vb);
         });
@@ -500,7 +509,9 @@ function boot(){
       if(!it)return;
       n++;total+=it.p;
       var li=document.createElement('li');
-      li.appendChild(el('span',null,it.n));
+      var nm=el('span',null,it.n);
+      if(it.verified){var vn=el('span','verif',BF.priceNote(it));if(it.verified.url)vn.title=it.verified.model||'';nm.appendChild(vn)}
+      li.appendChild(nm);
       var right=el('span',null,(it.est?'≈ ':'')+fmt(it.p)+' ');
       var btn=el('button',null,'✕');
       btn.type='button';btn.setAttribute('aria-label','Retirer '+it.n);

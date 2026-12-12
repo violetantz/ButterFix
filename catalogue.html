@@ -63,6 +63,7 @@ h1{font-family:var(--display);font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.0
 .card h2{font-family:var(--display);font-size:1rem;line-height:1.25}
 .card .sp{color:var(--mut);font-size:.85rem;flex:1}
 .card .p{font-family:var(--display);font-weight:800;font-size:1.25rem;color:var(--accent)}
+.verif{display:block;font-size:.75rem;font-weight:600;color:var(--accent);margin-top:.2rem}
 .card .tag{display:inline-block;font-size:.72rem;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.05rem .45rem;margin-right:.3rem}
 .card .row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .acts{display:flex;gap:.4rem;flex-wrap:wrap}
@@ -110,7 +111,7 @@ footer a{color:var(--mut)}footer a:hover{color:var(--text)}
 <main>
   <h1>Catalogue et comparateur</h1>
   <p class="lead">Cherche une pièce, filtre par catégorie, par famille ou par marque, trie par prix ou par performance, ouvre une fiche technique et compare jusqu’à 4 composants.</p>
-  <p class="notice"><strong>Prix indicatifs.</strong> Ils sont saisis à la main pour donner un ordre de grandeur : ButterFix n’interroge aucun revendeur en temps réel. Vérifie le tarif avant d’acheter. Les scores sont des indices relatifs pour comparer, pas des mesures.</p>
+  <p class="notice"><strong>Prix indicatifs.</strong> La plupart sont saisis à la main pour donner un ordre de grandeur et portent le signe « ≈ ». Quelques modèles ont un prix vérifié : la ligne affiche alors « vérifié le … · source ». ButterFix n’interroge aucun revendeur en temps réel. Vérifie le tarif avant d’acheter. Les scores sont des indices relatifs pour comparer, pas des mesures.</p>
 
   <div class="filters" role="search" aria-label="Filtres du catalogue">
     <label for="q">Recherche<input id="q" type="search" placeholder="ex. 7800X3D, RTX 5070, B650" autocomplete="off"></label>
@@ -185,6 +186,7 @@ footer a{color:var(--mut)}footer a:hover{color:var(--text)}
   <span><a href="./">Accueil</a> · <a href="configurateur.html">Configurateur</a></span>
 </footer>
 
+<script src="data/prices.js"></script>
 <script src="catalog.js"></script>
 <script>
 (function(){
@@ -328,6 +330,7 @@ function card(e){
   c.appendChild(sp);
   var row=el('div','row');
   row.appendChild(el('span','p',fmt(it.p)));
+  if(it.verified)c.appendChild(el('p','verif',BF.priceNote(it)));
   if(it.s!=null)row.appendChild(el('span','tag','score '+it.s));
   c.appendChild(row);
   var acts=el('div','acts');
@@ -436,7 +439,7 @@ function openCompare(){
 
 // ---------- Fiche technique ----------
 function specRows(e){
-  var it=e.it,rows=[['Catégorie',LABEL[e.cat]],['Prix indicatif',fmt(it.p)+' (non vérifié en temps réel)']];
+  var it=e.it,rows=[['Catégorie',LABEL[e.cat]],['Prix',fmt(it.p)+(it.verified?' ('+BF.priceNote(it)+')':' (indicatif, non vérifié)')]];
   function add(k,v){if(v!=null&&v!=='')rows.push([k,v])}
   add('Résumé',it.sp);
   add('Consommation (pic estimé)',it.w!=null?it.w+' W':null);

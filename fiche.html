@@ -57,6 +57,7 @@ tfoot .est{font-weight:600;color:var(--mut);font-size:.85rem}
 .notes{font-size:.85rem;color:var(--mut);margin-top:1.4rem;border-top:1px solid var(--line);padding-top:.8rem}
 .notes li{margin:.25rem 0 .25rem 1.1rem}
 .link{font-size:.8rem;color:var(--mut);overflow-wrap:anywhere;margin-top:.6rem}
+.verif{display:block;font-size:.72rem;font-weight:600;color:var(--violet-d);white-space:normal;margin-top:.15rem}
 .empty{max-width:900px;margin:1rem auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:2rem}
 @media(max-width:640px){.sheet{padding:1.2rem;margin:1rem .7rem 2rem;overflow-x:auto}.head{flex-direction:column}}
 @media print{
@@ -92,6 +93,7 @@ tfoot .est{font-weight:600;color:var(--mut);font-size:.85rem}
   <h1>Fiche de configuration</h1>
   <p class="none">Chargement de la fiche…</p>
 </main>
+<script src="data/prices.js"></script>
 <script src="catalog.js"></script>
 <script>
 (function(){
@@ -150,7 +152,9 @@ function boot(){
     row.appendChild(el('th',null,r.label));
     row.appendChild(el('td','piece',r.name));
     row.appendChild(el('td','detail',r.detail||'—'));
-    row.appendChild(el('td','num',r.priceText));
+    var cell=el('td','num',r.priceText);
+    if(r.priceNote)cell.appendChild(el('span','verif',r.priceNote));
+    row.appendChild(cell);
     tbody.appendChild(row);
   });
   table.appendChild(tbody);
@@ -228,6 +232,7 @@ function boot(){
   // Notes
   var notes=el('div','notes');
   notes.appendChild(el('p',null,BF.META.priceNote));
+  if(rows.some(function(r){return r.verified}))notes.appendChild(el('p',null,BF.META.verifiedNote));
   if(et.est)notes.appendChild(el('p',null,BF.META.variantNote));
   notes.appendChild(el('p',null,BF.META.scoreNote));
   var link=el('p','link','Lien de cette configuration : '+location.href);
