@@ -1,8 +1,14 @@
 {
   "name": "butterfix",
-  "version": "1.0.0",
-  "description": "Comparateur de prix ButterFix pour le Butterfly Gang",
-  "main": "index.js",
+  "version": "1.1.0",
+  "description": "Comparateur et configurateur de PC ButterFix pour le Butterfly Gang",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 3002",
+    "prices": "node scripts/update-prices.js",
+    "prices:apply": "node scripts/update-prices.js --apply"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0"
   }

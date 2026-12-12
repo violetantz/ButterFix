@@ -1,138 +1,316 @@
-const pcCatalogComplete = {
-    // -------------------------------------------------------------------------
-    // 1. CARTES GRAPHIQUES (GPU)
-    // -------------------------------------------------------------------------
-    gpus: [
-        // --- NVIDIA GTX / RTX SÉRIES 10, 20, 30, 40, 50 ---
-        { id: "gpu_gtx1650", brand: "Nvidia", model: "GeForce GTX 1650 4GB", price: 150, power: 75, type: "GPU" },
-        { id: "gpu_gtx1650s", brand: "Nvidia", model: "GeForce GTX 1650 Super 4GB", price: 170, power: 100, type: "GPU" },
-        { id: "gpu_gtx1660", brand: "Nvidia", model: "GeForce GTX 1660 6GB", price: 190, power: 120, type: "GPU" },
-        { id: "gpu_gtx1660s", brand: "Nvidia", model: "GeForce GTX 1660 Super 6GB", price: 210, power: 125, type: "GPU" },
-        { id: "gpu_gtx1660ti", brand: "Nvidia", model: "GeForce GTX 1660 Ti 6GB", price: 230, power: 120, type: "GPU" },
-        
-        { id: "gpu_rtx2060", brand: "Nvidia", model: "GeForce RTX 2060 6GB", price: 240, power: 160, type: "GPU" },
-        { id: "gpu_rtx2060s", brand: "Nvidia", model: "GeForce RTX 2060 Super 8GB", price: 270, power: 175, type: "GPU" },
-        { id: "gpu_rtx2070", brand: "Nvidia", model: "GeForce RTX 2070 8GB", price: 300, power: 175, type: "GPU" },
-        { id: "gpu_rtx2070s", brand: "Nvidia", model: "GeForce RTX 2070 Super 8GB", price: 330, power: 215, type: "GPU" },
-        { id: "gpu_rtx2080", brand: "Nvidia", model: "GeForce RTX 2080 8GB", price: 360, power: 215, type: "GPU" },
-        { id: "gpu_rtx2080ti", brand: "Nvidia", model: "GeForce RTX 2080 Ti 11GB", price: 450, power: 250, type: "GPU" },
+// ButterFix — catalogue partagé et moteur de compatibilité.
+// Utilisé par index.html, configurateur.html et catalogue.html.
+// En navigateur : window.BF. En Node (tests) : module.exports.
+// Les prix sont des ordres de grandeur indicatifs (voir BF.META).
+(function(root){
+var window=root;
 
-        { id: "gpu_rtx3060", brand: "Nvidia", model: "GeForce RTX 3060 12GB", price: 290, power: 170, type: "GPU" },
-        { id: "gpu_rtx3060ti", brand: "Nvidia", model: "GeForce RTX 3060 Ti 8GB", price: 340, power: 200, type: "GPU" },
-        { id: "gpu_rtx3070", brand: "Nvidia", model: "GeForce RTX 3070 8GB", price: 380, power: 220, type: "GPU" },
-        { id: "gpu_rtx3070ti", brand: "Nvidia", model: "GeForce RTX 3070 Ti 8GB", price: 420, power: 290, type: "GPU" },
-        { id: "gpu_rtx3080", brand: "Nvidia", model: "GeForce RTX 3080 10GB", price: 520, power: 320, type: "GPU" },
-        { id: "gpu_rtx3080ti", brand: "Nvidia", model: "GeForce RTX 3080 Ti 12GB", price: 650, power: 350, type: "GPU" },
-        { id: "gpu_rtx3090", brand: "Nvidia", model: "GeForce RTX 3090 24GB", price: 850, power: 350, type: "GPU" },
+// Catalogue ButterFix. Prix indicatifs en euros (à ajuster), scores = estimations relatives.
+// CPU : 100 = Ryzen 7 9800X3D en jeu. GPU : 100 = RTX 5090.
+// Le dépôt ne contient pas de photos produits : l’interface n’en affiche pas.
+function C(sock,rows){return rows.map(function(r,i){return{id:'c'+sock+i,n:r[0],p:r[1],w:r[2],s:r[3],sock:sock,sp:sock+' · '+r[4]+' cœurs'}})}
+function G(brand,grp,rows){return rows.map(function(r,i){return{id:'g'+grp.replace(/\W/g,'')+i,n:brand+' '+r[0],p:r[1],w:r[2],s:r[3],len:r[4],g:grp,sp:r[5]}})}
+function R(type,rows){return rows.map(function(r,i){return{id:'r'+type+i,n:r[0]+' '+type,p:r[1],w:r[2],type:type,g:type,sp:'Kit double canal'}})}
+function M(rows){return rows.map(function(r,i){return{id:'mx'+i,n:r[0],p:r[1],w:r[2],sock:r[3],ram:r[4],form:r[5],sp:r[3]+' · '+r[4]+' · '+({ATX:'ATX',mATX:'Micro-ATX',ITX:'Mini-ITX',EATX:'E-ATX'})[r[5]]}})}
 
-        { id: "gpu_rtx4060", brand: "Nvidia", model: "GeForce RTX 4060 8GB", price: 330, power: 115, type: "GPU" },
-        { id: "gpu_rtx4060ti", brand: "Nvidia", model: "GeForce RTX 4060 Ti 8GB/16GB", price: 410, power: 160, type: "GPU" },
-        { id: "gpu_rtx4070", brand: "Nvidia", model: "GeForce RTX 4070 12GB", price: 580, power: 200, type: "GPU" },
-        { id: "gpu_rtx4070super", brand: "Nvidia", model: "GeForce RTX 4070 Super 12GB", price: 650, power: 220, type: "GPU" },
-        { id: "gpu_rtx4070tis", brand: "Nvidia", model: "GeForce RTX 4070 Ti Super 16GB", price: 830, power: 285, type: "GPU" },
-        { id: "gpu_rtx4080", brand: "Nvidia", model: "GeForce RTX 4080 16GB", price: 950, power: 320, type: "GPU" },
-        { id: "gpu_rtx4080super", brand: "Nvidia", model: "GeForce RTX 4080 Super 16GB", price: 1050, power: 320, type: "GPU" },
-        { id: "gpu_rtx4090", brand: "Nvidia", model: "GeForce RTX 4090 24GB", price: 1850, power: 450, type: "GPU" },
-
-        { id: "gpu_rtx5050", brand: "Nvidia", model: "GeForce RTX 5050 8GB", price: 310, power: 130, type: "GPU" },
-        { id: "gpu_rtx5060", brand: "Nvidia", model: "GeForce RTX 5060 8GB", price: 390, power: 150, type: "GPU" },
-        { id: "gpu_rtx5060ti", brand: "Nvidia", model: "GeForce RTX 5060 Ti 8/16GB", price: 480, power: 180, type: "GPU" },
-        { id: "gpu_rtx5070", brand: "Nvidia", model: "GeForce RTX 5070 12GB", price: 720, power: 250, type: "GPU" },
-        { id: "gpu_rtx5070ti", brand: "Nvidia", model: "GeForce RTX 5070 Ti 16GB", price: 850, power: 285, type: "GPU" },
-        { id: "gpu_rtx5080", brand: "Nvidia", model: "GeForce RTX 5080 16GB", price: 1200, power: 400, type: "GPU" },
-        { id: "gpu_rtx5090", brand: "Nvidia", model: "GeForce RTX 5090 32GB", price: 2200, power: 550, type: "GPU" },
-
-        // --- AMD RADEON RX SÉRIES 500, 5000, 6000, 7000, 9000 ---
-        { id: "gpu_rx580", brand: "AMD", model: "Radeon RX 580 8GB", price: 120, power: 185, type: "GPU" },
-        { id: "gpu_rx590", brand: "AMD", model: "Radeon RX 590 8GB", price: 140, power: 225, type: "GPU" },
-        
-        { id: "gpu_rx5700", brand: "AMD", model: "Radeon RX 5700 8GB", price: 220, power: 180, type: "GPU" },
-        { id: "gpu_rx5700xt", brand: "AMD", model: "Radeon RX 5700 XT 8GB", price: 260, power: 225, type: "GPU" },
-
-        { id: "gpu_rx6600", brand: "AMD", model: "Radeon RX 6600 8GB", price: 210, power: 132, type: "GPU" },
-        { id: "gpu_rx6600xt", brand: "AMD", model: "Radeon RX 6600 XT 8GB", price: 240, power: 160, type: "GPU" },
-        { id: "gpu_rx6700xt", brand: "AMD", model: "Radeon RX 6700 XT 12GB", price: 340, power: 230, type: "GPU" },
-        { id: "gpu_rx6750xt", brand: "AMD", model: "Radeon RX 6750 XT 12GB", price: 370, power: 250, type: "GPU" },
-        { id: "gpu_rx6800", brand: "AMD", model: "Radeon RX 6800 16GB", price: 410, power: 250, type: "GPU" },
-        { id: "gpu_rx6800xt", brand: "AMD", model: "Radeon RX 6800 XT 16GB", price: 460, power: 300, type: "GPU" },
-        { id: "gpu_rx6900xt", brand: "AMD", model: "Radeon RX 6900 XT 16GB", price: 590, power: 300, type: "GPU" },
-
-        { id: "gpu_rx7600", brand: "AMD", model: "Radeon RX 7600 8GB", price: 270, power: 165, type: "GPU" },
-        { id: "gpu_rx7700xt", brand: "AMD", model: "Radeon RX 7700 XT 12GB", price: 450, power: 245, type: "GPU" },
-        { id: "gpu_rx7800xt", brand: "AMD", model: "Radeon RX 7800 XT 16GB", price: 540, power: 263, type: "GPU" },
-        { id: "gpu_rx7900xt", brand: "AMD", model: "Radeon RX 7900 XT 20GB", price: 790, power: 315, type: "GPU" },
-        { id: "gpu_rx7900xtx", brand: "AMD", model: "Radeon RX 7900 XTX 24GB", price: 990, power: 355, type: "GPU" },
-
-        { id: "gpu_rx9070", brand: "AMD", model: "Radeon RX 9070 16GB", price: 820, power: 270, type: "GPU" },
-        { id: "gpu_rx9070xt", brand: "AMD", model: "Radeon RX 9070 XT 16GB", price: 980, power: 310, type: "GPU" }
-    ],
-
-    // -------------------------------------------------------------------------
-    // 2. PROCESSEURS (CPU)
-    // -------------------------------------------------------------------------
-    cpus: [
-        // --- INTEL CORE (10e, 11e, 12e, 13e, 14e, Core Ultra) ---
-        { id: "cpu_i3_10100f", brand: "Intel", model: "Core i3-10100F (4C/8T)", price: 75, socket: "LGA1200", type: "CPU" },
-        { id: "cpu_i5_10400f", brand: "Intel", model: "Core i5-10400F (6C/12T)", price: 100, socket: "LGA1200", type: "CPU" },
-        { id: "cpu_i7_10700k", brand: "Intel", model: "Core i7-10700K (8C/16T)", price: 160, socket: "LGA1200", type: "CPU" },
-        
-        { id: "cpu_i3_12100f", brand: "Intel", model: "Core i3-12100F (4C/8T)", price: 90, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i5_12400f", brand: "Intel", model: "Core i5-12400F (6C/12T)", price: 130, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i5_12600k", brand: "Intel", model: "Core i5-12600K (10C/16T)", price: 180, socket: "LGA1700", type: "CPU" },
-        
-        { id: "cpu_i3_13100f", brand: "Intel", model: "Core i3-13100F (4C/8T)", price: 110, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i5_13400f", brand: "Intel", model: "Core i5-13400F (10C/16T)", price: 195, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i5_13600k", brand: "Intel", model: "Core i5-13600K (14C/20T)", price: 290, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i7_13700k", brand: "Intel", model: "Core i7-13700K (16C/24T)", price: 370, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i9_13900k", brand: "Intel", model: "Core i9-13900K (24C/32T)", price: 520, socket: "LGA1700", type: "CPU" },
-
-        { id: "cpu_i5_14400f", brand: "Intel", model: "Core i5-14400F (10C/16T)", price: 205, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i5_14600k", brand: "Intel", model: "Core i5-14600K (14C/20T)", price: 310, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i7_14700k", brand: "Intel", model: "Core i7-14700K (20C/28T)", price: 410, socket: "LGA1700", type: "CPU" },
-        { id: "cpu_i9_14900k", brand: "Intel", model: "Core i9-14900K (24C/32T)", price: 560, socket: "LGA1700", type: "CPU" },
-
-        { id: "cpu_ultra5_245k", brand: "Intel", model: "Core Ultra 5 245K", price: 330, socket: "LGA1851", type: "CPU" },
-        { id: "cpu_ultra7_265k", brand: "Intel", model: "Core Ultra 7 265K", price: 440, socket: "LGA1851", type: "CPU" },
-        { id: "cpu_ultra9_285k", brand: "Intel", model: "Core Ultra 9 285K", price: 620, socket: "LGA1851", type: "CPU" },
-
-        // --- AMD RYZEN (Séries 3000, 5000, 7000, 9000 & X3D) ---
-        { id: "cpu_r3_3100", brand: "AMD", model: "Ryzen 3 3100 (4C/8T)", price: 70, socket: "AM4", type: "CPU" },
-        { id: "cpu_r5_3600", brand: "AMD", model: "Ryzen 5 3600 (6C/12T)", price: 85, socket: "AM4", type: "CPU" },
-        { id: "cpu_r7_3700x", brand: "AMD", model: "Ryzen 7 3700X (8C/16T)", price: 130, socket: "AM4", type: "CPU" },
-
-        { id: "cpu_r5_5600", brand: "AMD", model: "Ryzen 5 5600 (6C/12T)", price: 110, socket: "AM4", type: "CPU" },
-        { id: "cpu_r5_5600x", brand: "AMD", model: "Ryzen 5 5600X (6C/12T)", price: 135, socket: "AM4", type: "CPU" },
-        { id: "cpu_r7_5700x", brand: "AMD", model: "Ryzen 7 5700X (8C/16T)", price: 170, socket: "AM4", type: "CPU" },
-        { id: "cpu_r7_5800x3d", brand: "AMD", model: "Ryzen 7 5800X3D (Gaming Legend)", price: 280, socket: "AM4", type: "CPU" },
-        { id: "cpu_r9_5950x", brand: "AMD", model: "Ryzen 9 5950X (16C/32T)", price: 390, socket: "AM4", type: "CPU" },
-
-        { id: "cpu_r5_7600", brand: "AMD", model: "Ryzen 5 7600 (6C/12T)", price: 190, socket: "AM5", type: "CPU" },
-        { id: "cpu_r5_7600x", brand: "AMD", model: "Ryzen 5 7600X (6C/12T)", price: 210, socket: "AM5", type: "CPU" },
-        { id: "cpu_r7_7700x", brand: "AMD", model: "Ryzen 7 7700X (8C/16T)", price: 310, socket: "AM5", type: "CPU" },
-        { id: "cpu_r7_7800x3d", brand: "AMD", model: "Ryzen 7 7800X3D (Le Roi du Gaming)", price: 420, socket: "AM5", type: "CPU" },
-        { id: "cpu_r9_7900x", brand: "AMD", model: "Ryzen 9 7900X (12C/24T)", price: 430, socket: "AM5", type: "CPU" },
-        { id: "cpu_r9_7950x", brand: "AMD", model: "Ryzen 9 7950X (16C/32T)", price: 540, socket: "AM5", type: "CPU" },
-
-        { id: "cpu_r5_9600x", brand: "AMD", model: "Ryzen 5 9600X (Zen 5)", price: 270, socket: "AM5", type: "CPU" },
-        { id: "cpu_r7_9700x", brand: "AMD", model: "Ryzen 7 9700X (Zen 5)", price: 360, socket: "AM5", type: "CPU" },
-        { id: "cpu_r7_9800x3d", brand: "AMD", model: "Ryzen 7 9800X3D (Zen 5 Gaming)", price: 490, socket: "AM5", type: "CPU" },
-        { id: "cpu_r9_9950x", brand: "AMD", model: "Ryzen 9 9950X (Zen 5 Ultimate)", price: 680, socket: "AM5", type: "CPU" }
-    ],
-
-    // -------------------------------------------------------------------------
-    // 3. MÉMOIRE RAM (DDR4 & DDR5)
-    // -------------------------------------------------------------------------
-    rams: [
-        { id: "ram_8gb_2666", brand: "Generic", model: "8GB (1x8) DDR4 2666MHz", price: 25, type: "RAM" },
-        { id: "ram_16gb_2666", brand: "Corsair", model: "16GB (2x8) DDR4 2666MHz", price: 45, type: "RAM" },
-        { id: "ram_16gb_3200", brand: "Corsair Vengeance", model: "16GB (2x8) DDR4 3200MHz", price: 52, type: "RAM" },
-        { id: "ram_32gb_3200", brand: "Kingston Fury", model: "32GB (2x16) DDR4 3200MHz", price: 72, type: "RAM" },
-        { id: "ram_32gb_3600", brand: "Corsair Vengeance", model: "32GB (2x16) DDR4 3600MHz CL18", price: 79, type: "RAM" },
-        
-        { id: "ram_16gb_ddr5_5600", brand: "Crucial", model: "16GB (2x8) DDR5 5600MHz", price: 75, type: "RAM" },
-        { id: "ram_32gb_ddr5_5600", brand: "Kingston Fury", model: "32GB (2x16) DDR5 5600MHz", price: 110, type: "RAM" },
-        { id: "ram_32gb_ddr5_6000", brand: "Corsair Vengeance RGB", model: "32GB (2x16) DDR5 6000MHz CL30", price: 125, type: "RAM" },
-        { id: "ram_64gb_ddr5_6000", brand: "G.Skill Trident Z5", model: "64GB (2x32) DDR5 6000MHz CL30", price: 210, type: "RAM" },
-        { id: "ram_64gb_ddr5_6400", brand: "Corsair Dominator", model: "64GB (2x32) DDR5 6400MHz CL32", price: 230, type: "RAM" }
-    ]
+window.CAT={
+cpu:[].concat(
+C('AM4',[['Ryzen 5 3600',90,65,36,6],['Ryzen 5 3600X',100,95,38,6],['Ryzen 7 3700X',120,65,40,8],['Ryzen 7 3800X',130,105,41,8],['Ryzen 9 3900X',180,105,44,12],['Ryzen 9 3950X',250,105,46,16],
+['Ryzen 5 5500',80,65,44,6],['Ryzen 5 5600',100,65,50,6],['Ryzen 5 5600X',120,65,52,6],['Ryzen 5 5600GT',110,65,50,6],['Ryzen 7 5700X',150,65,55,8],['Ryzen 7 5700X3D',220,105,70,8],['Ryzen 7 5800X',160,105,58,8],['Ryzen 7 5800X3D',300,105,76,8],['Ryzen 9 5900X',230,105,60,12],['Ryzen 9 5950X',330,105,62,16]]),
+C('AM5',[['Ryzen 5 7500F',130,65,60,6],['Ryzen 5 7600',180,65,62,6],['Ryzen 5 7600X',200,105,66,6],['Ryzen 7 7700',250,65,70,8],['Ryzen 7 7700X',270,105,72,8],['Ryzen 7 7800X3D',380,120,88,8],['Ryzen 9 7900',300,65,70,12],['Ryzen 9 7900X',340,170,72,12],['Ryzen 9 7900X3D',420,120,84,12],['Ryzen 9 7950X',420,170,76,16],['Ryzen 9 7950X3D',550,120,90,16],
+['Ryzen 5 8600G',180,65,56,6],['Ryzen 7 8700G',270,65,66,8],
+['Ryzen 5 9600X',200,65,70,6],['Ryzen 7 9700X',290,65,76,8],['Ryzen 7 9800X3D',480,120,100,8],['Ryzen 7 9850X3D',520,120,104,8],['Ryzen 9 9900X',380,120,76,12],['Ryzen 9 9900X3D',560,120,92,12],['Ryzen 9 9950X',520,170,80,16],['Ryzen 9 9950X3D',680,170,96,16]]),
+C('LGA1200',[['Core i3-10100F',75,65,30,4],['Core i5-10400F',95,65,38,6],['Core i5-10600K',160,125,42,6],['Core i7-10700K',200,125,45,8],['Core i9-10900K',260,125,48,10],['Core i5-11400F',110,65,42,6],['Core i5-11600K',170,125,48,6],['Core i7-11700K',210,125,50,8],['Core i9-11900K',280,125,52,8]]),
+C('LGA1700',[['Core i3-12100F',90,60,45,4],['Core i5-12400F',130,65,52,6],['Core i5-12600K',190,125,62,10],['Core i7-12700K',250,125,66,12],['Core i9-12900K',330,125,70,16],
+['Core i5-13400F',180,65,58,10],['Core i5-13600K',270,125,74,14],['Core i7-13700K',340,125,80,16],['Core i9-13900K',450,125,86,24],
+['Core i3-14100F',110,60,47,4],['Core i5-14400F',190,65,58,10],['Core i5-14600K',290,125,77,14],['Core i7-14700K',380,125,82,20],['Core i9-14900K',500,125,88,24]]),
+C('LGA1851',[['Core Ultra 5 225F',180,65,66,10],['Core Ultra 5 245K',280,125,76,14],['Core Ultra 5 250K Plus',230,125,80,18],['Core Ultra 7 265K',340,125,82,20],['Core Ultra 7 270K Plus',330,125,86,24],['Core Ultra 9 285K',520,125,86,24]])
+),
+gpu:[].concat(
+G('Nvidia','RTX 50',[['RTX 5050 8 Go',260,130,13,230,'8 Go GDDR6'],['RTX 5060 8 Go',320,145,21,240,'8 Go GDDR7 · DLSS 4'],['RTX 5060 Ti 8 Go',400,180,26,245,'8 Go GDDR7'],['RTX 5060 Ti 16 Go',470,180,27,245,'16 Go GDDR7'],['RTX 5070 12 Go',620,250,37,300,'12 Go GDDR7'],['RTX 5070 Ti 16 Go',900,300,50,320,'16 Go GDDR7'],['RTX 5080 16 Go',1250,360,58,330,'16 Go GDDR7'],['RTX 5090 32 Go',3000,575,100,336,'32 Go GDDR7 · 4K extrême']]),
+G('Nvidia','RTX 40',[['RTX 4060 8 Go',300,115,18,245,'8 Go · DLSS 3'],['RTX 4060 Ti 8 Go',380,160,23,250,'8 Go'],['RTX 4070 12 Go',520,200,30,260,'12 Go'],['RTX 4070 Super 12 Go',620,220,36,300,'12 Go · 1440p'],['RTX 4070 Ti 12 Go',750,285,41,310,'12 Go'],['RTX 4070 Ti Super 16 Go',850,285,47,310,'16 Go'],['RTX 4080 16 Go',1000,320,53,310,'16 Go'],['RTX 4080 Super 16 Go',1100,320,54,310,'16 Go'],['RTX 4090 24 Go',2000,450,74,336,'24 Go · 4K']]),
+G('Nvidia','RTX 30',[['RTX 3050 8 Go',230,130,10,240,'8 Go'],['RTX 3060 12 Go',280,170,15,240,'12 Go · 1080p'],['RTX 3060 Ti 8 Go',330,200,21,240,'8 Go'],['RTX 3070 8 Go',380,220,24,250,'8 Go'],['RTX 3070 Ti 8 Go',420,290,26,270,'8 Go'],['RTX 3080 10 Go',500,320,34,285,'10 Go'],['RTX 3080 Ti 12 Go',600,350,39,285,'12 Go'],['RTX 3090 24 Go',800,350,40,313,'24 Go'],['RTX 3090 Ti 24 Go',900,450,45,330,'24 Go']]),
+G('Nvidia','RTX 20',[['RTX 2060 6 Go',190,160,12,230,'6 Go'],['RTX 2060 Super 8 Go',230,175,14,230,'8 Go'],['RTX 2070 8 Go',260,175,15,230,'8 Go'],['RTX 2070 Super 8 Go',300,215,17,250,'8 Go'],['RTX 2080 8 Go',330,215,19,265,'8 Go'],['RTX 2080 Super 8 Go',360,250,20,265,'8 Go'],['RTX 2080 Ti 11 Go',500,250,24,270,'11 Go']]),
+G('Nvidia','GTX 16',[['GTX 1650 4 Go',150,75,6,170,'4 Go · entrée de gamme'],['GTX 1650 Super 4 Go',160,100,8,200,'4 Go'],['GTX 1660 6 Go',170,120,8,230,'6 Go'],['GTX 1660 Super 6 Go',190,125,9,230,'6 Go'],['GTX 1660 Ti 6 Go',210,120,9,230,'6 Go']]),
+G('AMD','RX 9000',[['Radeon RX 9060 XT 8 Go',330,150,25,250,'8 Go GDDR6'],['Radeon RX 9060 XT 16 Go',400,160,26,250,'16 Go GDDR6'],['Radeon RX 9070 GRE 12 Go',520,220,32,290,'12 Go GDDR6'],['Radeon RX 9070 16 Go',600,220,40,300,'16 Go GDDR6'],['Radeon RX 9070 XT 16 Go',700,304,47,320,'16 Go · 1440p/4K']]),
+G('AMD','RX 7000',[['Radeon RX 7600 8 Go',250,165,17,240,'8 Go'],['Radeon RX 7600 XT 16 Go',320,190,20,270,'16 Go'],['Radeon RX 7700 XT 12 Go',400,245,29,280,'12 Go'],['Radeon RX 7800 XT 16 Go',520,263,34,267,'16 Go · qualité/prix'],['Radeon RX 7900 GRE 16 Go',560,260,38,280,'16 Go'],['Radeon RX 7900 XT 20 Go',700,315,44,320,'20 Go'],['Radeon RX 7900 XTX 24 Go',900,355,52,287,'24 Go']]),
+G('AMD','RX 6000',[['Radeon RX 6400 4 Go',150,53,3,170,'4 Go · sans alim. PCIe'],['Radeon RX 6500 XT 4 Go',150,107,5,190,'4 Go'],['Radeon RX 6600 8 Go',200,132,14,240,'8 Go'],['Radeon RX 6600 XT 8 Go',230,160,16,240,'8 Go'],['Radeon RX 6650 XT 8 Go',250,180,17,240,'8 Go'],['Radeon RX 6700 XT 12 Go',300,230,22,267,'12 Go'],['Radeon RX 6750 XT 12 Go',340,250,24,267,'12 Go'],['Radeon RX 6800 16 Go',380,250,28,267,'16 Go'],['Radeon RX 6800 XT 16 Go',450,300,33,267,'16 Go'],['Radeon RX 6900 XT 16 Go',520,300,35,267,'16 Go'],['Radeon RX 6950 XT 16 Go',600,335,38,267,'16 Go']]),
+G('AMD','RX 5000',[['Radeon RX 5500 XT 8 Go',160,130,7,240,'8 Go'],['Radeon RX 5600 XT 6 Go',190,150,12,240,'6 Go'],['Radeon RX 5700 8 Go',220,180,13,240,'8 Go'],['Radeon RX 5700 XT 8 Go',250,225,15,265,'8 Go']]),
+G('AMD','RX 500',[['Radeon RX 580 8 Go',120,185,6,240,'8 Go · entrée de gamme'],['Radeon RX 590 8 Go',140,225,7,245,'8 Go'] ])
+),
+ram:[].concat(
+R('DDR4',[['16 Go (2×8) 2666 MHz',70,15],['16 Go (2×8) 3000 MHz',75,15],['16 Go (2×8) 3200 MHz',80,15],['16 Go (2×8) 3600 MHz',90,15],['32 Go (2×16) 2666 MHz',130,15],['32 Go (2×16) 3200 MHz',140,15],['32 Go (2×16) 3600 MHz',150,15],['64 Go (2×32) 3200 MHz',280,20]]),
+R('DDR5',[['16 Go (2×8) 5200 MHz',110,15],['16 Go (2×8) 5600 MHz',120,15],['16 Go (2×8) 6000 MHz',130,15],['32 Go (2×16) 5200 MHz',190,15],['32 Go (2×16) 5600 MHz',200,15],['32 Go (2×16) 6000 MHz CL30',220,15],['32 Go (2×16) 6400 MHz',240,15],['64 Go (2×32) 5600 MHz',380,20],['64 Go (2×32) 6000 MHz',420,20],['64 Go (2×32) 6400 MHz',450,20],['96 Go (2×48) 6000 MHz',600,20],['128 Go (4×32) 5600 MHz',700,25]])
+),
+// Cartes mères ajoutées (en plus de celles déjà dans le configurateur)
+mb:M([['Carte mère B450 · ATX',95,25,'AM4','DDR4','ATX'],['Carte mère B550 · ATX',130,25,'AM4','DDR4','ATX'],['Carte mère X570 · ATX',170,30,'AM4','DDR4','ATX'],['Carte mère H510M · Micro-ATX',70,20,'LGA1200','DDR4','mATX'],['Carte mère B560M · Micro-ATX',100,20,'LGA1200','DDR4','mATX'],['Carte mère H610M DDR4 · Micro-ATX',90,20,'LGA1700','DDR4','mATX'],['Carte mère B760M DDR4 · Micro-ATX',110,20,'LGA1700','DDR4','mATX'],['Carte mère B760 DDR5 · ATX',150,25,'LGA1700','DDR5','ATX'],['Carte mère Z690 DDR5 · ATX',200,30,'LGA1700','DDR5','ATX'],
+['Carte mère Z790 DDR5 · ATX',260,35,'LGA1700','DDR5','ATX'],['Carte mère B650 · ATX',190,30,'AM5','DDR5','ATX'],['Carte mère B840 · Micro-ATX',110,25,'AM5','DDR5','mATX'],['Carte mère B850 · ATX',220,30,'AM5','DDR5','ATX'],['Carte mère X870E · ATX',400,35,'AM5','DDR5','ATX'],
+['Carte mère B860 · ATX',190,30,'LGA1851','DDR5','ATX'],
+['Carte mère A320M · Micro-ATX',55,20,'AM4','DDR4','mATX'],['Carte mère A520M · Micro-ATX',65,20,'AM4','DDR4','mATX'],['Carte mère B450M · Micro-ATX',85,20,'AM4','DDR4','mATX'],['Carte mère B450I · Mini-ITX',110,20,'AM4','DDR4','ITX'],['Carte mère B550M · Micro-ATX',100,25,'AM4','DDR4','mATX'],['Carte mère B550I · Mini-ITX',140,25,'AM4','DDR4','ITX'],['Carte mère X470 · ATX',130,28,'AM4','DDR4','ATX'],['Carte mère X570I · Mini-ITX',230,30,'AM4','DDR4','ITX'],
+['Carte mère A620M · Micro-ATX',90,25,'AM5','DDR5','mATX'],['Carte mère A620 · ATX',110,25,'AM5','DDR5','ATX'],['Carte mère B650M · Micro-ATX',140,28,'AM5','DDR5','mATX'],['Carte mère B650E · ATX',220,30,'AM5','DDR5','ATX'],['Carte mère B650I · Mini-ITX',230,30,'AM5','DDR5','ITX'],['Carte mère B850M · Micro-ATX',190,28,'AM5','DDR5','mATX'],['Carte mère B850I · Mini-ITX',260,30,'AM5','DDR5','ITX'],['Carte mère X670 · ATX',260,32,'AM5','DDR5','ATX'],['Carte mère X670E · ATX',330,35,'AM5','DDR5','ATX'],['Carte mère X870 · ATX',280,32,'AM5','DDR5','ATX'],['Carte mère X870I · Mini-ITX',400,32,'AM5','DDR5','ITX'],['Carte mère X870E · E-ATX',600,40,'AM5','DDR5','EATX'],
+['Carte mère H410M · Micro-ATX',60,20,'LGA1200','DDR4','mATX'],['Carte mère B460M · Micro-ATX',85,20,'LGA1200','DDR4','mATX'],['Carte mère H470 · ATX',110,22,'LGA1200','DDR4','ATX'],['Carte mère B560 · ATX',110,25,'LGA1200','DDR4','ATX'],['Carte mère Z490 · ATX',150,30,'LGA1200','DDR4','ATX'],['Carte mère Z590 · ATX',180,32,'LGA1200','DDR4','ATX'],
+['Carte mère B660M DDR4 · Micro-ATX',110,22,'LGA1700','DDR4','mATX'],['Carte mère B660 DDR4 · ATX',130,25,'LGA1700','DDR4','ATX'],['Carte mère B760 DDR4 · ATX',140,25,'LGA1700','DDR4','ATX'],['Carte mère Z690 DDR4 · ATX',190,30,'LGA1700','DDR4','ATX'],['Carte mère Z790 DDR4 · ATX',220,32,'LGA1700','DDR4','ATX'],['Carte mère H610M DDR5 · Micro-ATX',100,20,'LGA1700','DDR5','mATX'],['Carte mère B660M DDR5 · Micro-ATX',130,22,'LGA1700','DDR5','mATX'],['Carte mère B660 DDR5 · ATX',150,25,'LGA1700','DDR5','ATX'],['Carte mère B760M DDR5 · Micro-ATX',130,22,'LGA1700','DDR5','mATX'],['Carte mère B760I DDR5 · Mini-ITX',200,25,'LGA1700','DDR5','ITX'],['Carte mère Z790I DDR5 · Mini-ITX',330,32,'LGA1700','DDR5','ITX'],
+['Carte mère H810M · Micro-ATX',120,22,'LGA1851','DDR5','mATX'],['Carte mère B860M · Micro-ATX',150,25,'LGA1851','DDR5','mATX'],['Carte mère B860I · Mini-ITX',230,25,'LGA1851','DDR5','ITX'],['Carte mère Z890M · Micro-ATX',280,32,'LGA1851','DDR5','mATX'],['Carte mère Z890I · Mini-ITX',350,32,'LGA1851','DDR5','ITX'],['Carte mère Z890 · E-ATX',600,40,'LGA1851','DDR5','EATX'],['Carte mère Z890 · ATX',330,35,'LGA1851','DDR5','ATX']])
 };
+
+var k=0;
+function ST(g,lab,w,sp,rows){return rows.map(function(r){return{id:'st'+(k++),n:lab+' '+r[0],cap:r[0],p:r[1],w:w,g:g,sp:sp}})}
+CAT.sto=[].concat(
+ST('HDD','HDD 3,5"',8,'3,5" · 7200 tr/min',[['1 To',45],['2 To',60],['4 To',95],['8 To',160]]),
+ST('SSD SATA','SSD SATA 2,5"',3,'2,5" · SATA 6 Gb/s',[['500 Go',45],['1 To',75],['2 To',140],['4 To',280]]),
+ST('SSD NVMe M.2','SSD NVMe PCIe 4.0',6,'M.2 NVMe · PCIe 4.0',[['500 Go',40],['1 To',70],['2 To',130],['4 To',280]]),
+ST('SSD NVMe M.2','SSD NVMe PCIe 5.0',8,'M.2 NVMe · PCIe 5.0',[['1 To',120],['2 To',200],['4 To',400]]));
+function CO(g,rows){return rows.map(function(r){return{id:'cl'+(k++),n:r[0],p:r[1],w:r[2],max:r[3],h:r[4],g:g,sp:r[5]}})}
+CAT.cool=[].concat(
+CO('Ventirad simple tour',[['Ventirad d’origine (fourni avec le processeur)',0,4,65,70,'65 W · 70 mm'],['Deepcool AK400',30,5,220,155,'220 W · 155 mm'],['Arctic Freezer 36',35,5,200,159,'200 W · 159 mm'],['Noctua NH-U12S',72,5,200,158,'200 W · 158 mm'],['Thermalright Assassin X 120 R SE',20,5,180,148,'180 W · 148 mm']]),
+CO('Ventirad double tour',[['Thermalright Peerless Assassin 120 SE',38,6,260,155,'260 W · 155 mm'],['Deepcool AK620',60,6,260,160,'260 W · 160 mm'],['Scythe Fuma 3',50,6,250,154,'250 W · 154 mm'],['be quiet! Dark Rock Pro 5',110,6,270,168,'270 W · 168 mm'],['Noctua NH-D15 G2',150,6,300,168,'300 W · 168 mm']]),
+CO('Ventirad low-profile',[['Thermalright AXP90-X47',22,4,90,47,'90 W · 47 mm'],['Thermalright AXP120-X67',30,4,120,67,'120 W · 67 mm'],['Noctua NH-L9x65',55,4,95,65,'95 W · 65 mm'],['Noctua NH-L12S',70,5,130,70,'130 W · 70 mm']]));
+[[120,45,150],[240,80,250],[280,100,280],[360,120,320],[420,150,350]].forEach(function(a){CAT.cool.push({id:'cl'+(k++),n:'Watercooling AIO '+a[0]+' mm',p:a[1],w:15,max:a[2],rad:a[0],g:'AIO '+a[0]+' mm',sp:'Radiateur '+a[0]+' mm · '+a[2]+' W'})});
+[[280,300],[360,350],[420,420]].forEach(function(a){CAT.cool.push({id:'cl'+(k++),n:'Kit watercooling custom '+a[0]+' mm',p:a[1],w:25,max:400,rad:a[0],g:'Watercooling custom',sp:'Boucle personnalisée · radiateur '+a[0]+' mm'})});
+function CO2(g,rows){return rows.map(function(r){return{id:'cl'+(k++),n:r[0],p:r[1],w:5,max:r[2],h:r[3],g:g,sp:r[2]+' W · '+r[3]+' mm'}})}
+CAT.cool=CAT.cool.concat(
+CO2('Ventirad simple tour',[['Deepcool AG400',20,180,150],['Deepcool AK500',45,240,164],['Thermalright Assassin King 120 SE',25,200,148],['Arctic Freezer 36 A-RGB',40,210,159],['Arctic Freezer 34 eSports DUO',35,210,157],['Cooler Master Hyper 212 Black Edition',35,180,159],['Cooler Master Hyper 212 Halo',40,180,159],['Noctua NH-U12A',110,220,158],['Noctua NH-U12S Redux',45,180,158],['Noctua NH-U9S',70,170,125],['be quiet! Pure Rock 2',40,150,155],['Scythe Mugen 6',45,200,154],['Endorfy Fera 5',25,150,154]]),
+CO2('Ventirad double tour',[['Thermalright Phantom Spirit 120 SE',40,260,155],['Thermalright Silver Soul 135',35,230,135],['Deepcool AK620 Zero Dark',65,260,160],['Deepcool Assassin IV',95,280,164],['Noctua NH-D15 chromax.black',100,250,165],['Noctua NH-D15S',95,200,160],['be quiet! Dark Rock Elite',110,280,168],['be quiet! Dark Rock Pro 4',90,250,163],['Corsair A115',100,270,164],['Corsair A500',75,250,167],['Endorfy Fortis 5',45,230,155],['Scythe Fuma 2 Rev.B',50,220,153]]),
+CO2('Ventirad low-profile',[['Noctua NH-L9i-17xx (Intel)',50,95,37],['Noctua NH-L9a-AM5 (AMD)',55,95,37],['Noctua NH-L12 Ghost S1',75,130,70],['Thermalright AXP90-X36',18,70,36],['Thermalright AXP90-X53',23,100,53],['be quiet! Shadow Rock LP',45,130,75],['Scythe Big Shuriken 3',45,100,69],['ID-Cooling IS-40X V3',15,130,40],['ID-Cooling IS-50X',20,130,50]]));
+var GO=['Ventirad simple tour','Ventirad double tour','Ventirad low-profile'];
+CAT.cool.forEach(function(x,i){x.o=GO.indexOf(x.g)<0?9:GO.indexOf(x.g);x.i=i});
+CAT.cool.sort(function(a,b){return a.o-b.o||a.i-b.i});
+function CS(g,forms,rows){return rows.map(function(r){return{id:'cs'+(k++),n:r[0],p:r[1],w:10,forms:forms,gpuMax:r[2],cpuH:r[3],rads:r[4]?r[4].split(',').map(Number):[],psu:r[5].split(','),g:g,sp:g+' · GPU '+r[2]+' mm max'}})}
+CAT['case']=[].concat(
+CS('Mini-ITX',['ITX'],[['Cooler Master NR200P',100,330,155,'240,280','SFX'],['Fractal Design Ridge',130,335,70,'','SFX']]),
+CS('Micro-ATX',['ITX','mATX'],[['Cooler Master MasterBox Q300L',60,360,159,'240','ATX'],['Fractal Design Pop Mini Air',80,405,170,'240,280','ATX']]),
+CS('ATX moyen tour',['ITX','mATX','ATX'],[['NZXT H5 Flow',100,365,165,'120,240,280','ATX'],['Corsair 4000D Airflow',95,360,170,'120,240,280,360','ATX'],['Lian Li Lancool 216',100,392,180,'240,280,360','ATX'],['Fractal Design North',150,355,170,'240,280,360','ATX'],['Lian Li O11 Dynamic EVO',165,420,167,'240,280,360','ATX'],['be quiet! Pure Base 500DX',100,369,190,'240,280,360','ATX']]),
+CS('E-ATX grand tour',['ITX','mATX','ATX','EATX'],[['Corsair 7000D Airflow',250,450,190,'120,240,280,360,420','ATX'],['Fractal Design Meshify 2 XL',230,549,185,'240,280,360,420','ATX'],['Phanteks Enthoo Pro 2',160,503,195,'240,280,360,420','ATX']]));
+CAT['case']=CAT['case'].concat(
+CS('Mini-ITX',['ITX'],[['Lian Li A4-H2O',110,322,55,'240','SFX'],['Fractal Design Terra',200,322,77,'','SFX'],['Ssupd Meshlicious',150,336,70,'280','SFX'],['Lian Li Q58',90,320,67,'','SFX']]),
+CS('Micro-ATX',['ITX','mATX'],[['Cooler Master NR400',55,346,166,'240','ATX'],['Thermaltake S100',60,330,170,'240','ATX'],['Lian Li Lancool 205M',60,365,163,'240,280','ATX'],['Deepcool CH360',90,320,180,'240,280','ATX']]),
+CS('ATX moyen tour',['ITX','mATX','ATX'],[['Corsair 3000D Airflow',70,360,170,'240,280,360','ATX'],['Corsair 5000D Airflow',170,420,170,'120,240,280,360','ATX'],['Corsair iCUE 5000X RGB',200,420,170,'240,280,360','ATX'],['NZXT H6 Flow',130,365,163,'240,280,360','ATX'],['NZXT H7 Flow',140,400,185,'240,280,360','ATX'],['NZXT H9 Flow',190,435,167,'240,280,360','ATX'],['Lian Li Lancool 215',95,384,176,'240,280,360','ATX'],['Lian Li O11 Vision',150,422,167,'240,280,360','ATX'],['Fractal Design Meshify 2',160,467,185,'240,280,360,420','ATX'],['Fractal Design Torrent',200,461,188,'240,280,360,420','ATX'],['Fractal Design Pop Air',90,405,170,'240,280,360','ATX'],['Phanteks Eclipse G360A',80,400,162,'240,280,360','ATX'],['Phanteks NV5',110,440,185,'240,280,360','ATX'],['Montech Air 903 Max',70,400,170,'240,280,360','ATX'],['Deepcool CC560',45,370,163,'240,280,360','ATX'],['Deepcool CH510',80,380,175,'240,280,360','ATX'],['Cooler Master MasterBox TD500 Mesh',90,410,165,'240,280,360','ATX'],['Cooler Master HAF 500',110,410,167,'240,280,360','ATX'],['Hyte Y60',200,422,180,'240,280,360','ATX'],['Thermaltake View 270 Plus',90,360,160,'240,280','ATX']]),
+CS('E-ATX grand tour',['ITX','mATX','ATX','EATX'],[['Lian Li O11 Dynamic XL',240,420,167,'240,280,360,420','ATX'],['Thermaltake Tower 900',230,400,190,'240,280,360,420','ATX'],['be quiet! Dark Base Pro 901',280,472,180,'240,280,360,420','ATX'],['Fractal Design Define 7 XL',250,491,185,'240,280,360,420','ATX'],['Cooler Master HAF 700',400,490,190,'240,280,360,420','ATX']]));
+var GC=['Mini-ITX','Micro-ATX','ATX moyen tour','E-ATX grand tour'];
+CAT['case'].forEach(function(x,i){x.o=GC.indexOf(x.g);x.i=i});
+CAT['case'].sort(function(a,b){return a.o-b.o||a.i-b.i});
+var PW={450:['Bronze'],550:['Bronze','Gold'],650:['Bronze','Gold'],750:['Bronze','Gold','Platinum'],850:['Gold','Platinum'],1000:['Gold','Platinum','Titanium'],1200:['Gold','Platinum','Titanium'],1600:['Platinum','Titanium']};
+CAT.psu=[];Object.keys(PW).forEach(function(wt){PW[wt].forEach(function(c){CAT.psu.push({id:'ps'+wt+c,n:'Alimentation '+wt+' W 80+ '+c,p:Math.round((25+wt*.1)*({Bronze:.9,Gold:1,Platinum:1.3,Titanium:1.6})[c]),cap:+wt,g:wt+' W',g2:'80+ '+c,sp:'80+ '+c+' · '+wt+' W'})})});
+// Vrais modèles de cartes mères par chipset (liste non exhaustive, noms à vérifier chez le revendeur)
+var MBL={
+'B450 · ATX':'MSI B450 TOMAHAWK MAX II|MSI B450 GAMING PLUS MAX|ASUS TUF GAMING B450-PLUS II|ASUS ROG STRIX B450-F GAMING II|Gigabyte B450 AORUS ELITE|Gigabyte B450 AORUS PRO|ASRock B450 Steel Legend|ASRock B450 Pro4',
+'B450M · Micro-ATX':'MSI B450M PRO-VDH MAX|MSI B450M MORTAR MAX|ASUS PRIME B450M-A II|Gigabyte B450M DS3H|ASRock B450M Steel Legend|ASRock B450M Pro4',
+'B550 · ATX':'MSI MAG B550 TOMAHAWK|MSI B550-A PRO|ASUS TUF GAMING B550-PLUS|ASUS ROG STRIX B550-F GAMING|Gigabyte B550 AORUS ELITE V2|Gigabyte B550 AORUS PRO|ASRock B550 Steel Legend|ASRock B550 Phantom Gaming 4',
+'B550M · Micro-ATX':'MSI MAG B550M MORTAR|MSI B550M PRO-VDH WIFI|ASUS TUF GAMING B550M-PLUS|ASUS PRIME B550M-A|Gigabyte B550M DS3H|Gigabyte B550M AORUS ELITE|ASRock B550M Pro4|ASRock B550M Steel Legend',
+'B550I · Mini-ITX':'ASUS ROG STRIX B550-I GAMING|Gigabyte B550I AORUS PRO AX|MSI MPG B550I GAMING EDGE WIFI|ASRock B550 Phantom Gaming-ITX/ax',
+'X570 · ATX':'ASUS TUF GAMING X570-PLUS|ASUS ROG STRIX X570-E GAMING|Gigabyte X570 AORUS ELITE|Gigabyte X570 AORUS MASTER|MSI MPG X570 GAMING PLUS|MSI MEG X570 UNIFY|ASRock X570 Taichi|ASRock X570 Steel Legend',
+'X470 · ATX':'MSI X470 GAMING PLUS MAX|ASUS TUF X470-PLUS GAMING|Gigabyte X470 AORUS GAMING 5 WIFI|ASRock X470 Master SLI',
+'A520M · Micro-ATX':'ASUS PRIME A520M-K|MSI A520M-A PRO|Gigabyte A520M DS3H|ASRock A520M-HDV',
+'A320M · Micro-ATX':'ASUS PRIME A320M-K|MSI A320M-A PRO|Gigabyte GA-A320M-S2H|ASRock A320M-HDV',
+'A620M · Micro-ATX':'ASUS PRIME A620M-A|MSI PRO A620M-E|Gigabyte A620M GAMING X|Gigabyte A620M S2H|ASRock A620M-HDV/M.2|ASRock A620M Pro RS WiFi',
+'A620 · ATX':'Gigabyte A620 AORUS ELITE AX',
+'B650 · ATX':'MSI MAG B650 TOMAHAWK WIFI|MSI PRO B650-S WIFI|ASUS TUF GAMING B650-PLUS WIFI|ASUS ROG STRIX B650-A GAMING WIFI|Gigabyte B650 AORUS ELITE AX|Gigabyte B650 GAMING X AX|ASRock B650 Steel Legend WiFi|ASRock B650 PG Lightning',
+'B650M · Micro-ATX':'MSI MAG B650M MORTAR WIFI|ASUS TUF GAMING B650M-PLUS WIFI|ASUS PRIME B650M-A WIFI II|Gigabyte B650M AORUS ELITE AX|Gigabyte B650M DS3H|ASRock B650M Pro RS WiFi|ASRock B650M PG Lightning',
+'B650E · ATX':'ASUS ROG STRIX B650E-F GAMING WIFI|Gigabyte B650E AORUS ELITE X AX ICE|ASRock B650E Steel Legend WiFi|ASRock B650E PG Riptide WiFi',
+'B650I · Mini-ITX':'ASUS ROG STRIX B650E-I GAMING WIFI|Gigabyte B650I AORUS ULTRA|MSI MPG B650I EDGE WIFI|ASRock B650E PG-ITX WiFi',
+'B850 · ATX':'MSI MAG B850 TOMAHAWK WIFI|MSI PRO B850-P WIFI|ASUS TUF GAMING B850-PLUS WIFI|ASUS ROG STRIX B850-A GAMING WIFI|Gigabyte B850 AORUS ELITE WIFI7|ASRock B850 Steel Legend WiFi',
+'B850M · Micro-ATX':'MSI MAG B850M MORTAR WIFI|ASUS TUF GAMING B850M-PLUS WIFI|ASUS PRIME B850M-A WIFI|Gigabyte B850M AORUS ELITE WIFI6E ICE|ASRock B850M Pro RS WiFi|ASRock B850M Steel Legend WiFi',
+'X670 · ATX':'Gigabyte X670 AORUS ELITE AX|MSI PRO X670-P WIFI|ASUS PRIME X670-P WIFI',
+'X670E · ATX':'ASUS ROG CROSSHAIR X670E HERO|ASUS ROG STRIX X670E-E GAMING WIFI|ASUS TUF GAMING X670E-PLUS WIFI|Gigabyte X670E AORUS MASTER|MSI MPG X670E CARBON WIFI|MSI MAG X670E TOMAHAWK WIFI|ASRock X670E Steel Legend',
+'X870 · ATX':'ASUS TUF GAMING X870-PLUS WIFI|Gigabyte X870 AORUS ELITE WIFI7|MSI MAG X870 TOMAHAWK WIFI|ASRock X870 Steel Legend WiFi',
+'X870E · ATX':'ASUS ROG STRIX X870E-E GAMING WIFI|ASUS ROG CROSSHAIR X870E HERO|Gigabyte X870E AORUS MASTER|MSI MPG X870E CARBON WIFI|ASRock X870E Nova WiFi',
+'X870E · E-ATX':'ASRock X870E Taichi',
+'X870I · Mini-ITX':'ASUS ROG STRIX X870-I GAMING WIFI|Gigabyte X870I AORUS PRO ICE|MSI MPG X870I EDGE TI WIFI',
+'H610M DDR4 · Micro-ATX':'ASUS PRIME H610M-K D4|MSI PRO H610M-E DDR4|Gigabyte H610M S2H V2 DDR4|ASRock H610M-HDV/M.2',
+'B660M DDR4 · Micro-ATX':'MSI MAG B660M MORTAR WIFI DDR4|ASUS TUF GAMING B660M-PLUS WIFI D4|ASUS PRIME B660M-A D4|Gigabyte B660M DS3H DDR4|Gigabyte B660M GAMING X DDR4|ASRock B660M Pro RS',
+'B760M DDR4 · Micro-ATX':'MSI PRO B760M-P DDR4|MSI MAG B760M MORTAR WIFI DDR4|ASUS PRIME B760M-A WIFI D4|ASUS TUF GAMING B760M-PLUS WIFI D4|Gigabyte B760M DS3H DDR4|Gigabyte B760M GAMING X DDR4|ASRock B760M Pro RS D4',
+'B760 DDR5 · ATX':'MSI MAG B760 TOMAHAWK WIFI|MSI PRO B760-P WIFI|ASUS TUF GAMING B760-PLUS WIFI|ASUS ROG STRIX B760-F GAMING WIFI|Gigabyte B760 AORUS ELITE AX|ASRock B760 Steel Legend WiFi',
+'B760M DDR5 · Micro-ATX':'MSI MAG B760M MORTAR WIFI|ASUS TUF GAMING B760M-PLUS WIFI|ASUS PRIME B760M-A WIFI|Gigabyte B760M AORUS ELITE AX|ASRock B760M Pro RS WiFi',
+'Z790 DDR5 · ATX':'ASUS ROG STRIX Z790-E GAMING WIFI|ASUS TUF GAMING Z790-PLUS WIFI|ASUS ROG MAXIMUS Z790 HERO|MSI MPG Z790 CARBON WIFI|MSI MAG Z790 TOMAHAWK WIFI|Gigabyte Z790 AORUS ELITE AX|Gigabyte Z790 AORUS MASTER|ASRock Z790 Steel Legend WiFi|ASRock Z790 PG Riptide',
+'Z690 DDR5 · ATX':'ASUS ROG STRIX Z690-E GAMING WIFI|MSI MAG Z690 TOMAHAWK WIFI|Gigabyte Z690 AORUS ELITE AX|ASRock Z690 Steel Legend',
+'B860 · ATX':'MSI MAG B860 TOMAHAWK WIFI|ASUS TUF GAMING B860-PLUS WIFI|ASUS ROG STRIX B860-F GAMING WIFI|Gigabyte B860 AORUS ELITE WIFI7|ASRock B860 Steel Legend WiFi',
+'B860M · Micro-ATX':'MSI MAG B860M MORTAR WIFI|ASUS TUF GAMING B860M-PLUS WIFI|ASUS PRIME B860M-A WIFI|Gigabyte B860M AORUS ELITE WIFI6E ICE|ASRock B860M Pro RS WiFi',
+'Z890 · ATX':'ASUS ROG STRIX Z890-E GAMING WIFI|ASUS ROG MAXIMUS Z890 HERO|ASUS TUF GAMING Z890-PLUS WIFI|MSI MPG Z890 CARBON WIFI|MSI MAG Z890 TOMAHAWK WIFI|Gigabyte Z890 AORUS ELITE WIFI7|Gigabyte Z890 AORUS MASTER|ASRock Z890 Steel Legend WiFi',
+'Z890 · E-ATX':'ASRock Z890 Taichi',
+'H510M · Micro-ATX':'ASUS PRIME H510M-K|MSI H510M-A PRO|Gigabyte H510M H|ASRock H510M-HDV',
+'B560M · Micro-ATX':'MSI MAG B560M MORTAR WIFI|ASUS TUF GAMING B560M-PLUS WIFI|Gigabyte B560M AORUS PRO|ASRock B560M Steel Legend',
+'Z590 · ATX':'ASUS ROG STRIX Z590-E GAMING WIFI|MSI MPG Z590 GAMING EDGE WIFI|Gigabyte Z590 AORUS ELITE AX|ASRock Z590 Steel Legend',
+'Z490 · ATX':'ASUS TUF GAMING Z490-PLUS|MSI MAG Z490 TOMAHAWK|Gigabyte Z490 AORUS ELITE|ASRock Z490 Steel Legend',
+'H410M · Micro-ATX':'ASUS PRIME H410M-K|MSI H410M PRO|Gigabyte H410M H V3|ASRock H410M-HVS',
+'B460M · Micro-ATX':'MSI MAG B460M MORTAR|ASUS TUF GAMING B460M-PLUS|Gigabyte B460M DS3H|ASRock B460M Pro4'
+};
+function mbTier(x){return /ROG|MAXIMUS|CROSSHAIR|MASTER|CARBON|Taichi|HERO|Nova|MEG|UNIFY|AORUS PRO|AORUS ULTRA|Phantom Gaming-ITX/.test(x)?1.5:/STRIX|AORUS ELITE|TOMAHAWK|MAG |Steel Legend|TUF|EDGE|GAMING X|MORTAR|Riptide|Pro4|Lightning/.test(x)?1.12:/PRIME|PRO |DS3H|HDV|S2H|Pro RS|GAMING PLUS|-K| H$|EAGLE|A-PRO/.test(x)?.88:1}
+CAT.mb.forEach(function(x,i){x.i=i});var SO=['AM4','AM5','LGA1200','LGA1700','LGA1851'];
+CAT.mb.sort(function(a,b){return SO.indexOf(a.sock)-SO.indexOf(b.sock)||a.p-b.p||a.i-b.i});
+var BRN=['Cooler Master','Fractal Design','be quiet!','Lian Li','Thermalright','Thermaltake','ID-Cooling','Noctua','Deepcool','Arctic','Scythe','Endorfy','Corsair','NZXT','Phanteks','Montech','Hyte','Ssupd'];
+function brandOf(n){for(var i=0;i<BRN.length;i++)if(n.indexOf(BRN[i])===0)return BRN[i];return n.split(' ')[0]}
+CAT.cool.forEach(function(x){if(!x.rad)x.g2=/origine/.test(x.n)?'Fourni':brandOf(x.n)});
+CAT['case'].forEach(function(x){x.g2=brandOf(x.n)});
+function byBrand(a,b){return a.o-b.o||(a.g2||'').localeCompare(b.g2||'')||a.i-b.i}
+CAT.cool.sort(byBrand);CAT['case'].sort(byBrand);
+var BR={gn:[['ASUS',1.08],['MSI',1.05],['Gigabyte',1.03],['Zotac',.98],['Palit',.97],['PNY',.97],['Inno3D',.98]],
+ga:[['Sapphire',1.05],['PowerColor',1.02],['XFX',1],['ASRock',.99],['Gigabyte',1.03],['ASUS',1.08]],
+ram:[['Corsair Vengeance',1.1],['G.Skill Ripjaws',1],['Kingston Fury Beast',.97],['Crucial',.95],['TeamGroup T-Force',.93],['Patriot Viper',.92]],
+mb:[['ASUS',1.1],['MSI',1],['Gigabyte',1],['ASRock',.92]],
+hdd:[['Seagate Barracuda',1],['WD Blue',1.05],['Toshiba P300',.97]],
+sata:[['Samsung 870 EVO',1.15],['Crucial MX500',1],['WD Blue SA510',.95],['Kingston A400',.85]],
+n4:[['Samsung 990 EVO Plus',1.05],['WD_BLACK SN850X',1.2],['Crucial P3 Plus',.9],['Kingston NV3',.85],['Lexar NM790',.92]],
+n5:[['Crucial T705',1.2],['Samsung 9100 PRO',1.15],['WD_BLACK SN8100',1.1],['Corsair MP700 PRO',1.1]],
+aio:[['Arctic Liquid Freezer III',1],['Corsair iCUE',1.5],['Corsair Nautilus',.95],['NZXT Kraken',1.6],['Deepcool LS',.9],['MSI MAG CoreLiquid',1.1],['Thermalright Frozen Warframe',.85],['Cooler Master MasterLiquid',1.15],['be quiet! Pure Loop 2',1.2],['Lian Li Galahad II',1.5],['Fractal Design Lumen',1.2],['Thermaltake TH',1.1],['Endorfy Navis',.9],['ASUS ROG Ryuo',1.9]],
+cust:[['Alphacool',1],['EK',1.15],['Corsair Hydro X',1.2],['Bitspower',1.3],['Watercool',1.4],['Thermaltake Pacific',1.1]],
+psu:{Bronze:[['Corsair CX',1,'ATX','non modulaire',450,750],['Corsair CX-M',1.05,'ATX','semi-modulaire',450,750],['MSI MAG A-BN',.95,'ATX','non modulaire',450,750],['be quiet! System Power 10',1.05,'ATX','non modulaire',450,850],['Cooler Master MWE Bronze V2',.95,'ATX','non modulaire',450,750],['Thermaltake Smart BX1',.9,'ATX','non modulaire',450,750]],
+Gold:[['Corsair RMe',1,'ATX','full modulaire',650,1000],['Corsair RMx',1.15,'ATX','full modulaire',650,1200],['Seasonic Focus GX',1.1,'ATX','full modulaire',550,1000],['be quiet! Pure Power 12 M',1,'ATX','full modulaire',550,1200],['MSI MAG A-GL',.95,'ATX','full modulaire',650,1000],['ASUS TUF Gaming Gold',1.05,'ATX','full modulaire',550,1000],['Thermaltake Toughpower GF A3',1,'ATX','full modulaire',650,1000],['Cooler Master MWE Gold V2',.95,'ATX','full modulaire',650,1250],['NZXT C Gold',1.1,'ATX','full modulaire',650,1000],['Gigabyte P-GM',.92,'ATX','semi-modulaire',550,850],['Corsair SF-L',1.2,'SFX','full modulaire',650,850],['Cooler Master V SFX Gold',1.1,'SFX','full modulaire',650,850]],
+Platinum:[['Corsair HXi',1.2,'ATX','full modulaire',750,1500],['Seasonic Focus PX',1.15,'ATX','full modulaire',650,850],['Seasonic Prime PX',1.4,'ATX','full modulaire',750,1300],['be quiet! Straight Power 12',1.25,'ATX','full modulaire',750,1500],['ASUS ROG Thor II',1.5,'ATX','full modulaire',850,1600],['Thermaltake Toughpower PF3',1.15,'ATX','full modulaire',850,1650],['Cooler Master V Platinum',1.15,'ATX','full modulaire',850,1300],['Corsair SF Platinum',1.35,'SFX','full modulaire',750,1000]],
+Titanium:[['Corsair AXi',1.4,'ATX','full modulaire',1000,1600],['Seasonic Prime TX',1.3,'ATX','full modulaire',750,1600],['be quiet! Dark Power 13',1.35,'ATX','full modulaire',750,1000],['ASUS ROG Thor Titanium',1.5,'ATX','full modulaire',1000,1600]]}};
+var MBL={
+'B450 · ATX':'MSI B450 TOMAHAWK MAX II|MSI B450 GAMING PLUS MAX|ASUS TUF GAMING B450-PLUS II|ASUS ROG STRIX B450-F GAMING II|Gigabyte B450 AORUS ELITE|Gigabyte B450 AORUS PRO|ASRock B450 Steel Legend|ASRock B450 Pro4',
+'B450M · Micro-ATX':'MSI B450M PRO-VDH MAX|MSI B450M MORTAR MAX|ASUS PRIME B450M-A II|Gigabyte B450M DS3H|ASRock B450M Steel Legend|ASRock B450M Pro4',
+'B550 · ATX':'MSI MAG B550 TOMAHAWK|MSI B550-A PRO|ASUS TUF GAMING B550-PLUS|ASUS ROG STRIX B550-F GAMING|Gigabyte B550 AORUS ELITE V2|Gigabyte B550 AORUS PRO|ASRock B550 Steel Legend|ASRock B550 Phantom Gaming 4',
+'B550M · Micro-ATX':'MSI MAG B550M MORTAR|MSI B550M PRO-VDH WIFI|ASUS TUF GAMING B550M-PLUS|ASUS PRIME B550M-A|Gigabyte B550M DS3H|Gigabyte B550M AORUS ELITE|ASRock B550M Pro4|ASRock B550M Steel Legend',
+'B550I · Mini-ITX':'ASUS ROG STRIX B550-I GAMING|Gigabyte B550I AORUS PRO AX|MSI MPG B550I GAMING EDGE WIFI|ASRock B550 Phantom Gaming-ITX/ax',
+'X570 · ATX':'ASUS TUF GAMING X570-PLUS|ASUS ROG STRIX X570-E GAMING|Gigabyte X570 AORUS ELITE|Gigabyte X570 AORUS MASTER|MSI MPG X570 GAMING PLUS|MSI MEG X570 UNIFY|ASRock X570 Taichi|ASRock X570 Steel Legend',
+'X470 · ATX':'MSI X470 GAMING PLUS MAX|ASUS TUF X470-PLUS GAMING|Gigabyte X470 AORUS GAMING 5 WIFI|ASRock X470 Master SLI',
+'A520M · Micro-ATX':'ASUS PRIME A520M-K|MSI A520M-A PRO|Gigabyte A520M DS3H|ASRock A520M-HDV',
+'A320M · Micro-ATX':'ASUS PRIME A320M-K|MSI A320M-A PRO|Gigabyte GA-A320M-S2H|ASRock A320M-HDV',
+'A620M · Micro-ATX':'ASUS PRIME A620M-A|MSI PRO A620M-E|Gigabyte A620M GAMING X|Gigabyte A620M S2H|ASRock A620M-HDV/M.2|ASRock A620M Pro RS WiFi',
+'A620 · ATX':'Gigabyte A620 AORUS ELITE AX',
+'B650 · ATX':'MSI MAG B650 TOMAHAWK WIFI|MSI PRO B650-S WIFI|ASUS TUF GAMING B650-PLUS WIFI|ASUS ROG STRIX B650-A GAMING WIFI|Gigabyte B650 AORUS ELITE AX|Gigabyte B650 GAMING X AX|ASRock B650 Steel Legend WiFi|ASRock B650 PG Lightning',
+'B650M · Micro-ATX':'MSI MAG B650M MORTAR WIFI|ASUS TUF GAMING B650M-PLUS WIFI|ASUS PRIME B650M-A WIFI II|Gigabyte B650M AORUS ELITE AX|Gigabyte B650M DS3H|ASRock B650M Pro RS WiFi|ASRock B650M PG Lightning',
+'B650E · ATX':'ASUS ROG STRIX B650E-F GAMING WIFI|Gigabyte B650E AORUS ELITE X AX ICE|ASRock B650E Steel Legend WiFi|ASRock B650E PG Riptide WiFi',
+'B650I · Mini-ITX':'ASUS ROG STRIX B650E-I GAMING WIFI|Gigabyte B650I AORUS ULTRA|MSI MPG B650I EDGE WIFI|ASRock B650E PG-ITX WiFi',
+'B850 · ATX':'MSI MAG B850 TOMAHAWK WIFI|MSI PRO B850-P WIFI|ASUS TUF GAMING B850-PLUS WIFI|ASUS ROG STRIX B850-A GAMING WIFI|Gigabyte B850 AORUS ELITE WIFI7|ASRock B850 Steel Legend WiFi',
+'B850M · Micro-ATX':'MSI MAG B850M MORTAR WIFI|ASUS TUF GAMING B850M-PLUS WIFI|ASUS PRIME B850M-A WIFI|Gigabyte B850M AORUS ELITE WIFI6E ICE|ASRock B850M Pro RS WiFi|ASRock B850M Steel Legend WiFi',
+'X670 · ATX':'Gigabyte X670 AORUS ELITE AX|MSI PRO X670-P WIFI|ASUS PRIME X670-P WIFI',
+'X670E · ATX':'ASUS ROG CROSSHAIR X670E HERO|ASUS ROG STRIX X670E-E GAMING WIFI|ASUS TUF GAMING X670E-PLUS WIFI|Gigabyte X670E AORUS MASTER|MSI MPG X670E CARBON WIFI|MSI MAG X670E TOMAHAWK WIFI|ASRock X670E Steel Legend',
+'X870 · ATX':'ASUS TUF GAMING X870-PLUS WIFI|Gigabyte X870 AORUS ELITE WIFI7|MSI MAG X870 TOMAHAWK WIFI|ASRock X870 Steel Legend WiFi',
+'X870E · ATX':'ASUS ROG STRIX X870E-E GAMING WIFI|ASUS ROG CROSSHAIR X870E HERO|Gigabyte X870E AORUS MASTER|MSI MPG X870E CARBON WIFI|ASRock X870E Nova WiFi',
+'X870E · E-ATX':'ASRock X870E Taichi',
+'X870I · Mini-ITX':'ASUS ROG STRIX X870-I GAMING WIFI|Gigabyte X870I AORUS PRO ICE|MSI MPG X870I EDGE TI WIFI',
+'H610M DDR4 · Micro-ATX':'ASUS PRIME H610M-K D4|MSI PRO H610M-E DDR4|Gigabyte H610M S2H V2 DDR4|ASRock H610M-HDV/M.2',
+'B660M DDR4 · Micro-ATX':'MSI MAG B660M MORTAR WIFI DDR4|ASUS TUF GAMING B660M-PLUS WIFI D4|ASUS PRIME B660M-A D4|Gigabyte B660M DS3H DDR4|Gigabyte B660M GAMING X DDR4|ASRock B660M Pro RS',
+'B760M DDR4 · Micro-ATX':'MSI PRO B760M-P DDR4|MSI MAG B760M MORTAR WIFI DDR4|ASUS PRIME B760M-A WIFI D4|ASUS TUF GAMING B760M-PLUS WIFI D4|Gigabyte B760M DS3H DDR4|Gigabyte B760M GAMING X DDR4|ASRock B760M Pro RS D4',
+'B760 DDR5 · ATX':'MSI MAG B760 TOMAHAWK WIFI|MSI PRO B760-P WIFI|ASUS TUF GAMING B760-PLUS WIFI|ASUS ROG STRIX B760-F GAMING WIFI|Gigabyte B760 AORUS ELITE AX|ASRock B760 Steel Legend WiFi',
+'B760M DDR5 · Micro-ATX':'MSI MAG B760M MORTAR WIFI|ASUS TUF GAMING B760M-PLUS WIFI|ASUS PRIME B760M-A WIFI|Gigabyte B760M AORUS ELITE AX|ASRock B760M Pro RS WiFi',
+'Z790 DDR5 · ATX':'ASUS ROG STRIX Z790-E GAMING WIFI|ASUS TUF GAMING Z790-PLUS WIFI|ASUS ROG MAXIMUS Z790 HERO|MSI MPG Z790 CARBON WIFI|MSI MAG Z790 TOMAHAWK WIFI|Gigabyte Z790 AORUS ELITE AX|Gigabyte Z790 AORUS MASTER|ASRock Z790 Steel Legend WiFi|ASRock Z790 PG Riptide',
+'Z690 DDR5 · ATX':'ASUS ROG STRIX Z690-E GAMING WIFI|MSI MAG Z690 TOMAHAWK WIFI|Gigabyte Z690 AORUS ELITE AX|ASRock Z690 Steel Legend',
+'B860 · ATX':'MSI MAG B860 TOMAHAWK WIFI|ASUS TUF GAMING B860-PLUS WIFI|ASUS ROG STRIX B860-F GAMING WIFI|Gigabyte B860 AORUS ELITE WIFI7|ASRock B860 Steel Legend WiFi',
+'B860M · Micro-ATX':'MSI MAG B860M MORTAR WIFI|ASUS TUF GAMING B860M-PLUS WIFI|ASUS PRIME B860M-A WIFI|Gigabyte B860M AORUS ELITE WIFI6E ICE|ASRock B860M Pro RS WiFi',
+'Z890 · ATX':'ASUS ROG STRIX Z890-E GAMING WIFI|ASUS ROG MAXIMUS Z890 HERO|ASUS TUF GAMING Z890-PLUS WIFI|MSI MPG Z890 CARBON WIFI|MSI MAG Z890 TOMAHAWK WIFI|Gigabyte Z890 AORUS ELITE WIFI7|Gigabyte Z890 AORUS MASTER|ASRock Z890 Steel Legend WiFi',
+'Z890 · E-ATX':'ASRock Z890 Taichi',
+'H510M · Micro-ATX':'ASUS PRIME H510M-K|MSI H510M-A PRO|Gigabyte H510M H|ASRock H510M-HDV',
+'B560M · Micro-ATX':'MSI MAG B560M MORTAR WIFI|ASUS TUF GAMING B560M-PLUS WIFI|Gigabyte B560M AORUS PRO|ASRock B560M Steel Legend',
+'Z590 · ATX':'ASUS ROG STRIX Z590-E GAMING WIFI|MSI MPG Z590 GAMING EDGE WIFI|Gigabyte Z590 AORUS ELITE AX|ASRock Z590 Steel Legend',
+'Z490 · ATX':'ASUS TUF GAMING Z490-PLUS|MSI MAG Z490 TOMAHAWK|Gigabyte Z490 AORUS ELITE|ASRock Z490 Steel Legend',
+'H410M · Micro-ATX':'ASUS PRIME H410M-K|MSI H410M PRO|Gigabyte H410M H V3|ASRock H410M-HVS',
+'B460M · Micro-ATX':'MSI MAG B460M MORTAR|ASUS TUF GAMING B460M-PLUS|Gigabyte B460M DS3H|ASRock B460M Pro4'
+};
+function mbTier(x){return /ROG|MAXIMUS|CROSSHAIR|MASTER|CARBON|Taichi|HERO|Nova|MEG|UNIFY|AORUS PRO|AORUS ULTRA|Phantom Gaming-ITX/.test(x)?1.5:/STRIX|AORUS ELITE|TOMAHAWK|MAG |Steel Legend|TUF|EDGE|GAMING X|MORTAR|Riptide|Pro4|Lightning/.test(x)?1.12:/PRIME|PRO |DS3H|HDV|S2H|Pro RS|GAMING PLUS|-K| H$|EAGLE|A-PRO/.test(x)?.88:1}
+function slug(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+
+// ---------------------------------------------------------------------------
+// Catalogue final : les pièces de base (CAT) + les modèles/marques (variantes).
+// ---------------------------------------------------------------------------
+var D={cpu:CAT.cpu,mb:CAT.mb,gpu:CAT.gpu,ram:CAT.ram,sto:CAT.sto,cool:CAT.cool,'case':CAT['case'],psu:CAT.psu};
+function mk(it,list,nm,lab){it.vl=lab;it.vs=list.map(function(b){var v={};for(var k in it)if(k!=='vs')v[k]=it[k];v.id=it.id+'-'+slug(b[0]);v.base=it.id;v.n=nm(b[0],it,b);v.p=Math.round(it.p*b[1]);if(b[2])v.ptype=b[2];return v})}
+D.gpu.forEach(function(g){mk(g,/^Nvidia/.test(g.n)?BR.gn:BR.ga,function(b,i){return b+' '+i.n})});
+D.ram.forEach(function(r){mk(r,BR.ram,function(b,i){return b+' '+i.n})});
+D.mb.forEach(function(m){var k=m.n.replace('Carte mère ',''),l=MBL[k];
+  if(l)mk(m,l.split('|').map(function(x){return[x,mbTier(x)]}),function(b){return b},'modèles');
+  else mk(m,BR.mb,function(b){return b+' '+k})});
+D.sto.forEach(function(x){mk(x,BR[x.g==='HDD'?'hdd':x.g==='SSD SATA'?'sata':/5\.0/.test(x.n)?'n5':'n4'],function(b,i){return b+' '+i.cap},'modèles')});
+D.cool.forEach(function(x){if(x.rad)mk(x,x.g==='Watercooling custom'?BR.cust:BR.aio,function(b,i){return b+' '+i.n.replace('Watercooling ','').replace('Kit watercooling ','Kit ')},'marques')});
+D.psu.forEach(function(x){var c=x.g2.replace('80+ ',''),l=BR.psu[c].filter(function(a){return x.cap>=a[4]&&x.cap<=a[5]});
+  if(l.length)mk(x,l,function(b,i,r){return b+' '+i.cap+' W · '+r[3]},'modèles');else x.vs=null});
+D.psu=D.psu.filter(function(x){return x.vs});
+// ---------------------------------------------------------------------------
+// Moteur ButterFix : règles de compatibilité, consommation, goulot d’étranglement.
+// Ce fichier est partagé par configurateur.html et catalogue.html, et testé
+// par tests/core.test.js (node --test).
+// ---------------------------------------------------------------------------
+var RES={'1080p':1.0,'1440p':1.25,'4K':1.6};
+var RES_LABEL={'1080p':'1080p (Full HD)','1440p':'1440p (QHD)','4K':'2160p (4K UHD)'};
+
+function fmt(n){return Number(n).toLocaleString('fr-FR')+' €'}
+
+// Consommation estimée : somme des puissances annoncées des pièces choisies.
+function power(st){var t=0;for(var k in st){if(st[k]&&st[k].w)t+=st[k].w}return t}
+
+// Nombre de barrettes d’un kit mémoire : « 32 Go (2×16) » renvoie 2.
+function sticks(ram){
+  if(!ram)return 0;
+  var m=/(\d+)\s*×/.exec(ram.n||'');
+  return m?+m[1]:1;
+}
+
+// Règles de compatibilité. Chaque problème renvoie {cats:[...], msg, tip}.
+// Les messages expliquent la raison technique, pas seulement le constat.
+function problems(st){
+  var o=[],c=st.cpu,m=st.mb,r=st.ram,g=st.gpu,cs=st['case'],cl=st.cool,ps=st.psu,w=power(st);
+  if(c&&m&&c.sock!==m.sock)o.push({cats:['cpu','mb'],msg:'Socket '+c.sock+' ≠ '+m.sock,tip:'Le processeur et la carte mère doivent utiliser le même socket.'});
+  if(m&&r&&m.ram!==r.type)o.push({cats:['mb','ram'],msg:'Carte mère '+m.ram+', mémoire '+r.type,tip:'Une carte mère DDR4 ne reçoit que de la DDR4 (et inversement). L’encoche des barrettes est différente.'});
+  if(m&&r&&m.form==='ITX'&&sticks(r)>2)o.push({cats:['mb','ram'],msg:'Kit de '+sticks(r)+' barrettes sur une carte mère Mini-ITX',tip:'Les cartes mères Mini-ITX n’ont que 2 emplacements mémoire.'});
+  if(m&&cs&&cs.forms.indexOf(m.form)<0)o.push({cats:['mb','case'],msg:'Carte mère '+({ATX:'ATX',mATX:'Micro-ATX',ITX:'Mini-ITX',EATX:'E-ATX'})[m.form]+', boîtier incompatible',tip:'Le boîtier doit accepter le format de la carte mère (E-ATX, ATX, Micro-ATX ou Mini-ITX).'});
+  if(g&&cs&&g.len>cs.gpuMax)o.push({cats:['gpu','case'],msg:'Carte graphique de '+g.len+' mm, boîtier limité à '+cs.gpuMax+' mm',tip:'Il reste '+(g.len-cs.gpuMax)+' mm de trop. Choisis un boîtier plus long ou une carte plus courte.'});
+  if(c&&cl&&cl.max<c.w)o.push({cats:['cool','cpu'],msg:'Refroidissement limité à '+cl.max+' W, processeur à '+c.w+' W',tip:'Le dissipateur n’évacue pas assez de chaleur : le processeur va réduire sa fréquence.'});
+  if(cl&&cs&&cl.h&&cl.h>cs.cpuH)o.push({cats:['cool','case'],msg:'Ventirad de '+cl.h+' mm, boîtier limité à '+cs.cpuH+' mm',tip:'La hauteur maximale du ventirad est dépassée : le panneau latéral ne fermerait pas.'});
+  if(cl&&cs&&cl.rad&&cs.rads.indexOf(cl.rad)<0)o.push({cats:['cool','case'],msg:'Radiateur '+cl.rad+' mm non pris en charge par ce boîtier',tip:'Ce boîtier accepte : '+(cs.rads.length?cs.rads.join(', ')+' mm':'aucun radiateur')+'.'});
+  if(ps&&cs&&ps.ptype&&cs.psu.indexOf(ps.ptype)<0)o.push({cats:['psu','case'],msg:'Ce boîtier n’accepte pas une alimentation '+ps.ptype,tip:'Il est prévu pour un format '+cs.psu.join(' ou ')+'.'});
+  if(ps&&ps.cap<w)o.push({cats:['psu'],msg:'Alimentation de '+ps.cap+' W pour '+w+' W estimés',tip:'Il manque au moins '+(w-ps.cap)+' W. Prends une marge : vise '+(Math.ceil(w*1.3/50)*50)+' W.'});
+  return o;
+}
+
+// Avertissements : la configuration fonctionne, mais la marge est faible.
+function warnings(st){
+  var w=power(st),ps=st.psu,o=[];
+  if(ps&&ps.cap>=w&&ps.cap<w*1.25)o.push('Alimentation juste : visez '+Math.ceil(w*1.25/50)*50+' W pour garder de la marge.');
+  if(st.gpu&&st.gpu.s>=70&&st.cpu&&st.cpu.s<50)o.push('Carte graphique très puissante avec un processeur modeste : le processeur limitera le jeu en 1080p.');
+  return o;
+}
+
+// Progression : quelles familles de pièces manquent encore ?
+function missing(st){
+  var need=['cpu','mb','ram','gpu','sto','cool','case','psu'],o=[];
+  for(var i=0;i<need.length;i++)if(!st[need[i]])o.push(need[i]);
+  return o;
+}
+
+// Goulot d’étranglement estimé. Modèle volontairement simple :
+//  - les scores « s » sont des indices relatifs (100 = référence de sa catégorie),
+//  - la résolution change le poids du processeur,
+//  - l’usage « création » déplace la charge vers le processeur.
+// Ce n’est pas une mesure : aucun jeu ni logiciel n’est lancé.
+function bottleneck(c,g,res,usage){
+  if(!c||!g)return {v:null,s:null,txt:'Choisis un processeur et une carte graphique pour voir l’équilibre.',note:''};
+  res=RES[res]?res:'1080p';
+  var creation=usage==='creation';
+  var need=creation?(30+0.55*g.s):(30+0.7*g.s);
+  var ratio=(c.s*RES[res]*(creation?1.15:1))/need;
+  var note='Estimation ButterFix (indices relatifs), pas une mesure. Elle ne tient compte ni du jeu, ni du pilote, ni du refroidissement.';
+  if(ratio<0.95){
+    var pc=Math.round((1-ratio)*100);
+    return {v:pc,s:'CPU',txt:'Le processeur limite la carte graphique en '+res+' : environ '+pc+' % du potentiel de la carte ne serait pas exploité en '+ (creation?'création':'jeu') +'.',note:note};
+  }
+  var u=Math.max(0,Math.round((1-1/ratio)*100));
+  if(ratio<=1.35)return {v:u,s:'GPU',txt:'Bon équilibre en '+res+'. La carte graphique reste le facteur limitant, ce qui est normal.',note:note};
+  return {v:u,s:'GPU',txt:'La carte graphique limite : environ '+u+' % du potentiel du processeur n’est pas exploité en '+res+'. Normal en jeu, une carte plus puissante serait mieux utilisée.',note:note};
+}
+
+// Fiabilité des données affichées. Les prix du catalogue sont des ordres de
+// grandeur saisis à la main : ils ne viennent d’aucune API de revendeur.
+var META={
+  priceNote:'Prix indicatifs, non vérifiés en temps réel. Vérifie le tarif chez le revendeur avant d’acheter.',
+  scoreNote:'Scores et consommations : ordres de grandeur pour comparer, pas des mesures.',
+  updated:'2026-12',
+  verified:false
+};
+
+function flat(cat){
+  var out=[];
+  (D[cat]||[]).forEach(function(it){
+    out.push(it);
+    (it.vs||[]).forEach(function(v){out.push(v)});
+  });
+  return out;
+}
+
+var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,fmt:fmt,power:power,problems:problems,
+  warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,slug:slug,
+  mbTier:mbTier,brandOf:brandOf};
+root.BF=BF;
+if(typeof module!=='undefined'&&module.exports)module.exports=BF;
+})(typeof globalThis!=='undefined'?globalThis:this);

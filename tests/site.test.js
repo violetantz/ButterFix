@@ -1,0 +1,74 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const PAGES = ['index.html', 'configurateur.html', 'catalogue.html'];
+
+function read(file) {
+  return fs.readFileSync(path.join(ROOT, file), 'utf8');
+}
+
+test('les pages HTML existent et ont les bases SEO', () => {
+  PAGES.forEach((file) => {
+    const html = read(file);
+    assert.match(html, /<html lang="fr"/, `${file} : langue absente`);
+    assert.match(html, /<title>[^<]{10,}<\/title>/, `${file} : titre manquant ou trop court`);
+    assert.match(html, /<meta name="description" content="[^"]{40,}"/, `${file} : description manquante`);
+    assert.match(html, /<meta name="viewport"/, `${file} : viewport absent`);
+    assert.match(html, /href="assets\/favicon\.svg"/, `${file} : favicon absent`);
+    assert.match(html, /<h1[ >]/, `${file} : aucun h1`);
+  });
+});
+
+test('aucun lien interne cassé', () => {
+  PAGES.forEach((file) => {
+    const html = read(file);
+    const re = /(?:href|src)\s*=\s*"([^"]+)"/g;
+    let m;
+    while ((m = re.exec(html))) {
+      const url = m[1];
+      if (/^(https?:)?\/\//.test(url) || /^(#|mailto:|data:|javascript:)/.test(url)) continue;
+      if (!/^[A-Za-z0-9_./-]+$/.test(url)) continue; // ignore les fragments de script
+      const clean = url.split('#')[0].split('?')[0];
+      if (!clean) continue;
+      const target = path.join(ROOT, clean === './' ? 'index.html' : clean);
+      assert.ok(fs.existsSync(target), `${file} : cible introuvable pour ${url}`);
+    }
+  });
+});
+
+test('le configurateur et le catalogue partagent le même module', () => {
+  ['configurateur.html', 'catalogue.html'].forEach((file) => {
+    assert.match(read(file), /<script src="catalog\.js"/, `${file} n’utilise pas catalog.js`);
+  });
+  const cat = require('../catalog.js');
+  assert.ok(cat.CAT && cat.CAT.cpu.length > 0);
+});
+
+test('aucun secret en clair dans les fichiers livrés au navigateur', () => {
+  const clientFiles = PAGES.concat(['catalog.js']).filter((f) => fs.existsSync(path.join(ROOT, f)));
+  clientFiles.forEach((file) => {
+    const txt = read(file);
+    assert.ok(!/eyJ[A-Za-z0-9_-]{20,}/.test(txt), `${file} : jeton ressemblant à une clé`);
+    assert.ok(!/service_role/i.test(txt), `${file} : mention d’une clé service`);
+    assert.ok(!/BEGIN (RSA|OPENSSH|PRIVATE)/.test(txt), `${file} : clé privée`);
+  });
+});
+
+test('les anciens prix codés en dur ne sont plus réécrits par le workflow', () => {
+  const script = fs.readFileSync(path.join(ROOT, 'scripts', 'update-prices.js'), 'utf8');
+  assert.ok(!/price:\s*289\.99/.test(script), 'le script contient encore un prix inventé');
+  assert.match(script, /verified/);
+  const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/update-prices.yml'), 'utf8');
+  assert.ok(!/cron: '0 \* \* \* \*'/.test(wf), 'le workflow tourne encore toutes les heures');
+});
+
+test('les règles de compatibilité sont documentées dans l’interface', () => {
+  const html = read('configurateur.html');
+  ['Socket', 'DDR', 'carte graphique', 'alimentation'].forEach((mot) => {
+    assert.ok(html.toLowerCase().includes(mot.toLowerCase()), `mot absent du configurateur : ${mot}`);
+  });
+  assert.ok(!/images\/'\+slug/.test(html), 'des photos produits inexistantes sont encore référencées');
+});
