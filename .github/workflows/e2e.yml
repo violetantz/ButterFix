@@ -1,0 +1,46 @@
+name: Tests navigateur ButterFix
+
+# Parcours réels dans Chromium : sélection, incompatibilités, sauvegarde,
+# partage, comparaison, fiche imprimable. Aucun service externe, aucun secret.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Installer les dépendances
+        run: npm ci --no-audit --no-fund
+
+      - name: Vérifier le catalogue et les pages
+        run: npm test
+
+      - name: Installer Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Lancer les tests navigateur
+        run: npm run test:e2e
+
+      - name: Publier le rapport en cas d’échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

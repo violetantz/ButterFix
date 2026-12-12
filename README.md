@@ -34,6 +34,21 @@ npm test
 
 Les tests tournent aussi dans le workflow GitHub Actions avant tout import de prix.
 
+## Tests navigateur
+
+Les parcours de l’interface sont joués dans un vrai Chromium avec Playwright.
+
+```bash
+npm ci
+npx playwright install chromium   # une seule fois
+npm run test:e2e
+```
+
+- `tests/e2e/configurateur.spec.js` : sélection d’une pièce et total, incompatibilité mémoire, longueur de carte graphique, retrait d’une pièce, sauvegarde et rechargement local, partage par lien, lien invalide, composition automatique, fiche imprimable, débordement mobile.
+- `tests/e2e/catalogue.spec.js` : recherche, filtres catégorie et marque, tri par prix, fiche technique, comparaison de deux pièces, filtre de compatibilité, débordement mobile.
+
+Le fichier `playwright.config.js` démarre un serveur `python3 -m http.server` sur le port 3002 : aucun build n’est nécessaire. Le workflow `.github/workflows/e2e.yml` lance `npm test` puis ces tests à chaque envoi et à chaque demande de fusion. En cas d’échec, le rapport HTML et les traces sont publiés en artefact.
+
 ## Données et honnêteté des prix
 
 - **Les prix sont indicatifs.** Ils sont saisis à la main, aucun revendeur n’est interrogé. L’interface le rappelle sur les trois pages.
