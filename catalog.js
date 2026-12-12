@@ -206,7 +206,9 @@ function slug(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f
 // Catalogue final : les pièces de base (CAT) + les modèles/marques (variantes).
 // ---------------------------------------------------------------------------
 var D={cpu:CAT.cpu,mb:CAT.mb,gpu:CAT.gpu,ram:CAT.ram,sto:CAT.sto,cool:CAT.cool,'case':CAT['case'],psu:CAT.psu};
-function mk(it,list,nm,lab){it.vl=lab;it.vs=list.map(function(b){var v={};for(var k in it)if(k!=='vs')v[k]=it[k];v.id=it.id+'-'+slug(b[0]);v.base=it.id;v.n=nm(b[0],it,b);v.p=Math.round(it.p*b[1]);if(b[2])v.ptype=b[2];return v})}
+// Les modèles/marques sont dérivés du prix de la famille par un coefficient :
+// leur prix est donc une estimation, signalée par est:true dans l’interface.
+function mk(it,list,nm,lab){it.vl=lab;it.vs=list.map(function(b){var v={};for(var k in it)if(k!=='vs')v[k]=it[k];v.id=it.id+'-'+slug(b[0]);v.base=it.id;v.n=nm(b[0],it,b);v.p=Math.round(it.p*b[1]);v.est=true;if(b[2])v.ptype=b[2];return v})}
 D.gpu.forEach(function(g){mk(g,/^Nvidia/.test(g.n)?BR.gn:BR.ga,function(b,i){return b+' '+i.n})});
 D.ram.forEach(function(r){mk(r,BR.ram,function(b,i){return b+' '+i.n})});
 D.mb.forEach(function(m){var k=m.n.replace('Carte mère ',''),l=MBL[k];
@@ -294,6 +296,7 @@ function bottleneck(c,g,res,usage){
 // grandeur saisis à la main : ils ne viennent d’aucune API de revendeur.
 var META={
   priceNote:'Prix indicatifs, non vérifiés en temps réel. Vérifie le tarif chez le revendeur avant d’acheter.',
+  variantNote:'Le signe ≈ marque un prix estimé à partir du prix de la famille (marque ou version déclinée). Ce n’est pas un prix relevé chez un revendeur.',
   scoreNote:'Scores et consommations : ordres de grandeur pour comparer, pas des mesures.',
   updated:'2026-12',
   verified:false
@@ -308,8 +311,20 @@ function flat(cat){
   return out;
 }
 
+// Part du total qui vient de prix estimés (modèles déclinés).
+function estimatedTotal(st){
+  var est=0,total=0,n=0;
+  for(var k in st){
+    var it=st[k];
+    if(!it)continue;
+    total+=it.p;
+    if(it.est){est+=it.p;n++}
+  }
+  return {est:est,total:total,count:n,note:est?('Dont '+fmt(est)+' estimés sur '+fmt(total)+' ('+n+' pièce'+(n>1?'s':'')+' déclinée'+(n>1?'s':'')+').'):''};
+}
+
 var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,fmt:fmt,power:power,problems:problems,
-  warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,slug:slug,
+  warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,estimatedTotal:estimatedTotal,slug:slug,
   mbTier:mbTier,brandOf:brandOf};
 root.BF=BF;
 if(typeof module!=='undefined'&&module.exports)module.exports=BF;

@@ -65,6 +65,15 @@ test('les anciens prix codés en dur ne sont plus réécrits par le workflow', (
   assert.ok(!/cron: '0 \* \* \* \*'/.test(wf), 'le workflow tourne encore toutes les heures');
 });
 
+test('les prix estimés des modèles sont signalés dans l’interface', () => {
+  const html = read('configurateur.html');
+  assert.ok(html.includes('dès ≈ '), 'le prix d’une famille n’est pas marqué comme estimé');
+  assert.ok(html.includes("v.est?'≈ '"), 'le prix d’un modèle n’est pas marqué comme estimé');
+  assert.match(html, /id="total-note"/, 'la part estimée du total n’est pas affichée');
+  assert.match(html, /BF\.estimatedTotal\(S\)/, 'le total estimé n’est pas calculé');
+  assert.match(html, /BF\.META\.variantNote/, 'la note sur les prix estimés n’est pas affichée');
+});
+
 test('les règles de compatibilité sont documentées dans l’interface', () => {
   const html = read('configurateur.html');
   ['Socket', 'DDR', 'carte graphique', 'alimentation'].forEach((mot) => {

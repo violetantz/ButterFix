@@ -158,5 +158,37 @@ test('prix affiché en euros', () => {
 test('les avertissements de données sont explicites', () => {
   assert.strictEqual(BF.META.verified, false);
   assert.match(BF.META.priceNote, /indicatif/i);
+  assert.match(BF.META.variantNote, /≈/);
+  assert.match(BF.META.variantNote, /estimé/i);
   assert.match(BF.META.scoreNote, /mesure/i);
+});
+
+test('tout prix de modèle décliné est marqué comme estimé', () => {
+  let variants = 0;
+  ['cpu', 'gpu', 'mb', 'ram', 'sto', 'cool', 'case', 'psu'].forEach((cat) => {
+    BF.CAT[cat].forEach((base) => {
+      assert.ok(!base.est, `la pièce de base ne doit pas être estimée : ${base.n}`);
+      (base.vs || []).forEach((v) => {
+        variants++;
+        assert.strictEqual(v.est, true, `prix non marqué estimé : ${v.n}`);
+        assert.ok(v.base === base.id, `lien vers la famille absent : ${v.n}`);
+      });
+    });
+  });
+  assert.ok(variants > 500, 'le catalogue doit garder ses modèles déclinés');
+});
+
+test('la part estimée du total est calculée et expliquée', () => {
+  const gpu = BF.CAT.gpu.find((x) => /RTX 5070 12 Go/.test(x.n));
+  const cpu = BF.CAT.cpu.find((x) => /Ryzen 7 9800X3D/.test(x.n));
+  const mix = BF.estimatedTotal({ cpu, gpu });
+  assert.strictEqual(mix.est, 0);
+  assert.strictEqual(mix.note, '');
+  assert.strictEqual(mix.total, cpu.p + gpu.p);
+
+  const withModel = BF.estimatedTotal({ cpu, gpu: gpu.vs[0] });
+  assert.strictEqual(withModel.count, 1);
+  assert.strictEqual(withModel.est, gpu.vs[0].p);
+  assert.match(withModel.note, /Dont .* estimés/);
+  assert.strictEqual(BF.estimatedTotal({}).note, '');
 });

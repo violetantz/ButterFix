@@ -36,6 +36,7 @@ Les tests tournent aussi dans le workflow GitHub Actions avant tout import de pr
 ## Données et honnêteté des prix
 
 - **Les prix sont indicatifs.** Ils sont saisis à la main, aucun revendeur n’est interrogé. L’interface le rappelle sur les trois pages.
+- **Les prix des modèles déclinés sont des estimations.** Le prix d’un modèle (marque, version) est calculé à partir du prix de la famille avec un coefficient. L’interface affiche « ≈ » devant ces prix, explique le signe et indique la part estimée du total (« Dont X € estimés »).
 - Les scores (`s`) sont des indices relatifs ButterFix, pas des mesures de banc d’essai.
 - Le goulot d’étranglement est une estimation : elle ne tient compte ni du jeu, ni du pilote, ni du refroidissement.
 - Aucun prix n’est inventé à l’exécution : le workflow de prix n’écrit que des offres marquées `verified: true` dans `data/prices.json` (fichier livré vide).
@@ -82,6 +83,7 @@ Tant que `data/prices.json` reste vide, le script ne modifie rien.
 ## Limitations connues
 
 - Prix, longueurs, hauteurs et puissances sont des ordres de grandeur : vérifie la fiche du fabricant pour le modèle exact.
+- Les coefficients par marque servent seulement à distinguer les modèles entre eux. Ils ne remplacent pas un relevé de prix : aucun prix de modèle n’est vérifié.
 - Une seule génération de mémoire par carte mère est modélisée (pas de carte mère hybride DDR4/DDR5).
 - Pas de vérification des connecteurs d’alimentation (nombre de PCIe 8 broches), des slots M.2 ni des dimensions internes autres que GPU/ventirad/radiateur.
 - Les cartes mères sont regroupées par chipset : le modèle exact (et donc le prix) varie.

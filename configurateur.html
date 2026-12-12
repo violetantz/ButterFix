@@ -249,6 +249,7 @@ footer a:hover{color:var(--text)}
 
     <ul class="build" id="build" aria-label="Pièces choisies"></ul>
     <div class="total"><span>Total indicatif</span><strong id="total">0 €</strong></div>
+    <p class="note" id="total-note"></p>
 
     <div class="actions">
       <button class="share" id="share" type="button">Copier le lien de ma config</button>
@@ -413,6 +414,10 @@ function boot(){
     var link=el('a','chip','Fiche technique');link.href='catalogue.html?cat='+tab;
     link.textContent='Catalogue détaillé';link.style.textDecoration='none';
     bar.appendChild(link);
+
+    var note=el('p','note',BF.META.variantNote);
+    note.style.flexBasis='100%';
+    bar.appendChild(note);
   }
   function drawList(){
     var box=$('list');box.innerHTML='';
@@ -449,7 +454,8 @@ function boot(){
       text.appendChild(el('span','s',it.sp+(vs?' · '+vs.length+' '+(it.vl||'marques')+' au choix':'')));
       if(why){var r=el('div','r','Incompatible : '+why.msg);r.title=why.tip||'';text.appendChild(r)}
       left.appendChild(icon);left.appendChild(text);
-      var p=el('span','p',(vs?'dès ':'')+fmt(priceOf(it)));
+      var p=el('span','p',vs?'dès ≈ '+fmt(priceOf(it)):fmt(it.p));
+      if(vs)p.title='Prix estimé à partir du prix de la famille, non relevé chez un revendeur.';
       b.appendChild(left);b.appendChild(p);
       b.onclick=function(){
         if(vs){
@@ -471,7 +477,9 @@ function boot(){
           var vb=el('button','var');vb.type='button';
           vb.setAttribute('aria-pressed',S[tab]===v?'true':'false');
           vb.appendChild(el('span',null,v.n));
-          vb.appendChild(el('b',null,fmt(v.p)));
+          var vp=el('b',null,(v.est?'≈ ':'')+fmt(v.p));
+          if(v.est)vp.title='Prix estimé à partir du prix de la famille, non relevé chez un revendeur.';
+          vb.appendChild(vp);
           vb.onclick=function(){S[tab]=(S[tab]===v)?null:v;drawTabs();update();drawList()};
           d.appendChild(vb);
         });
@@ -510,7 +518,7 @@ function boot(){
       n++;total+=it.p;
       var li=document.createElement('li');
       li.appendChild(el('span',null,it.n));
-      var right=el('span',null,fmt(it.p)+' ');
+      var right=el('span',null,(it.est?'≈ ':'')+fmt(it.p)+' ');
       var btn=el('button',null,'✕');
       btn.type='button';btn.setAttribute('aria-label','Retirer '+it.n);
       btn.onclick=function(){S[c.k]=null;drawTabs();update();drawList()};
@@ -518,7 +526,9 @@ function boot(){
       build.appendChild(li);
     });
     if(!n)build.appendChild(el('li','empty','Aucune pièce choisie'));
+    var et=BF.estimatedTotal(S);
     $('total').textContent=fmt(total);
+    $('total-note').textContent=et.note;
     $('pw').textContent=w+' W';
     var rec=Math.ceil(w*1.3/50)*50;
     $('pw-note').textContent=w?('Pic estimé : '+w+' W. Une alimentation de '+rec+' W ou plus laisse de la marge. Estimation, pas une mesure au mur.'):'Choisis des pièces pour estimer la consommation.';
@@ -925,7 +935,8 @@ function boot(){
     }
     S={};for(var k in r.T)S[k]=r.T[k];
     res=QUAL[o.q].r;
-    m.textContent='Configuration composée : '+fmt(r.total)+' sur '+fmt(o.b)+'. Il te reste '+fmt(Math.max(0,o.b-r.total))+'. Tu peux tout modifier dans le catalogue ci-dessous.';
+    var est=BF.estimatedTotal(r.T);
+    m.textContent='Configuration composée : '+fmt(r.total)+' sur '+fmt(o.b)+'. Il te reste '+fmt(Math.max(0,o.b-r.total))+'. Tu peux tout modifier dans le catalogue ci-dessous.'+(est.est?' Les modèles retenus sont des prix estimés (≈).':'');
     drawTabs();drawRes();drawList();update();
   }
 
