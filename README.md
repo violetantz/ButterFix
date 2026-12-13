@@ -100,6 +100,12 @@ npm test               # vérifie que data/prices.js est à jour et que les prix
 - Un prix vérifié peut bouger vite : la date affichée dit quand il a été relevé, pas qu’il est valable aujourd’hui.
 - **Un prix de plus de 30 jours est marqué.** Passé ce délai (`BF.STALE_DAYS`), la mention devient « vérifié le 12/11/2026 · LDLC · à revérifier ». Le prix et sa date restent affichés, mais ils ne passent plus pour actuels. `BF.priceStale(item)` donne la réponse dans le code ; la mention apparaît dans le configurateur, le catalogue et la fiche imprimable.
 
+## Total par enseigne
+
+Le configurateur additionne la configuration chez chaque enseigne, sous le total indicatif. `BF.shopBasket(build, 'LDLC')` et `BF.shopBasket(build, 'Materiel.net')` ne comptent que les pièces qui ont un tarif relevé chez cette enseigne. Une pièce sans offre relevée, ou en rupture, n’entre pas dans le total : elle est listée à part. `BF.shopTotal(basket, frais)` ajoute les frais de port saisis pour donner le total livré.
+
+Les frais de port ne sont pas écrits dans le code : ils dépendent du poids du colis et du transporteur. Le configurateur les demande et garde la saisie en `localStorage` (`butterfix.ship.v1`). Tant que rien n’est saisi, le total livré vaut le total des pièces.
+
 ## Filtre « compatible avec ma configuration »
 
 Le catalogue lit la configuration en cours (même `localStorage`, même origine) et peut masquer les pièces qui ne passent pas.

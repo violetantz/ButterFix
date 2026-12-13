@@ -95,6 +95,18 @@ test('les prix estimés des modèles sont signalés dans l’interface', () => {
   assert.match(html, /BF\.META\.variantNote/, 'la note sur les prix estimés n’est pas affichée');
 });
 
+test('le configurateur additionne la config par enseigne sans nouvelle page', () => {
+  const html = read('configurateur.html');
+  assert.match(html, /id="shops"/, 'la vue par enseigne n’a pas de conteneur');
+  assert.ok(html.includes('BF.shopView(S)'), 'la vue par enseigne ne passe pas par le module partagé');
+  assert.ok(html.includes('BF.shopTotal'), 'le total livré n’est pas calculé');
+  assert.ok(html.includes('En rupture chez '), 'les pièces en rupture ne sont pas listées');
+  assert.ok(html.includes('Sans tarif relevé chez '), 'les pièces sans tarif relevé ne sont pas listées');
+  assert.ok(html.includes('Frais de port'), 'les frais de port ne sont pas demandés');
+  assert.ok(!/\[\D*LDLC\D*\]\s*\.\s*sort|shipping:\s*[0-9]/.test(html), 'aucun frais de port ne doit être inventé');
+  assert.strictEqual(PAGES.length, 5, 'la vue ne doit pas ajouter de page');
+});
+
 test('les règles de compatibilité sont documentées dans l’interface', () => {
   const html = read('configurateur.html');
   ['Socket', 'DDR', 'carte graphique', 'alimentation'].forEach((mot) => {

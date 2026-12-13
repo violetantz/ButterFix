@@ -136,6 +136,17 @@ svg.pc .p.on{fill:rgba(109,61,240,.6);stroke:var(--violet-t)}
 .build button:hover{color:var(--err)}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:.9rem}
 .total strong{font-family:var(--display);font-size:2rem;color:var(--accent)}
+.shops{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.8rem;display:grid;gap:.6rem}
+.shops h3{font-family:var(--display);font-size:.95rem}
+.shops .hint{color:var(--mut);font-size:.78rem}
+.shop{border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem;display:grid;gap:.3rem}
+.shop .top{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;font-size:.92rem;font-weight:700}
+.shop .top b{font-family:var(--display);color:var(--accent);font-size:1.05rem}
+.shop .line,.shop .ship{display:flex;justify-content:space-between;gap:.6rem;font-size:.82rem;color:var(--mut);align-items:center}
+.shop .line b{color:var(--text);font-weight:600}
+.shop .ship input{width:6rem;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:.25rem .45rem;font:inherit;font-size:.82rem}
+.shop .warn{color:var(--warn);font-size:.8rem;overflow-wrap:anywhere}
+.shop .miss{color:var(--mut);font-size:.78rem;overflow-wrap:anywhere}
 .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
 .saveform{display:flex;gap:.5rem}
 .saveform input{flex:1;min-width:0}
@@ -256,6 +267,8 @@ footer a:hover{color:var(--text)}
     <div class="total"><span>Total indicatif</span><strong id="total">0 €</strong></div>
     <p class="note" id="total-note"></p>
 
+    <div class="shops" id="shops" aria-live="polite" aria-label="Total par enseigne"></div>
+
     <div class="actions">
       <button class="share" id="share" type="button">Copier le lien de ma config</button>
       <a class="share alt" href="montage.html">Guide de montage (8 étapes)</a>
@@ -312,7 +325,11 @@ function boot(){
     {k:'ram',t:'Mémoire',ico:'RAM'},{k:'sto',t:'Stockage',ico:'SSD'},{k:'cool',t:'Refroidissement',ico:'COOL'},
     {k:'case',t:'Boîtier',ico:'BOÎT'},{k:'psu',t:'Alimentation',ico:'ALIM'}];
   var BLABEL={cpu:'processeur',mb:'carte mère',ram:'mémoire',gpu:'carte graphique',sto:'stockage',cool:'refroidissement',case:'boîtier',psu:'alimentation'};
-  var LS='butterfix.builds.v1', LSC='butterfix.current.v1';
+  var LS='butterfix.builds.v1', LSC='butterfix.current.v1', LSS='butterfix.ship.v1';
+  // Frais de port saisis par l’utilisateur, par enseigne. Aucun montant n’est
+  // deviné : ils dépendent du poids du colis et du transporteur choisi.
+  var ship=storage(function(){var o=JSON.parse(localStorage.getItem(LSS)||'{}');return o&&typeof o==='object'?o:{}},{});
+  function saveShip(){storage(function(){localStorage.setItem(LSS,JSON.stringify(ship))})}
   var opened={},filt={},filt2={},q='',sortBy='',res='1080p',usage='jeu',tab='cpu',S={};
 
   function $(id){return document.getElementById(id)}
@@ -528,6 +545,7 @@ function boot(){
     var et=BF.estimatedTotal(S);
     $('total').textContent=fmt(total);
     $('total-note').textContent=et.note;
+    drawShops();
     $('pw').textContent=w+' W';
     var rec=Math.ceil(w*1.3/50)*50;
     $('pw-note').textContent=w?('Pic estimé : '+w+' W. Une alimentation de '+rec+' W ou plus laisse de la marge. Estimation, pas une mesure au mur.'):'Choisis des pièces pour estimer la consommation.';
@@ -561,6 +579,60 @@ function boot(){
     $('printlink').href='fiche.html?res='+res+'&usage='+usage+'#b='+encode();
     persist();
     render3D();
+  }
+
+  // ---------- Total par enseigne ----------
+  // Additionne les pièces choisies au tarif relevé chez chaque enseigne,
+  // puis ajoute les frais de port saisis pour donner le total livré.
+  function shortList(rows){
+    var names=rows.map(function(r){return r.name});
+    if(names.length<=3)return names.join(', ');
+    return names.slice(0,3).join(', ')+' et '+(names.length-3)+' autre'+(names.length-3>1?'s':'');
+  }
+  function drawShops(){
+    var box=$('shops');if(!box)return;
+    box.innerHTML='';
+    box.appendChild(el('h3',null,'Total par enseigne'));
+    box.appendChild(el('p','hint','Addition des pièces choisies au tarif relevé chez chaque enseigne. Une pièce sans tarif relevé, ou en rupture, n’entre pas dans le total. Les frais de port dépendent du poids du colis : ils ne sont pas devinés, saisis-les pour obtenir le total livré.'));
+    var n=0;for(var k in S)if(S[k])n++;
+    if(!n){box.appendChild(el('p','hint','Aucune pièce choisie.'));return}
+    BF.shopView(S).forEach(function(b){
+      var c=el('div','shop');
+      var top=el('div','top');
+      top.appendChild(el('span',null,b.source));
+      top.appendChild(el('b',null,fmt(b.sum)));
+      c.appendChild(top);
+      var line=el('div','line');
+      line.appendChild(el('span',null,b.note));
+      c.appendChild(line);
+      if(!b.priced)c.appendChild(el('p','miss','Aucun tarif relevé chez cette enseigne pour ces pièces.'));
+      var sl=el('label','ship');
+      sl.appendChild(el('span',null,'Frais de port'));
+      var inp=document.createElement('input');
+      inp.type='number';inp.min='0';inp.step='0.01';inp.inputMode='decimal';
+      inp.placeholder='0';inp.autocomplete='off';
+      inp.setAttribute('aria-label','Frais de port '+b.source);
+      inp.value=(ship[b.source]===0||ship[b.source])?ship[b.source]:'';
+      sl.appendChild(inp);
+      c.appendChild(sl);
+      var tl=el('div','line');
+      tl.appendChild(el('span',null,'Total livré'));
+      var lv=el('b',null,'');
+      tl.appendChild(lv);
+      function refresh(){lv.textContent=fmt(BF.shopTotal(b,ship[b.source]).total)}
+      inp.oninput=function(){
+        var v=String(inp.value).replace(',','.');
+        var x=parseFloat(v);
+        if(isFinite(x)&&x>=0)ship[b.source]=x;else delete ship[b.source];
+        saveShip();refresh();
+      };
+      refresh();
+      c.appendChild(tl);
+      if(b.out.length)c.appendChild(el('p','warn','En rupture chez '+b.source+' : '+shortList(b.out)));
+      if(b.missing.length)c.appendChild(el('p','miss','Sans tarif relevé chez '+b.source+' : '+shortList(b.missing)));
+      if(b.stale.length)c.appendChild(el('p','warn',b.stale.length+' offre'+(b.stale.length>1?'s':'')+' de plus de 30 jours : à revérifier.'));
+      box.appendChild(c);
+    });
   }
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 

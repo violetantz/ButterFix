@@ -361,6 +361,45 @@ test('la comparaison d’enseignes reste muette quand rien ne change', () => {
   assert.strictEqual(BF.priceCompare({ priceOffers: [{ p: 100, source: 'LDLC' }] }), '', 'une seule offre : rien à comparer');
 });
 
+test('l’addition par enseigne ne compte que les tarifs relevés', () => {
+  const cpu = { n: 'Processeur', p: 200, priceOffers: [{ p: 200, source: 'LDLC', stock: 'in', date: '2026-12-12' }] };
+  const gpu = { n: 'Carte graphique', p: 480, priceOffers: [
+    { p: 500, source: 'LDLC', stock: 'out', date: '2026-12-12' },
+    { p: 480, source: 'Materiel.net', stock: 'in', date: '2026-12-13' }
+  ] };
+  const ram = { n: 'Mémoire', p: 100 };
+  const build = { cpu: cpu, gpu: gpu, ram: ram };
+
+  const ldlc = BF.shopBasket(build, 'LDLC');
+  assert.strictEqual(ldlc.sum, 200, 'une pièce en rupture n’entre pas dans le total');
+  assert.strictEqual(ldlc.priced, 2);
+  assert.strictEqual(ldlc.available, 1);
+  assert.match(ldlc.note, /^1 pièce sur 3 au tarif relevé et en stock$/);
+  assert.deepStrictEqual(ldlc.missing.map((r) => r.name), ['Mémoire'], 'une pièce sans offre n’entre pas dans le total');
+  assert.deepStrictEqual(ldlc.out.map((r) => r.name), ['Carte graphique'], 'la rupture est signalée');
+
+  const mn = BF.shopBasket(build, 'Materiel.net');
+  assert.strictEqual(mn.sum, 480);
+  assert.strictEqual(mn.priced, 1);
+  assert.strictEqual(mn.available, 1);
+  assert.strictEqual(mn.missing.length, 2);
+  assert.strictEqual(mn.out.length, 0);
+
+  // Total livré = pièces en stock au tarif relevé + frais de port saisis.
+  assert.deepStrictEqual(BF.shopTotal(mn), { ship: 0, parts: 480, total: 480 });
+  assert.deepStrictEqual(BF.shopTotal(mn, '9,90'), { ship: 9.9, parts: 480, total: 489.9 });
+  assert.deepStrictEqual(BF.shopTotal(mn, -5), { ship: 0, parts: 480, total: 480 }, 'un montant négatif est ignoré');
+
+  // Une offre ancienne est listée pour revérification.
+  const old = BF.shopBasket({ cpu: { n: 'Vieux', priceOffers: [{ p: 10, source: 'LDLC', date: '2020-01-01' }] } }, 'LDLC');
+  assert.strictEqual(old.stale.length, 1);
+
+  assert.deepStrictEqual(BF.RETAILERS, ['LDLC', 'Materiel.net']);
+  assert.strictEqual(BF.shopView({}).length, 2);
+  assert.strictEqual(BF.shopBasket({}, 'LDLC').priced, 0);
+  assert.match(BF.shopBasket({}, 'LDLC').note, /Aucune pièce choisie/);
+});
+
 test('le rapport de revérification liste les offres de plus de 30 jours', () => {
   const { staleOffers, report } = require('../scripts/stale-report.js');
   const offers = [

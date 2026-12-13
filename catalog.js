@@ -464,6 +464,44 @@ function priceCompare(it){
   if(!parts.length)return'';
   return (parts.length>1?'Autres enseignes : ':'Autre enseigne : ')+parts.join(' · ');
 }
+// Addition d’une configuration par enseigne. Chaque pièce est prise au tarif
+// relevé chez cette enseigne (data/prices.json). Une pièce sans offre relevée
+// chez elle n’entre pas dans le total : la vue dit combien il en manque.
+// Les frais de port ne sont pas devinés : ils dépendent du poids et du
+// transporteur. La vue les laisse saisir, puis calcule le total livré.
+var RETAILERS=['LDLC','Materiel.net'];
+function offerAt(it,source){
+  var list=(it&&it.priceOffers)||[];
+  for(var i=0;i<list.length;i++)if((list[i].source||'')===source)return list[i];
+  return null;
+}
+function shopBasket(build,source){
+  var rows=[],sum=0,missing=[],out=[],stale=[];
+  CAT_ORDER.forEach(function(cat){
+    var it=build&&build[cat];
+    if(!it)return;
+    var o=offerAt(it,source),row={cat:cat,label:CAT_LABEL[cat],item:it,name:it.n,offer:o};
+    rows.push(row);
+    if(!o){missing.push(row);return}
+    row.price=o.p;
+    // Une pièce en rupture ne peut pas être commandée : elle n’entre pas dans
+    // le total livré, elle est listée à part.
+    if(o.stock==='out')out.push(row);else sum+=o.p;
+    var d=daysSince(o.date);
+    if(d!==null&&d>STALE_DAYS)stale.push(row);
+  });
+  var priced=rows.length-missing.length,available=priced-out.length;
+  sum=Math.round(sum*100)/100;
+  return {source:source,rows:rows,sum:sum,priced:priced,available:available,missing:missing,out:out,stale:stale,
+    note:rows.length?(available+' pièce'+(available>1?'s':'')+' sur '+rows.length+' au tarif relevé et en stock'):'Aucune pièce choisie'};
+}
+function shopTotal(basket,shipping){
+  var ship=shipping===''||shipping===null||shipping===undefined?0:Number(String(shipping).replace(',','.'));
+  if(!isFinite(ship)||ship<0)ship=0;
+  var sum=basket?basket.sum:0;
+  return {ship:ship,parts:sum,total:sum+ship};
+}
+function shopView(build){return RETAILERS.map(function(s){return shopBasket(build,s)})}
 function priceIndex(){
   var map={},c,i;
   for(c in CAT){
@@ -497,6 +535,7 @@ if(root.BF_PRICES)applyPrices(root.BF_PRICES);
 var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,CAT_ORDER:CAT_ORDER,CAT_LABEL:CAT_LABEL,
   sheetRows:sheetRows,findItem:findItem,encodeIds:encodeIds,decodeIds:decodeIds,unfits:unfits,fits:fits,
   priceNote:priceNote,priceDate:priceDate,priceStale:priceStale,daysSince:daysSince,STALE_DAYS:STALE_DAYS,priceCompare:priceCompare,applyPrices:applyPrices,
+  RETAILERS:RETAILERS,shopBasket:shopBasket,shopTotal:shopTotal,shopView:shopView,
   fmt:fmt,power:power,problems:problems,
   warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,estimatedTotal:estimatedTotal,slug:slug,
   mbTier:mbTier,brandOf:brandOf};
