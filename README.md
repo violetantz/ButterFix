@@ -91,6 +91,8 @@ Le catalogue lit la configuration en cours (même `localStorage`, même origine)
 - Aucune vidéo : chaque étape a un dessin SVG animé en CSS (`@keyframes`). Le poids de la page reste faible et l’animation suit la pièce choisie.
 - Les pièces viennent du lien `#b=` ou de la configuration enregistrée (`butterfix.current.v1`). Un modèle non choisi s’affiche « non choisie » avec un lien vers le configurateur.
 - Les conseils s’adaptent à la pièce : socket du processeur, hauteur du ventirad ou taille du radiateur, nombre de barrettes, type de stockage, format de carte mère, format et puissance de l’alimentation, longueur de la carte graphique.
+- Un sélecteur de profil (Jeu, Montage vidéo, Bureautique) change l’ordre des étapes quand c’est utile et ajoute un conseil par étape, sans dupliquer la page : en montage vidéo, le stockage passe avant le refroidissement pour atteindre les fentes M.2 ; en bureautique, l’étape carte graphique devient facultative.
+- Le profil part de l’usage du configurateur (`butterfix.current.v1`) et le dernier choix est gardé dans `butterfix.montage.profile.v1`.
 - Une étape s’anime quand elle entre dans l’écran (IntersectionObserver) et un bouton « Rejouer » la relance. `prefers-reduced-motion` coupe l’animation et laisse la scène finale.
 - Si la configuration contient une incompatibilité, un bandeau en haut renvoie au configurateur.
 

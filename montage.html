@@ -50,6 +50,16 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,5vw,2.8rem)
 .cfgbox.bad{border-color:var(--err)}
 .cfgbox.bad p{color:var(--text)}
 .cfgbox.bad b{color:var(--err)}
+.prof{max-width:960px;margin:0 auto 1rem;padding:0 1.1rem}
+.prof .t{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--violet-t);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
+.seg button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.35rem .85rem;font-size:.85rem;font-weight:600;color:var(--mut)}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:var(--text)}
+.prof-note{color:var(--mut);font-size:.85rem;margin-top:.5rem;max-width:62ch}
+.phint{color:var(--accent);font-size:.9rem;border-left:3px solid var(--violet-t);padding-left:.7rem;margin-top:.45rem}
+.phint:empty{display:none}
+.tag{display:inline-block;margin-left:.45rem;border:1px solid var(--violet-t);background:rgba(109,61,240,.28);color:var(--accent);border-radius:999px;padding:.05rem .5rem;font-size:.68rem}
 .steps{list-style:none;max-width:960px;margin:0 auto;padding:0 1rem;display:grid;gap:1rem}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;display:grid;gap:.9rem}
 .viz{position:relative;background:radial-gradient(ellipse at 50% 40%,#1c1238,var(--bg));border:1px solid var(--line);border-radius:12px;padding:.5rem}
@@ -89,6 +99,7 @@ footer a:hover{color:var(--text)}
   nav{gap:.7rem;font-size:.82rem}
   .intro{padding:.5rem .8rem .9rem}
   .cfgbox{margin-left:.8rem;margin-right:.8rem}
+  .prof{padding-left:.8rem;padding-right:.8rem}
 }
 @media(max-width:420px){
   .step{padding:.85rem}
@@ -131,12 +142,18 @@ footer a:hover{color:var(--text)}
 
 <section class="intro">
   <h1>Monter ton PC en 8 étapes</h1>
-  <p>Suis l’ordre. Chaque étape reprend la pièce que tu as choisie dans le configurateur. Un petit dessin animé montre le geste. Rien à installer.</p>
+  <p>Suis l’ordre. Chaque étape reprend la pièce que tu as choisie dans le configurateur. Choisis ton profil d’usage : l’ordre et les conseils s’adaptent. Un petit dessin animé montre le geste. Rien à installer.</p>
 </section>
 
 <div class="cfgbox" id="cfg" aria-live="polite">
   <p id="cfg-txt">Lecture de ta configuration…</p>
   <a href="configurateur.html" id="cfg-link">Ouvrir le configurateur</a>
+</div>
+
+<div class="prof">
+  <p class="t" id="prof-t">Profil d’usage</p>
+  <div class="seg" role="group" aria-labelledby="prof-t" id="prof"></div>
+  <p class="prof-note" id="prof-note" aria-live="polite"></p>
 </div>
 
 <main>
@@ -161,6 +178,7 @@ footer a:hover{color:var(--text)}
       <h2>Poser le processeur</h2>
       <p class="txt">Lève le levier et le cadre du socket. Aligne le triangle du processeur avec le triangle du socket. Pose la pièce sans forcer, puis baisse le levier.</p>
       <p class="hint" data-hint="cpu"></p>
+      <p class="phint"></p>
       <p class="piece" data-cat="cpu"></p>
     </div>
   </li>
@@ -192,6 +210,7 @@ footer a:hover{color:var(--text)}
       <h2>Pâte thermique et refroidissement</h2>
       <p class="txt">Mets un point de pâte au centre du processeur. Pose le refroidissement droit, sans le faire glisser. Serre les vis en croix, un tour par vis.</p>
       <p class="hint" data-hint="cool"></p>
+      <p class="phint"></p>
       <p class="piece" data-cat="cool"></p>
     </div>
   </li>
@@ -224,6 +243,7 @@ footer a:hover{color:var(--text)}
       <h2>Mettre la mémoire</h2>
       <p class="txt">Ouvre les loquets des fentes. Enfonce chaque barrette jusqu’au clic. Deux barrettes vont dans A2 et B2 : regarde la couleur des fentes.</p>
       <p class="hint" data-hint="ram"></p>
+      <p class="phint"></p>
       <p class="piece" data-cat="ram"></p>
     </div>
   </li>
@@ -247,6 +267,7 @@ footer a:hover{color:var(--text)}
       <h2>Installer le stockage</h2>
       <p class="txt">Glisse le SSD M.2 dans son connecteur, à plat. Enfonce-le, puis visse la vis de maintien. Un SSD SATA se branche avec un câble de données et un câble d’alimentation.</p>
       <p class="hint" data-hint="sto"></p>
+      <p class="phint"></p>
       <p class="piece" data-cat="sto"></p>
     </div>
   </li>
@@ -276,6 +297,7 @@ footer a:hover{color:var(--text)}
       <h2>Poser la carte mère dans le boîtier</h2>
       <p class="txt">Visse les entretoises en face des trous de la carte mère. Glisse la carte contre la plaque d’entrée/sortie. Visse les vis sans les bloquer.</p>
       <p class="hint" data-hint="mb"></p>
+      <p class="phint"></p>
       <p class="piece" data-cat="mb,case"></p>
     </div>
   </li>
@@ -300,6 +322,7 @@ footer a:hover{color:var(--text)}
       <h2>Fixer l’alimentation</h2>
       <p class="txt">Place l’alimentation dans son logement, ventilateur vers le bas si le boîtier a une grille. Visse les quatre vis. Ne branche rien pour l’instant.</p>
       <p class="hint" data-hint="psu"></p>
+      <p class="phint"></p>
       <p class="piece" data-cat="psu"></p>
     </div>
   </li>
@@ -325,6 +348,7 @@ footer a:hover{color:var(--text)}
       <h2>Ajouter la carte graphique</h2>
       <p class="txt">Retire les caches des fentes PCIe. Enfonce la carte jusqu’au clic du loquet. Visse la fixation sur le boîtier, puis branche l’alimentation de la carte.</p>
       <p class="hint" data-hint="gpu"></p>
+      <p class="phint"></p>
       <p class="piece" data-cat="gpu"></p>
     </div>
   </li>
@@ -351,6 +375,7 @@ footer a:hover{color:var(--text)}
       <h2>Brancher et démarrer</h2>
       <p class="txt">Branche le connecteur 24 broches, le câble du processeur, la carte graphique, le SSD et les ventilateurs. Vérifie chaque prise, puis appuie sur le bouton.</p>
       <p class="hint" data-hint="boot"></p>
+      <p class="phint"></p>
     </div>
   </li>
 
@@ -419,6 +444,102 @@ var HINTS={cpu:function(it){return it.sock?('Socket '+it.sock+' : le processeur 
   cool:hintCool,ram:hintRam,sto:hintSto,mb:function(it){return it.form?('Carte mère '+it.form+' : compte les trous de vis avant de poser les entretoises.'):''},
   case:function(it){return it.g?('Boîtier '+it.g+' : ouvre les deux panneaux et garde les vis par taille.'):''},
   psu:hintPsu,gpu:hintGpu,boot:hintBoot};
+
+// Profils d’usage : même page, même dessin par étape. Seuls l’ordre des
+// étapes et le conseil de profil changent. Aucun conseil ne dépend du prix.
+var PROF_KEY='butterfix.montage.profile.v1';
+var PROFILES={
+  jeu:{
+    label:'Jeu',
+    lead:'Ordre classique, pensé pour jouer. Les étapes carte graphique et démarrage reçoivent les conseils de jeu.',
+    order:['cpu','cool','ram','sto','mb','psu','gpu','boot'],
+    steps:{
+      cool:'En jeu, le processeur chauffe par pics courts : un simple tour suffit dans la plupart des cas. Un double tour rend le PC plus silencieux.',
+      sto:'Compte 100 Go et plus par gros jeu. Garde sur le SSD NVMe les jeux que tu lances souvent.',
+      gpu:'Une carte de jeu est longue et lourde : mesure les centimètres libres avant de la glisser, et pose un support si elle penche.',
+      boot:'Au premier démarrage, active le profil mémoire (EXPO ou XMP). Dans Windows, règle la fréquence de l’écran : 144 Hz ne s’active pas tout seul.'
+    }
+  },
+  creation:{
+    label:'Montage vidéo',
+    lead:'Ordre adapté au montage : le stockage passe avant le refroidissement, pour atteindre les fentes M.2 avant que le ventirad ne les recouvre.',
+    order:['cpu','sto','ram','cool','mb','psu','gpu','boot'],
+    steps:{
+      sto:'Sépare le système et les rushes : un SSD pour Windows, un autre pour les projets. Une des deux fentes M.2 est souvent cachée sous la carte graphique : installe-la maintenant.',
+      ram:'Une timeline 4K et des effets prennent de la mémoire : 32 Go pour travailler à l’aise, 64 Go pour le multicam.',
+      cool:'Un rendu dure des heures : le refroidissement tourne à fond longtemps. Un double tour ou un watercooling garde le processeur plus bas et le PC plus silencieux.',
+      gpu:'Pour l’export, utilise l’encodeur de la carte (NVENC, AV1). Regarde la mémoire vidéo si tu ajoutes beaucoup d’effets.',
+      boot:'Après le démarrage, pointe le cache de ton logiciel sur le disque des rushes, pas sur le disque système.'
+    }
+  },
+  bureau:{
+    label:'Bureautique',
+    lead:'Ordre classique, allégé. Si ton processeur a une puce graphique, l’étape carte graphique devient facultative.',
+    order:['cpu','cool','ram','sto','mb','psu','gpu','boot'],
+    steps:{
+      cool:'La bureautique chauffe peu : le refroidissement fourni avec le processeur suffit souvent.',
+      ram:'8 Go suffisent pour la bureautique. Prends 16 Go si tu gardes beaucoup d’onglets ouverts.',
+      sto:'Un seul SSD de 500 Go à 1 To suffit. Garde les documents sur le cloud ou sur un disque externe.',
+      gpu:{txt:'Si ton processeur a une puce graphique et que tu ne joues pas, saute cette étape. Sinon, une petite carte sans câble d’alimentation suffit pour deux ou trois écrans.',tag:'Facultatif'},
+      boot:'Règle la courbe des ventilateurs sur « silencieux » dans le BIOS. Active la veille si tu n’éteins pas souvent le PC.'
+    }
+  }
+};
+
+function readUsage(){
+  try{
+    var d=JSON.parse(localStorage.getItem('butterfix.current.v1'));
+    return d&&d.usage==='creation'?'creation':'jeu';
+  }catch(e){return 'jeu'}
+}
+function stepKey(s){var h=s.querySelector('[data-hint]');return h?h.getAttribute('data-hint'):''}
+function setTag(step,txt){
+  var num=step.querySelector('.num');
+  if(!num)return;
+  var t=num.querySelector('.tag');
+  if(!txt){if(t)t.parentNode.removeChild(t);return}
+  if(!t){t=document.createElement('span');t.className='tag';num.appendChild(document.createTextNode(' '));num.appendChild(t)}
+  t.textContent=txt;
+}
+function applyProfile(key,quiet){
+  var P=PROFILES[key]?key:'jeu',D=PROFILES[P],ol=$('etapes');
+  if(!ol)return;
+  var byKey={};
+  Array.prototype.forEach.call(ol.children,function(s){byKey[stepKey(s)]=s});
+  // L’ordre du DOM suit l’ordre du profil : la tabulation reste logique.
+  D.order.forEach(function(k){if(byKey[k])ol.appendChild(byKey[k])});
+  Array.prototype.forEach.call(ol.children,function(s,i){
+    var num=s.querySelector('.num');
+    if(num)num.textContent='Étape '+(i+1);
+    var v=D.steps[stepKey(s)],txt=typeof v==='string'?v:(v&&v.txt)||'';
+    var ph=s.querySelector('.phint');
+    if(ph)ph.textContent=txt;
+    setTag(s,v&&v.tag);
+  });
+  $('prof-note').textContent=D.lead;
+  Array.prototype.forEach.call($('prof').children,function(b){
+    b.setAttribute('aria-pressed',b.getAttribute('data-p')===P?'true':'false');
+  });
+  if(!quiet){try{localStorage.setItem(PROF_KEY,P)}catch(e){}}
+  // Relance le dessin des étapes déjà vues, sans recharger la page.
+  Array.prototype.forEach.call(ol.children,function(s){
+    if(!s.classList.contains('play'))return;
+    s.classList.remove('play');void s.offsetWidth;s.classList.add('play');
+  });
+}
+function drawProf(cur){
+  var box=$('prof');
+  if(!box)return;
+  box.innerHTML='';
+  Object.keys(PROFILES).forEach(function(k){
+    var b=document.createElement('button');
+    b.type='button';b.textContent=PROFILES[k].label;
+    b.setAttribute('data-p',k);
+    b.setAttribute('aria-pressed',k===cur?'true':'false');
+    b.onclick=function(){applyProfile(k)};
+    box.appendChild(b);
+  });
+}
 
 function fillPiece(node,S,missing){
   var keys=(node.getAttribute('data-cat')||'').split(',').filter(Boolean);
@@ -497,6 +618,13 @@ function boot(){
     if(k==='boot'){node.textContent=hintBoot()}
     else if(S[k]&&HINTS[k])node.textContent=HINTS[k](S[k])||'';
   });
+
+  // Profil d’usage : celui du configurateur par défaut, puis le dernier choisi ici.
+  var saved=null;
+  try{saved=localStorage.getItem(PROF_KEY)}catch(e){}
+  var cur=PROFILES[saved]?saved:readUsage();
+  drawProf(cur);
+  applyProfile(cur,true);
 
   // Animation au défilement : une seule fois par étape.
   if(!window.IntersectionObserver){
