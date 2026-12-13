@@ -54,6 +54,16 @@ Le fichier `playwright.config.js` démarre un serveur `python3 -m http.server` s
 
 Le badge en haut de ce fichier pointe vers la dernière exécution de ce workflow, toutes branches confondues. Clique dessus pour voir le journal complet : les 8 étapes du travail (récupération du code, installation, `npm test`, Chromium, tests navigateur) y sont détaillées.
 
+### Depot CI
+
+`.depot/workflows/e2e.yml` est la copie du workflow e2e pour Depot CI. `.github/workflows/e2e.yml` reste en place : les deux tournent en parallèle jusqu’à la bascule.
+
+- Un seul fichier est copié : `e2e.yml`. Le workflow de prix n’est pas copié, il utilise les secrets Supabase.
+- Seul changement de comportement : `runs-on: depot-ubuntu-24.04-4` (4 vCPU, 16 Go) remplace `ubuntu-latest`, pour Chromium et les 2 workers Playwright. Les déclencheurs (`push`, `pull_request`, `workflow_dispatch`) ne changent pas.
+- Aucun secret dans le fichier. Depot lit le dépôt avec l’application GitHub « Depot Code Access ».
+- Tant que les deux copies existent, chaque envoi lance deux exécutions : installation des dépendances, `npm test`, Chromium, `npm run test:e2e`.
+- Pour tester le fichier sans envoi : `depot ci run --workflow .depot/workflows/e2e.yml`.
+
 ## Données et honnêteté des prix
 
 - **Les prix sont indicatifs.** Ils sont saisis à la main, aucun revendeur n’est interrogé. L’interface le rappelle sur les trois pages.
@@ -61,7 +71,7 @@ Le badge en haut de ce fichier pointe vers la dernière exécution de ce workflo
 - **Les générations en fin de vie suivent l’occasion.** RTX 20/30/40, RX 5000/6000, AM4, LGA1200 et 12e génération Intel ne sont plus vendues neuves : leur prix suit les cotes d’occasion, plus volatiles et plus dépendantes de l’état de la pièce.
 - **Les prix vérifiés n’ont pas bougé.** Le recalage touche les estimations de `catalog.js` ; `data/prices.json` et `data/prices.js` restent la seule source des prix vérifiés, avec leur date.
 - **41 pièces ont un prix vérifié, sur 64 offres de deux enseignes.** `data/prices.json` garde les prix relevés sur une fiche revendeur, avec l’URL, la date et le stock. Le lot du 13/12/2026 couvre les pièces les plus courantes : 7 processeurs, 10 cartes graphiques, 4 kits mémoire, 5 stockages, 5 cartes mères, 4 alimentations, 3 boîtiers et 3 refroidissements. Un prix vérifié remplace l’estimation : le « ≈ » disparaît et la ligne affiche « vérifié le 13/12/2026 · LDLC », plus « · rupture » quand le revendeur n’a plus de stock.
-- **Deux enseignes sur 23 pièces.** LDLC et Materiel.net. Le prix affiché est le moins cher en stock ; la ligne du dessous donne l’autre tarif (« Autre enseigne : … »). Les deux enseignes appartiennent au même groupe : leurs prix sont souvent identiques, et l’écart se voit surtout sur le stock.
+- **Deux enseignes sur 23 pièces.** LDLC et Materiel.net. Le prix affiché est le moins cher en stock. La ligne « Autre enseigne » n’apparaît que si le tarif diffère, ou si l’autre enseigne n’a pas le même stock (par exemple « Autre enseigne : Materiel.net en rupture »). Les deux enseignes appartiennent au même groupe : leurs prix sont souvent identiques, donc la ligne reste le plus souvent cachée.
 - **Les prix des modèles déclinés sont des estimations.** Le prix d’un modèle (marque, version) est calculé à partir du prix de la famille avec un coefficient. L’interface affiche « ≈ » devant ces prix, explique le signe et indique la part estimée du total (« Dont X € estimés »).
 - Les scores (`s`) sont des indices relatifs ButterFix, pas des mesures de banc d’essai.
 - Le goulot d’étranglement est une estimation : elle ne tient compte ni du jeu, ni du pilote, ni du refroidissement.

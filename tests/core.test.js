@@ -310,7 +310,11 @@ test('chaque offre vérifiée remplace le prix du catalogue', () => {
     list.forEach((x) => assert.ok(
       item.priceOffers.some((p) => p.source === x.o.source && p.p === x.o.price),
       `offre absente de la comparaison : ${id} ${x.o.source}`));
-    if (list.length > 1) assert.match(BF.priceCompare(item), /^Autres? enseignes? : .*€/, `comparaison absente : ${id}`);
+    // La ligne de comparaison ne sort que si le tarif ou le stock diffère.
+    const other = item.priceOffers.slice(1);
+    const differs = other.some((p) => p.p !== item.p || (p.stock || 'in') !== (best.stock === 'out' ? 'out' : 'in'));
+    if (differs) assert.match(BF.priceCompare(item), /^Autres? enseignes? : /, `comparaison absente : ${id}`);
+    else assert.strictEqual(BF.priceCompare(item), '', `comparaison inutile : ${id}`);
   }
   assert.strictEqual(BF.META.verifiedCount, Object.keys(byId).length);
 });
@@ -333,4 +337,26 @@ test('data/prices.js ne sert que la table des prix', () => {
   }
   assert.ok(!/service_role|supabase|eyJ[A-Za-z0-9_-]{20,}/i.test(txt), 'le fichier généré contient autre chose que des prix');
   assert.ok(!/\brequire\(/.test(txt.replace(/typeof require/g, '')), 'le fichier généré ne doit rien charger');
+});
+
+test('la comparaison d’enseignes reste muette quand rien ne change', () => {
+  const same = { price: 100, priceOffers: [
+    { p: 100, source: 'LDLC', stock: 'in' },
+    { p: 100, source: 'Materiel.net', stock: 'in' }
+  ] };
+  assert.strictEqual(BF.priceCompare(same), '', 'même tarif et même stock : rien à afficher');
+
+  const cheaper = { price: 90, priceOffers: [
+    { p: 90, source: 'Materiel.net', stock: 'in' },
+    { p: 100, source: 'LDLC', stock: 'in' }
+  ] };
+  assert.match(BF.priceCompare(cheaper), /^Autre enseigne : LDLC 100 €$/, 'tarif différent : l’autre prix s’affiche');
+
+  const stock = { price: 100, priceOffers: [
+    { p: 100, source: 'LDLC', stock: 'in' },
+    { p: 100, source: 'Materiel.net', stock: 'out' }
+  ] };
+  assert.match(BF.priceCompare(stock), /^Autre enseigne : Materiel.net en rupture$/, 'stock différent : la rupture s’affiche');
+
+  assert.strictEqual(BF.priceCompare({ priceOffers: [{ p: 100, source: 'LDLC' }] }), '', 'une seule offre : rien à comparer');
 });

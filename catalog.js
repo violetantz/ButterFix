@@ -315,7 +315,7 @@ function bottleneck(c,g,res,usage){
 // Quelques modèles ont en plus un prix relevé sur une fiche revendeur :
 // data/prices.json en est la source, data/prices.js sa version pour le site.
 var META={
-  priceNote:'Prix indicatifs : fourchettes estimées en décembre 2026, arrondies, d’après les prix constatés chez des revendeurs français. Un prix vérifié porte sa source et sa date ; quand deux enseignes sont relevées, le prix affiché est le moins cher en stock et l’autre tarif suit ; les autres prix sont des estimations à contrôler chez le revendeur avant d’acheter.',
+  priceNote:'Prix indicatifs : fourchettes estimées en décembre 2026, arrondies, d’après les prix constatés chez des revendeurs français. Un prix vérifié porte sa source et sa date ; quand deux enseignes sont relevées, le prix affiché est le moins cher en stock et l’autre tarif suit seulement s’il diffère, ou si le stock diffère ; les autres prix sont des estimations à contrôler chez le revendeur avant d’acheter.',
   usedNote:'Les générations qui ne sont plus vendues neuves (RTX 20/30/40, RX 5000/6000, AM4, LGA1200, 12e gén. Intel) suivent le marché de l’occasion : leur prix bouge plus vite et varie plus selon l’état.',
   variantNote:'Le signe ≈ marque un prix estimé à partir du prix de la famille (marque ou version déclinée). Ce n’est pas un prix relevé chez un revendeur.',
   compareNote:'Quand deux enseignes sont relevées, la ligne sous le prix donne les deux tarifs. Le prix affiché est le moins cher en stock.',
@@ -450,12 +450,19 @@ function priceNote(it){
   return it.est?'estimé':'';
 }
 // Deux enseignes relevées pour la même pièce : le prix affiché est le moins
-// cher, la ligne de comparaison donne l’autre tarif (ou les autres).
+// cher. La ligne de comparaison ne sort que si l’autre offre change quelque
+// chose pour l’achat : tarif différent, ou stock différent à tarif égal.
 function priceCompare(it){
   var list=it&&it.priceOffers;
   if(!list||list.length<2)return'';
-  var rest=list.slice(1).map(function(o){return (o.source||'revendeur')+' '+fmt(o.p)}).join(' · ');
-  return (list.length>2?'Autres enseignes : ':'Autre enseigne : ')+rest;
+  var best=list[0],parts=[];
+  list.slice(1).forEach(function(o){
+    var name=o.source||'revendeur';
+    if(o.p!==best.p)parts.push(name+' '+fmt(o.p));
+    else if((o.stock||'in')!==(best.stock||'in'))parts.push(name+(o.stock==='out'?' en rupture':' en stock'));
+  });
+  if(!parts.length)return'';
+  return (parts.length>1?'Autres enseignes : ':'Autre enseigne : ')+parts.join(' · ');
 }
 function priceIndex(){
   var map={},c,i;

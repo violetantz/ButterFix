@@ -64,7 +64,7 @@ h1{font-family:var(--display);font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.0
 .card .sp{color:var(--mut);font-size:.85rem;flex:1}
 .card .p{font-family:var(--display);font-weight:800;font-size:1.25rem;color:var(--accent)}
 .verif{display:block;font-size:.75rem;font-weight:600;color:var(--accent);margin-top:.2rem}
-.cmp{display:block;font-size:.7rem;color:var(--mut);margin-top:.1rem}
+.cmp{display:block;font-size:.66rem;color:var(--mut);opacity:.85;margin-top:.1rem}
 .card .tag{display:inline-block;font-size:.72rem;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.05rem .45rem;margin-right:.3rem}
 .card .row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .acts{display:flex;gap:.4rem;flex-wrap:wrap}
@@ -113,7 +113,7 @@ footer a{color:var(--mut)}footer a:hover{color:var(--text)}
 <main>
   <h1>Catalogue et comparateur</h1>
   <p class="lead">Cherche une pièce, filtre par catégorie, par famille ou par marque, trie par prix ou par performance, ouvre une fiche technique et compare jusqu’à 4 composants.</p>
-  <p class="notice"><strong>Prix indicatifs.</strong> Fourchettes estimées en décembre 2026, à partir des prix constatés chez des revendeurs français, et arrondies. La plupart portent le signe « ≈ ». Quelques modèles ont un prix vérifié : la ligne affiche alors « vérifié le … · source ». Quand une deuxième enseigne est relevée, le prix affiché est le moins cher en stock et l’autre tarif suit (« Autre enseigne : … »). Les générations qui ne sont plus vendues neuves suivent le marché de l’occasion. ButterFix n’interroge aucun revendeur en temps réel. Vérifie le tarif avant d’acheter. Les scores sont des indices relatifs pour comparer, pas des mesures.</p>
+  <p class="notice"><strong>Prix indicatifs.</strong> Fourchettes estimées en décembre 2026, à partir des prix constatés chez des revendeurs français, et arrondies. La plupart portent le signe « ≈ ». Quelques modèles ont un prix vérifié : la ligne affiche alors « vérifié le … · source ». Quand une deuxième enseigne est relevée, le prix affiché est le moins cher en stock. L’autre tarif n’apparaît que s’il diffère, ou si l’autre enseigne n’a pas le même stock. Les générations qui ne sont plus vendues neuves suivent le marché de l’occasion. ButterFix n’interroge aucun revendeur en temps réel. Vérifie le tarif avant d’acheter. Les scores sont des indices relatifs pour comparer, pas des mesures.</p>
 
   <div class="filters" role="search" aria-label="Filtres du catalogue">
     <label for="q">Recherche<input id="q" type="search" placeholder="ex. 7800X3D, RTX 5070, B650" autocomplete="off"></label>
