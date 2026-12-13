@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES = ['index.html', 'configurateur.html', 'catalogue.html', 'fiche.html'];
+const PAGES = ['index.html', 'configurateur.html', 'catalogue.html', 'fiche.html', 'montage.html'];
 
 function read(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');

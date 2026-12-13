@@ -11,6 +11,7 @@ ButterFix empêche les erreurs de montage : socket, génération de mémoire, fo
 | `configurateur.html` | Mode débutant, sélection pièce par pièce, contrôle de compatibilité, consommation, goulot d’étranglement, vue 3D, sauvegarde locale, partage. |
 | `catalogue.html` | Recherche, filtres par catégorie/famille/marque, tri par prix ou performance, fiches techniques, comparaison de 4 composants. |
 | `fiche.html` | Fiche imprimable d’une configuration : pièces, prix (≈ pour les estimations), total, points de vigilance. Impression ou PDF via le navigateur. |
+| `montage.html` | Guide de montage en 8 étapes, dans l’ordre. Chaque étape reprend la pièce réellement choisie et montre un dessin animé en SVG. |
 | `catalog.js` | Source unique des pièces (prix indicatifs) et moteur de règles (compatibilité, consommation, goulot d’étranglement). |
 
 ## Lancer le site
@@ -82,6 +83,16 @@ Le catalogue lit la configuration en cours (même `localStorage`, même origine)
 - Si la configuration en cours a déjà des conflits, ils sont signalés dans le bandeau du catalogue.
 - Sans configuration enregistrée, le filtre reste désactivé.
 - L’état du filtre est conservé dans l’URL (`catalogue.html?cat=gpu&compat=1`).
+
+## Page Montage
+
+`montage.html` suit l’ordre de montage : processeur, pâte et refroidissement, mémoire, stockage, carte mère dans le boîtier, alimentation, carte graphique, branchements.
+
+- Aucune vidéo : chaque étape a un dessin SVG animé en CSS (`@keyframes`). Le poids de la page reste faible et l’animation suit la pièce choisie.
+- Les pièces viennent du lien `#b=` ou de la configuration enregistrée (`butterfix.current.v1`). Un modèle non choisi s’affiche « non choisie » avec un lien vers le configurateur.
+- Les conseils s’adaptent à la pièce : socket du processeur, hauteur du ventirad ou taille du radiateur, nombre de barrettes, type de stockage, format de carte mère, format et puissance de l’alimentation, longueur de la carte graphique.
+- Une étape s’anime quand elle entre dans l’écran (IntersectionObserver) et un bouton « Rejouer » la relance. `prefers-reduced-motion` coupe l’animation et laisse la scène finale.
+- Si la configuration contient une incompatibilité, un bandeau en haut renvoie au configurateur.
 
 ## Export imprimable
 

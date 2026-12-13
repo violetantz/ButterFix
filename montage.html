@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ButterFix — Monter son PC en 8 étapes</title>
+<meta name="description" content="Monte ton PC en 8 étapes, dans l’ordre : processeur, refroidissement, mémoire, stockage, carte mère, alimentation, carte graphique, démarrage. Chaque étape reprend la pièce choisie dans ta configuration.">
+<meta name="theme-color" content="#0e0c16">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ButterFix">
+<meta property="og:title" content="ButterFix — Monter son PC en 8 étapes">
+<meta property="og:description" content="Un guide de montage court, dans l’ordre, avec la pièce réellement choisie dans ta configuration.">
+<meta property="og:image" content="logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0c16; --panel:#140b30; --raise:#1c1045; --line:#37296b; --brand:#1f0063;
+  --text:#f3f0fa; --mut:#b4adca; --violet:#6d3df0; --violet-t:#b8a4ff;
+  --accent:#b8a4ff; --ok:#4ade80; --err:#ff8a8a; --warn:#ffcc66;
+  --display:'Bricolage Grotesque','Trebuchet MS',sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.5;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#14061f;padding:.6rem 1rem;z-index:10;font-weight:700}
+.skip:focus{left:1rem;top:.5rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1280px;margin:0 auto;padding:1.2rem 1.5rem;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:800;font-size:1.4rem}
+.logo span{color:var(--accent)}
+a.logo{text-decoration:none;color:var(--text)}
+nav{display:flex;gap:1rem;flex-wrap:wrap;font-weight:600;font-size:.95rem}
+nav a{color:var(--mut);text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
+nav a:hover{color:var(--text)}
+nav a[aria-current="page"]{color:var(--text);border-color:var(--violet-t)}
+.intro{max-width:960px;margin:0 auto;padding:1rem 1.1rem 1.2rem}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.05;max-width:22ch}
+.intro p{color:var(--mut);margin-top:.6rem;max-width:62ch}
+.cfgbox{max-width:960px;margin:0 auto 1rem;padding:.85rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;gap:.5rem 1rem;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:.9rem}
+.cfgbox p{color:var(--mut)}
+.cfgbox b{color:var(--text)}
+.cfgbox a{font-weight:700;text-decoration:none;border-bottom:1px solid currentColor}
+.cfgbox.bad{border-color:var(--err)}
+.cfgbox.bad p{color:var(--text)}
+.cfgbox.bad b{color:var(--err)}
+.steps{list-style:none;max-width:960px;margin:0 auto;padding:0 1rem;display:grid;gap:1rem}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;display:grid;gap:.9rem}
+.viz{position:relative;background:radial-gradient(ellipse at 50% 40%,#1c1238,var(--bg));border:1px solid var(--line);border-radius:12px;padding:.5rem}
+.anim{width:100%;height:auto;display:block;overflow:visible}
+.replay{position:absolute;right:.5rem;bottom:.5rem;font-size:.75rem;font-weight:600;color:var(--mut);border:1px solid var(--line);background:rgba(14,12,22,.78);border-radius:999px;padding:.15rem .55rem}
+.replay:hover{color:var(--text);border-color:var(--accent)}
+.num{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--violet-t);font-weight:700}
+.step h2{font-family:var(--display);font-size:1.2rem;line-height:1.15;margin:.15rem 0 .4rem}
+.txt{color:var(--mut);font-size:.95rem}
+.hint{color:var(--text);font-size:.9rem;border-left:3px solid var(--violet);padding-left:.7rem;margin-top:.55rem}
+.hint:empty{display:none}
+.piece{border-top:1px dashed var(--line);padding-top:.55rem;margin-top:.6rem;font-size:.85rem;color:var(--mut);display:flex;gap:.35rem;flex-wrap:wrap;align-items:baseline}
+.piece b{color:var(--accent);font-weight:700}
+.piece .spec{color:var(--mut);font-size:.8rem}
+.piece a{border-bottom:1px solid currentColor;text-decoration:none}
+.notes{max-width:960px;margin:1.5rem auto 0;padding:0 1.1rem 3rem;color:var(--mut);font-size:.88rem}
+.notes h2{font-family:var(--display);color:var(--text);font-size:1.05rem;margin-bottom:.35rem}
+.notes ul{margin:.2rem 0 0 1.1rem}
+.notes li{margin:.25rem 0}
+footer{max-width:1280px;margin:0 auto;padding:1.5rem;border-top:1px solid var(--line);color:var(--mut);font-size:.9rem;display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+footer a{color:var(--mut)}
+footer a:hover{color:var(--text)}
+.lbl{fill:#b8a4ff;font-family:'Bricolage Grotesque','Trebuchet MS',sans-serif;font-size:10px;font-weight:600;text-anchor:middle;letter-spacing:.07em}
+.lbl.mid{font-size:12px}
+.anim .case{fill:none;stroke:#b8a4ff;stroke-width:2;opacity:.85}
+@media(min-width:800px){
+  .step{grid-template-columns:310px minmax(0,1fr);align-items:center;padding:1.1rem 1.2rem;gap:1.2rem}
+  .steps{gap:1.1rem}
+}
+@media(max-width:640px){
+  header{padding:1rem 1.1rem;row-gap:.4rem}
+  nav{gap:.85rem;font-size:.88rem}
+  .intro{padding:.6rem 1.1rem 1rem}
+}
+@media(max-width:380px){
+  header{padding:.9rem .8rem}
+  nav{gap:.7rem;font-size:.82rem}
+  .intro{padding:.5rem .8rem .9rem}
+  .cfgbox{margin-left:.8rem;margin-right:.8rem}
+}
+@media(max-width:420px){
+  .step{padding:.85rem}
+  .anim{max-height:210px}
+  .cfgbox{font-size:.85rem}
+}
+@keyframes dropIn{from{opacity:0;transform:translate(56px,-46px) rotate(-9deg)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes slideRight{from{opacity:0;transform:translate(96px,0)}to{opacity:1;transform:none}}
+@keyframes slideLeft{from{opacity:0;transform:translate(-96px,0)}to{opacity:1;transform:none}}
+@keyframes slideDown{from{opacity:0;transform:translate(0,-84px)}to{opacity:1;transform:none}}
+@keyframes slideUp{from{opacity:0;transform:translate(0,64px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+.step.play .anim .drop{animation:dropIn .85s cubic-bezier(.2,.9,.3,1.12) both}
+.step.play .anim .in-right{animation:slideRight .8s cubic-bezier(.2,.9,.3,1.1) both}
+.step.play .anim .in-left{animation:slideLeft .8s cubic-bezier(.2,.9,.3,1.1) both}
+.step.play .anim .in-down{animation:slideDown .8s cubic-bezier(.2,.9,.3,1.1) both}
+.step.play .anim .in-up{animation:slideUp .8s cubic-bezier(.2,.9,.3,1.1) both}
+.step.play .anim .fade{animation:fadeIn .6s ease-out both}
+.step.play .anim .d2{animation-delay:.4s}
+.step.play .anim .d3{animation-delay:.8s}
+.spin{transform-box:fill-box;transform-origin:center}
+.step.play .anim .spin{animation:turn 2.8s linear infinite .9s}
+.step.play .anim .glow{animation:blink 1.7s ease-in-out infinite .7s}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#etapes">Aller aux 8 étapes</a>
+<header>
+  <a class="logo" href="./">Butter<span>Fix</span></a>
+  <nav aria-label="Navigation principale">
+    <a href="./">Accueil</a>
+    <a href="catalogue.html">Catalogue</a>
+    <a href="configurateur.html">Configurateur</a>
+    <a href="montage.html" aria-current="page">Montage</a>
+  </nav>
+</header>
+
+<section class="intro">
+  <h1>Monter ton PC en 8 étapes</h1>
+  <p>Suis l’ordre. Chaque étape reprend la pièce que tu as choisie dans le configurateur. Un petit dessin animé montre le geste. Rien à installer.</p>
+</section>
+
+<div class="cfgbox" id="cfg" aria-live="polite">
+  <p id="cfg-txt">Lecture de ta configuration…</p>
+  <a href="configurateur.html" id="cfg-link">Ouvrir le configurateur</a>
+</div>
+
+<main>
+<ol class="steps" id="etapes">
+
+  <li class="step">
+    <div class="viz">
+      <svg class="anim" viewBox="0 0 320 190" aria-hidden="true">
+        <rect x="46" y="30" width="228" height="130" rx="8" fill="#17112b" stroke="#37296b" stroke-width="2"/>
+        <rect x="118" y="64" width="84" height="84" rx="4" fill="#0e0c16" stroke="#6d3df0" stroke-width="2"/>
+        <path d="M126 64 h10 v10" fill="none" stroke="#b8a4ff" stroke-width="2"/>
+        <g class="drop">
+          <rect x="128" y="74" width="64" height="64" rx="3" fill="#2b1d55" stroke="#b8a4ff" stroke-width="2"/>
+          <text class="lbl mid" x="160" y="110">CPU</text>
+        </g>
+        <g class="in-down d3"><rect x="212" y="58" width="30" height="6" rx="3" fill="#8a7bb8"/></g>
+      </svg>
+      <button class="replay" type="button">Rejouer</button>
+    </div>
+    <div>
+      <p class="num">Étape 1</p>
+      <h2>Poser le processeur</h2>
+      <p class="txt">Lève le levier et le cadre du socket. Aligne le triangle du processeur avec le triangle du socket. Pose la pièce sans forcer, puis baisse le levier.</p>
+      <p class="hint" data-hint="cpu"></p>
+      <p class="piece" data-cat="cpu"></p>
+    </div>
+  </li>
+
+  <li class="step">
+    <div class="viz">
+      <svg class="anim" viewBox="0 0 320 190" aria-hidden="true">
+        <rect x="40" y="70" width="240" height="90" rx="8" fill="#17112b" stroke="#37296b" stroke-width="2"/>
+        <rect x="118" y="92" width="76" height="52" rx="3" fill="#2b1d55" stroke="#b8a4ff" stroke-width="2"/>
+        <g class="fade">
+          <circle cx="150" cy="110" r="4" fill="#d9d2ea"/>
+          <circle cx="168" cy="112" r="4" fill="#d9d2ea"/>
+          <circle cx="159" cy="124" r="4" fill="#d9d2ea"/>
+        </g>
+        <g class="in-down d2">
+          <rect x="116" y="88" width="80" height="10" rx="2" fill="#8a7bb8"/>
+          <rect x="126" y="26" width="60" height="60" rx="3" fill="#24242e" stroke="#8a7bb8" stroke-width="2"/>
+          <path d="M126 38 h60 M126 50 h60 M126 62 h60 M126 74 h60" stroke="#3b3b4a" stroke-width="2"/>
+          <g class="spin">
+            <circle cx="156" cy="56" r="17" fill="#1a1722" stroke="#b8a4ff" stroke-width="1.5"/>
+            <path d="M156 42 v28 M142 56 h28 M146 46 l20 20 M166 46 l-20 20" stroke="#6d3df0" stroke-width="3"/>
+          </g>
+        </g>
+      </svg>
+      <button class="replay" type="button">Rejouer</button>
+    </div>
+    <div>
+      <p class="num">Étape 2</p>
+      <h2>Pâte thermique et refroidissement</h2>
+      <p class="txt">Mets un point de pâte au centre du processeur. Pose le refroidissement droit, sans le faire glisser. Serre les vis en croix, un tour par vis.</p>
+      <p class="hint" data-hint="cool"></p>
+      <p class="piece" data-cat="cool"></p>
+    </div>
+  </li>
+
+  <li class="step">
+    <div class="viz">
+      <svg class="anim" viewBox="0 0 320 190" aria-hidden="true">
+        <rect x="40" y="34" width="240" height="126" rx="8" fill="#17112b" stroke="#37296b" stroke-width="2"/>
+        <g>
+          <rect x="188" y="56" width="10" height="84" rx="2" fill="#0e0c16" stroke="#37296b" stroke-width="2"/>
+          <rect x="204" y="56" width="10" height="84" rx="2" fill="#0e0c16" stroke="#37296b" stroke-width="2"/>
+          <rect x="220" y="56" width="10" height="84" rx="2" fill="#0e0c16" stroke="#37296b" stroke-width="2"/>
+          <rect x="236" y="56" width="10" height="84" rx="2" fill="#0e0c16" stroke="#37296b" stroke-width="2"/>
+        </g>
+        <g class="in-right">
+          <rect x="203" y="52" width="12" height="92" rx="2" fill="#2b1d55" stroke="#b8a4ff" stroke-width="2"/>
+          <rect x="203" y="52" width="12" height="9" rx="2" fill="#6d3df0"/>
+        </g>
+        <g class="in-right d2">
+          <rect x="235" y="52" width="12" height="92" rx="2" fill="#2b1d55" stroke="#b8a4ff" stroke-width="2"/>
+          <rect x="235" y="52" width="12" height="9" rx="2" fill="#6d3df0"/>
+        </g>
+        <text class="lbl" x="209" y="160">A2</text>
+        <text class="lbl" x="241" y="160">B2</text>
+      </svg>
+      <button class="replay" type="button">Rejouer</button>
+    </div>
+    <div>
+      <p class="num">Étape 3</p>
+      <h2>Mettre la mémoire</h2>
+      <p class="txt">Ouvre les loquets des fentes. Enfonce chaque barrette jusqu’au clic. Deux barrettes vont dans A2 et B2 : regarde la couleur des fentes.</p>
+      <p class="hint" data-hint="ram"></p>
+      <p class="piece" data-cat="ram"></p>
+    </div>
+  </li>
+
+  <li class="step">
+    <div class="viz">
+      <svg class="anim" viewBox="0 0 320 190" aria-hidden="true">
+        <rect x="40" y="52" width="240" height="106" rx="8" fill="#17112b" stroke="#37296b" stroke-width="2"/>
+        <rect x="86" y="108" width="140" height="9" rx="2" fill="#0e0c16" stroke="#6d3df0" stroke-width="2"/>
+        <g class="in-left">
+          <rect x="94" y="92" width="124" height="18" rx="2" fill="#1b3d33" stroke="#4ade80" stroke-width="2"/>
+          <text class="lbl" x="156" y="105">SSD</text>
+          <path d="M96 106 h14 M114 106 h14" stroke="#4ade80" stroke-width="2"/>
+        </g>
+        <g class="drop d3"><circle cx="228" cy="112" r="5" fill="#b8a4ff"/></g>
+      </svg>
+      <button class="replay" type="button">Rejouer</button>
+    </div>
+    <div>
+      <p class="num">Étape 4</p>
+      <h2>Installer le stockage</h2>
+      <p class="txt">Glisse le SSD M.2 dans son connecteur, à plat. Enfonce-le, puis visse la vis de maintien. Un SSD SATA se branche avec un câble de données et un câble d’alimentation.</p>
+      <p class="hint" data-hint="sto"></p>
+      <p class="piece" data-cat="sto"></p>
+    </div>
+  </li>
+
+  <li class="step">
+    <div class="viz">
+      <svg class="anim" viewBox="0 0 320 190" aria-hidden="true">
+        <rect class="case" x="86" y="16" width="152" height="158" rx="8"/>
+        <circle cx="112" cy="42" r="3" fill="#8a7bb8"/>
+        <circle cx="212" cy="42" r="3" fill="#8a7bb8"/>
+        <circle cx="112" cy="148" r="3" fill="#8a7bb8"/>
+        <circle cx="212" cy="148" r="3" fill="#8a7bb8"/>
+        <g class="in-left">
+          <rect x="102" y="30" width="6" height="40" rx="2" fill="#8a7bb8"/>
+          <rect x="108" y="28" width="118" height="122" rx="3" fill="#1b2332" stroke="#7aa0ff" stroke-width="2"/>
+          <rect x="124" y="44" width="26" height="26" rx="2" fill="#2b1d55" stroke="#b8a4ff" stroke-width="1.5"/>
+          <rect x="162" y="46" width="8" height="50" rx="1" fill="#6d3df0" opacity=".8"/>
+          <rect x="176" y="46" width="8" height="50" rx="1" fill="#6d3df0" opacity=".8"/>
+          <rect x="118" y="104" width="66" height="12" rx="2" fill="#1d1d26" stroke="#b8a4ff" stroke-width="1.2"/>
+        </g>
+        <text class="lbl" x="162" y="164">boîtier</text>
+      </svg>
+      <button class="replay" type="button">Rejouer</button>
+    </div>
+    <div>
+      <p class="num">Étape 5</p>
+      <h2>Poser la carte mère dans le boîtier</h2>
+      <p class="txt">Visse les entretoises en face des trous de la carte mère. Glisse la carte contre la plaque d’entrée/sortie. Visse les vis sans les bloquer.</p>
+      <p class="hint" data-hint="mb"></p>
+      <p class="piece" data-cat="mb,case"></p>
+    </div>
+  </li>
+
+  <li class="step">
+    <div class="viz">
+      <svg class="anim" viewBox="0 0 320 190" aria-hidden="true">
+        <rect class="case" x="82" y="16" width="156" height="158" rx="8"/>
+        <rect x="98" y="30" width="108" height="80" rx="3" fill="#1b2332" stroke="#7aa0ff" stroke-width="1.5" opacity=".55"/>
+        <g class="in-right">
+          <rect x="96" y="126" width="104" height="40" rx="3" fill="#14141c" stroke="#ff9a62" stroke-width="2"/>
+          <circle cx="118" cy="146" r="12" fill="#0e0c16" stroke="#8a7bb8" stroke-width="1.5"/>
+          <path d="M118 136 v20 M108 146 h20 M111 139 l14 14 M125 139 l-14 14" stroke="#8a7bb8" stroke-width="1.6"/>
+          <text class="lbl" x="168" y="150">PSU</text>
+        </g>
+        <path class="fade d3" d="M196 128 C 214 114, 214 70, 208 44" fill="none" stroke="#ff9a62" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <button class="replay" type="button">Rejouer</button>
+    </div>
+    <div>
+      <p class="num">Étape 6</p>
+      <h2>Fixer l’alimentation</h2>
+      <p class="txt">Place l’alimentation dans son logement, ventilateur vers le bas si le boîtier a une grille. Visse les quatre vis. Ne branche rien pour l’instant.</p>
+      <p class="hint" data-hint="psu"></p>
+      <p class="piece" data-cat="psu"></p>
+    </div>
+  </li>
+
+  <li class="step">
+    <div class="viz">
+      <svg class="anim" viewBox="0 0 320 190" aria-hidden="true">
+        <rect class="case" x="82" y="16" width="156" height="158" rx="8"/>
+        <rect x="100" y="30" width="50" height="60" rx="3" fill="#1b2332" stroke="#7aa0ff" stroke-width="1.5" opacity=".55"/>
+        <rect x="100" y="104" width="118" height="7" rx="2" fill="#0e0c16" stroke="#6d3df0" stroke-width="1.5"/>
+        <g class="in-right">
+          <rect x="92" y="84" width="6" height="38" rx="2" fill="#9aa0b4"/>
+          <rect x="98" y="86" width="134" height="32" rx="3" fill="#1d1d26" stroke="#b8a4ff" stroke-width="2"/>
+          <rect x="104" y="91" width="118" height="10" rx="2" fill="#24242e"/>
+          <g class="spin"><circle cx="120" cy="108" r="7" fill="#0e0c16" stroke="#8a7bb8"/></g>
+          <rect x="104" y="112" width="116" height="3" rx="1.5" fill="#76b900"/>
+        </g>
+      </svg>
+      <button class="replay" type="button">Rejouer</button>
+    </div>
+    <div>
+      <p class="num">Étape 7</p>
+      <h2>Ajouter la carte graphique</h2>
+      <p class="txt">Retire les caches des fentes PCIe. Enfonce la carte jusqu’au clic du loquet. Visse la fixation sur le boîtier, puis branche l’alimentation de la carte.</p>
+      <p class="hint" data-hint="gpu"></p>
+      <p class="piece" data-cat="gpu"></p>
+    </div>
+  </li>
+
+  <li class="step">
+    <div class="viz">
+      <svg class="anim" viewBox="0 0 320 190" aria-hidden="true">
+        <rect class="case" x="100" y="14" width="120" height="162" rx="10"/>
+        <circle class="glow" cx="160" cy="30" r="12" fill="#4ade80" opacity=".28"/>
+        <circle cx="160" cy="30" r="6" fill="#4ade80"/>
+        <g class="spin d3">
+          <circle cx="160" cy="76" r="21" fill="#17112b" stroke="#b8a4ff" stroke-width="1.5"/>
+          <path d="M160 60 v32 M144 76 h32 M149 65 l22 22 M171 65 l-22 22" stroke="#6d3df0" stroke-width="3"/>
+        </g>
+        <g class="spin d3">
+          <circle cx="160" cy="132" r="17" fill="#17112b" stroke="#b8a4ff" stroke-width="1.5"/>
+          <path d="M160 119 v26 M147 132 h26 M151 123 l18 18 M169 123 l-18 18" stroke="#6d3df0" stroke-width="2.6"/>
+        </g>
+      </svg>
+      <button class="replay" type="button">Rejouer</button>
+    </div>
+    <div>
+      <p class="num">Étape 8</p>
+      <h2>Brancher et démarrer</h2>
+      <p class="txt">Branche le connecteur 24 broches, le câble du processeur, la carte graphique, le SSD et les ventilateurs. Vérifie chaque prise, puis appuie sur le bouton.</p>
+      <p class="hint" data-hint="boot"></p>
+    </div>
+  </li>
+
+</ol>
+
+<section class="notes">
+  <h2>Trois règles de sécurité</h2>
+  <ul>
+    <li>Débranche la prise avant chaque étape. Les étapes 1 à 4 se font souvent hors du boîtier, sur la boîte de la carte mère.</li>
+    <li>Touche une surface métallique avant de prendre une pièce. L’électricité statique abîme les composants.</li>
+    <li>Ne force jamais. Une pièce qui résiste est mal orientée ou n’est pas compatible.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <span>ButterFix · #buildwithus</span>
+  <span><a href="./">Accueil</a> · <a href="catalogue.html">Catalogue</a> · <a href="configurateur.html">Configurateur</a> · <a href="configurateur.html#guide">Guide d’optimisation</a></span>
+</footer>
+
+<script src="data/prices.js"></script>
+<script src="catalog.js"></script>
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+var CFG='configurateur.html';
+
+function readIds(){
+  var m=/(?:^#|&)b=([^&]*)/.exec(location.hash);
+  if(m)return m[1];
+  try{
+    var d=JSON.parse(localStorage.getItem('butterfix.current.v1'));
+    if(d&&d.ids)return (d.ids||[]).join(',');
+  }catch(e){}
+  return '';
+}
+
+function hintCool(it){
+  if(it.rad)return 'Radiateur de '+it.rad+' mm : visse-le dans le boîtier avant de poser la pompe sur le processeur.';
+  if(it.h)return 'Ventirad de '+it.h+' mm de haut : vérifie la place restante avant de fermer le boîtier.';
+  return '';
+}
+function hintRam(it){
+  var n=window.BF.sticks(it);
+  return n?('Ton kit : '+n+' barrette'+(n>1?'s':'')+'. Remplis les fentes A2 et B2 en premier.')
+          :'Remplis les fentes A2 et B2 en premier, pas les deux fentes voisines.';
+}
+function hintSto(it){
+  if(it.g==='SSD NVMe M.2')return 'SSD M.2 : il se fixe à plat sur la carte mère, sans câble.';
+  if(it.g==='HDD')return 'Disque 3,5 pouces : visse-le dans la cage, puis branche les deux câbles.';
+  return 'SSD SATA : un câble vers la carte mère, un câble vers l’alimentation.';
+}
+function hintPsu(it){
+  if(it.ptype==='SFX')return 'Alimentation SFX : monte la plaque adaptatrice fournie avec le boîtier.';
+  return it.cap?('Alimentation de '+it.cap+' W : le ventilateur peut rester à l’arrêt au repos, c’est normal.'):'';
+}
+function hintGpu(it){
+  if(it.len)return 'Carte de '+it.len+' mm : mesure l’espace libre dans le boîtier avant de la glisser.';
+  return '';
+}
+function hintBoot(){
+  return 'Au premier démarrage, laisse le PC 30 secondes : la mémoire se règle. Un écran noir vient souvent du câble vidéo, branché sur la carte mère au lieu de la carte graphique.';
+}
+var HINTS={cpu:function(it){return it.sock?('Socket '+it.sock+' : le processeur se pose dans un seul sens. Ne plie aucune broche.'):''},
+  cool:hintCool,ram:hintRam,sto:hintSto,mb:function(it){return it.form?('Carte mère '+it.form+' : compte les trous de vis avant de poser les entretoises.'):''},
+  case:function(it){return it.g?('Boîtier '+it.g+' : ouvre les deux panneaux et garde les vis par taille.'):''},
+  psu:hintPsu,gpu:hintGpu,boot:hintBoot};
+
+function fillPiece(node,S,missing){
+  var keys=(node.getAttribute('data-cat')||'').split(',').filter(Boolean);
+  if(!keys.length)return;
+  node.textContent='';
+  var lab=document.createElement('span');
+  lab.textContent=keys.length>1?'Tes pièces :':'Ta pièce :';
+  node.appendChild(lab);
+  keys.forEach(function(k,i){
+    var it=S[k];
+    if(!it){
+      var em=document.createElement('span');
+      em.textContent=(i?'· ':'')+missing[k].toLowerCase()+' non choisie';
+      em.style.fontStyle='italic';
+      node.appendChild(em);
+      return;
+    }
+    if(i){node.appendChild(document.createTextNode(' · '))}
+    var b=document.createElement('b');b.textContent=it.n;node.appendChild(b);
+    if(it.sp){var sp=document.createElement('span');sp.className='spec';sp.textContent=it.sp;node.appendChild(sp)}
+  });
+  if(keys.some(function(k){return !S[k]})){
+    var a=document.createElement('a');
+    a.href=CFG+(location.hash.indexOf('#b=')===0?location.hash:'');
+    a.textContent='choisir';
+    node.appendChild(a);
+  }
+}
+
+function boot(){
+  var steps=document.querySelectorAll('.step');
+  // Rejouer : relance l’animation de l’étape, sans recharger la page.
+  Array.prototype.forEach.call(document.querySelectorAll('.replay'),function(btn){
+    btn.onclick=function(){
+      var step=btn.closest('.step');
+      if(!step)return;
+      step.classList.remove('play');
+      void step.offsetWidth;
+      step.classList.add('play');
+    };
+  });
+
+  if(!window.BF){
+    $('cfg-txt').textContent='Le catalogue n’a pas pu être chargé. Recharge la page pour voir tes pièces.';
+    return;
+  }
+  var BF=window.BF;
+  var build=BF.decodeIds(readIds());
+  var S=build.sel,missing={};
+  BF.CAT_ORDER.forEach(function(k){missing[k]=BF.CAT_LABEL[k]||k});
+
+  // Résumé de la configuration.
+  var n=BF.CAT_ORDER.filter(function(k){return S[k]}).length;
+  var pr=BF.problems(S);
+  var box=$('cfg');
+  $('cfg-txt').textContent='';
+  var txt=document.createElement('p');
+  if(!n){
+    txt.innerHTML='<b>Aucune pièce choisie.</b> Compose ta configuration : chaque étape affichera ta pièce.';
+    $('cfg-link').textContent='Composer ma configuration';
+  }else if(pr.length){
+    txt.innerHTML='<b>'+n+' pièce'+(n>1?'s':'')+' sur 8 · '+pr.length+' incompatibilité'+(pr.length>1?'s':'')+'.</b> Corrige avant de monter.';
+    box.className='cfgbox bad';
+    $('cfg-link').textContent='Corriger ma configuration';
+  }else{
+    txt.innerHTML='<b>'+n+' pièce'+(n>1?'s':'')+' sur 8'+(n===8?' · configuration complète':'')+'.</b> Les étapes ci-dessous reprennent tes pièces.';
+    $('cfg-link').textContent=n===8?'Modifier ma configuration':'Continuer ma configuration';
+  }
+  $('cfg-txt').replaceWith(txt);
+  txt.id='cfg-txt';
+  if(location.hash.indexOf('#b=')===0)$('cfg-link').href=CFG+location.hash;
+
+  Array.prototype.forEach.call(document.querySelectorAll('.piece'),function(node){fillPiece(node,S,missing)});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hint]'),function(node){
+    var k=node.getAttribute('data-hint');
+    if(k==='boot'){node.textContent=hintBoot()}
+    else if(S[k]&&HINTS[k])node.textContent=HINTS[k](S[k])||'';
+  });
+
+  // Animation au défilement : une seule fois par étape.
+  if(!window.IntersectionObserver){
+    Array.prototype.forEach.call(steps,function(s){s.classList.add('play')});
+    return;
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add('play');io.unobserve(e.target)}
+    });
+  },{threshold:.35});
+  Array.prototype.forEach.call(steps,function(s){io.observe(s)});
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+else boot();
+})();
+</script>
+</body>
+</html>
