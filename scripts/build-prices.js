@@ -57,7 +57,9 @@ function build() {
     });
   });
 
-  const table = {};
+  // Plusieurs offres peuvent viser la même pièce (deux enseignes). La table
+  // garde la moins chère en stock, plus la liste des offres pour comparer.
+  const byId = {};
   let skipped = 0;
   for (const offer of data.offers) {
     const bad = problems(offer);
@@ -71,7 +73,7 @@ function build() {
       skipped++;
       continue;
     }
-    table[offer.component_id] = {
+    const clean = {
       p: offer.price,
       source: offer.source,
       date: offer.checked_at,
@@ -80,7 +82,27 @@ function build() {
       model: offer.model || '',
       currency: offer.currency || data.currency || 'EUR'
     };
+    (byId[offer.component_id] = byId[offer.component_id] || []).push(clean);
   }
+
+  const table = {};
+  let compared = 0;
+  Object.keys(byId).forEach((id) => {
+    const list = byId[id].slice().sort((a, b) =>
+      (a.stock === 'out' ? 1 : 0) - (b.stock === 'out' ? 1 : 0) || a.p - b.p || a.source.localeCompare(b.source));
+    const best = list[0];
+    table[id] = {
+      p: best.p,
+      source: best.source,
+      date: best.date,
+      url: best.url,
+      stock: best.stock,
+      model: best.model,
+      currency: best.currency,
+      offers: list
+    };
+    if (list.length > 1) compared++;
+  });
 
   const body = '// Fichier généré par scripts/build-prices.js depuis data/prices.json.\n' +
     '// Ne pas modifier à la main : change data/prices.json puis relance le script.\n' +
@@ -98,7 +120,8 @@ function build() {
   }
 
   fs.writeFileSync(OUT, body);
-  console.log(`✅ ${Object.keys(table).length} prix vérifié(s) écrit(s) dans data/prices.js` +
+  console.log(`✅ ${Object.keys(table).length} prix vérifié(s) écrit(s) dans data/prices.js, ` +
+    `${data.offers.length - skipped} offre(s), ${compared} pièce(s) avec deux enseignes` +
     (skipped ? `, ${skipped} offre(s) ignorée(s).` : '.'));
 }
 

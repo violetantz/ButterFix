@@ -315,9 +315,10 @@ function bottleneck(c,g,res,usage){
 // Quelques modèles ont en plus un prix relevé sur une fiche revendeur :
 // data/prices.json en est la source, data/prices.js sa version pour le site.
 var META={
-  priceNote:'Prix indicatifs : fourchettes estimées en décembre 2026, arrondies, d’après les prix constatés chez des revendeurs français. Un prix vérifié porte sa source et sa date ; les autres sont des estimations à contrôler chez le revendeur avant d’acheter.',
+  priceNote:'Prix indicatifs : fourchettes estimées en décembre 2026, arrondies, d’après les prix constatés chez des revendeurs français. Un prix vérifié porte sa source et sa date ; quand deux enseignes sont relevées, le prix affiché est le moins cher en stock et l’autre tarif suit ; les autres prix sont des estimations à contrôler chez le revendeur avant d’acheter.',
   usedNote:'Les générations qui ne sont plus vendues neuves (RTX 20/30/40, RX 5000/6000, AM4, LGA1200, 12e gén. Intel) suivent le marché de l’occasion : leur prix bouge plus vite et varie plus selon l’état.',
   variantNote:'Le signe ≈ marque un prix estimé à partir du prix de la famille (marque ou version déclinée). Ce n’est pas un prix relevé chez un revendeur.',
+  compareNote:'Quand deux enseignes sont relevées, la ligne sous le prix donne les deux tarifs. Le prix affiché est le moins cher en stock.',
   verifiedNote:'Un prix vérifié vient d’une fiche revendeur, relevé le jour indiqué. Il peut avoir changé depuis : vérifie le tarif avant d’acheter. Une offre de plus de 30 jours porte la mention « à revérifier ».',
   scoreNote:'Scores et consommations : ordres de grandeur pour comparer, pas des mesures.',
   updated:'2026-12',
@@ -448,6 +449,14 @@ function priceNote(it){
   }
   return it.est?'estimé':'';
 }
+// Deux enseignes relevées pour la même pièce : le prix affiché est le moins
+// cher, la ligne de comparaison donne l’autre tarif (ou les autres).
+function priceCompare(it){
+  var list=it&&it.priceOffers;
+  if(!list||list.length<2)return'';
+  var rest=list.slice(1).map(function(o){return (o.source||'revendeur')+' '+fmt(o.p)}).join(' · ');
+  return (list.length>2?'Autres enseignes : ':'Autre enseigne : ')+rest;
+}
 function priceIndex(){
   var map={},c,i;
   for(c in CAT){
@@ -466,6 +475,10 @@ function applyPrices(table){
     if(!it||!o||typeof o.p!=='number'||!(o.p>0))continue;
     it.p=o.p;it.est=false;
     it.verified={source:o.source||'',date:o.date||'',url:o.url||'',stock:o.stock||'',model:o.model||''};
+    var list=(o.offers&&o.offers.length)?o.offers:[{p:o.p,source:o.source,date:o.date,url:o.url,stock:o.stock,model:o.model}];
+    it.priceOffers=list.map(function(x){
+      return {p:x.p,source:x.source||'',date:x.date||'',url:x.url||'',stock:x.stock||'',model:x.model||''};
+    });
     n++;
   }
   META.verifiedCount=n;
@@ -476,7 +489,7 @@ if(root.BF_PRICES)applyPrices(root.BF_PRICES);
 
 var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,CAT_ORDER:CAT_ORDER,CAT_LABEL:CAT_LABEL,
   sheetRows:sheetRows,findItem:findItem,encodeIds:encodeIds,decodeIds:decodeIds,unfits:unfits,fits:fits,
-  priceNote:priceNote,priceDate:priceDate,priceStale:priceStale,daysSince:daysSince,STALE_DAYS:STALE_DAYS,applyPrices:applyPrices,
+  priceNote:priceNote,priceDate:priceDate,priceStale:priceStale,daysSince:daysSince,STALE_DAYS:STALE_DAYS,priceCompare:priceCompare,applyPrices:applyPrices,
   fmt:fmt,power:power,problems:problems,
   warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,estimatedTotal:estimatedTotal,slug:slug,
   mbTier:mbTier,brandOf:brandOf};

@@ -279,7 +279,7 @@ test('data/prices.js est à jour avec data/prices.json', () => {
 test('chaque offre vérifiée remplace le prix du catalogue', () => {
   const data = JSON.parse(fs.readFileSync(PRICES_JSON, 'utf8'));
   assert.ok(Array.isArray(data.offers) && data.offers.length >= 5, 'le fichier doit contenir les premiers prix vérifiés');
-  let applied = 0;
+  const byId = {};
   for (const o of data.offers) {
     assert.ok(o.verified === true, `offre non vérifiée : ${o.component_id}`);
     assert.ok(o.source && o.url && o.checked_at, `source, lien ou date manquants : ${o.component_id}`);
@@ -292,20 +292,33 @@ test('chaque offre vérifiée remplace le prix du catalogue', () => {
       }
     }
     assert.ok(item, `identifiant absent du catalogue : ${o.component_id}`);
-    assert.strictEqual(item.p, o.price, `prix non appliqué : ${o.component_id}`);
-    assert.ok(!item.est, `un prix vérifié ne doit plus être estimé : ${o.component_id}`);
-    assert.strictEqual(item.verified.source, o.source);
-    assert.strictEqual(item.verified.date, o.checked_at);
-    assert.match(BF.priceNote(item), /^vérifié le \d{2}\/\d{2}\/\d{4} · /);
-    applied++;
+    (byId[o.component_id] = byId[o.component_id] || []).push({ o, item });
   }
-  assert.strictEqual(BF.META.verifiedCount, applied);
+  // Une pièce peut avoir deux enseignes : le catalogue retient la moins chère
+  // en stock et garde les deux offres pour la comparaison.
+  for (const id of Object.keys(byId)) {
+    const list = byId[id];
+    const item = list[0].item;
+    const best = list.slice().sort((a, b) =>
+      (a.o.stock === 'out' ? 1 : 0) - (b.o.stock === 'out' ? 1 : 0) || a.o.price - b.o.price)[0].o;
+    assert.ok(!item.est, `un prix vérifié ne doit plus être estimé : ${id}`);
+    assert.strictEqual(item.p, best.price, `le prix retenu n’est pas le moins cher en stock : ${id}`);
+    assert.strictEqual(item.verified.source, best.source);
+    assert.strictEqual(item.verified.date, best.checked_at);
+    assert.match(BF.priceNote(item), /^vérifié le \d{2}\/\d{2}\/\d{4} · /);
+    assert.strictEqual(item.priceOffers.length, list.length, `offres perdues : ${id}`);
+    list.forEach((x) => assert.ok(
+      item.priceOffers.some((p) => p.source === x.o.source && p.p === x.o.price),
+      `offre absente de la comparaison : ${id} ${x.o.source}`));
+    if (list.length > 1) assert.match(BF.priceCompare(item), /^Autres? enseignes? : .*€/, `comparaison absente : ${id}`);
+  }
+  assert.strictEqual(BF.META.verifiedCount, Object.keys(byId).length);
 });
 
 test('aucune offre inventée : chaque prix vérifié porte un lien revendeur', () => {
   const data = JSON.parse(fs.readFileSync(PRICES_JSON, 'utf8'));
   for (const o of data.offers) {
-    assert.match(o.url, /^https:\/\/www\.ldlc\.com\/fiche\//, `source non reconnue : ${o.component_id}`);
+    assert.match(o.url, /^https:\/\/(www\.ldlc\.com\/fiche|www\.materiel\.net\/produit)\//, `source non reconnue : ${o.component_id}`);
     assert.ok(o.price > 0 && o.price < 5000, `prix hors bornes : ${o.component_id}`);
     assert.match(o.checked_at, /^\d{4}-\d{2}-\d{2}$/);
   }
