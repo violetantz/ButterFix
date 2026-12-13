@@ -60,15 +60,17 @@ Le badge en haut de ce fichier pointe vers la dernière exécution de ce workflo
 - **Fourchettes recalées en décembre 2026.** Chaque famille porte un prix arrondi, aligné sur les prix constatés en décembre 2026 chez des revendeurs français (LDLC, TopAchat, Materiel.net, Cybertek, Grosbill, Amazon.fr). Le marché est tendu cette année, surtout sur la mémoire et les cartes graphiques : les fourchettes sont donc plus hautes que les prix de lancement. Le mois de référence est `BF.META.pricePeriod` (« décembre 2026 ») et il est affiché avec la note de prix.
 - **Les générations en fin de vie suivent l’occasion.** RTX 20/30/40, RX 5000/6000, AM4, LGA1200 et 12e génération Intel ne sont plus vendues neuves : leur prix suit les cotes d’occasion, plus volatiles et plus dépendantes de l’état de la pièce.
 - **Les prix vérifiés n’ont pas bougé.** Le recalage touche les estimations de `catalog.js` ; `data/prices.json` et `data/prices.js` restent la seule source des prix vérifiés, avec leur date.
-- **Quelques prix sont vérifiés.** `data/prices.json` garde les prix relevés sur une fiche revendeur, avec l’URL, la date et le stock. Un prix vérifié remplace l’estimation : le « ≈ » disparaît et la ligne affiche « vérifié le 12/12/2026 · LDLC », plus « · rupture » quand le revendeur n’a plus de stock.
+- **41 prix sont vérifiés.** `data/prices.json` garde les prix relevés sur une fiche revendeur, avec l’URL, la date et le stock. Le lot du 13/12/2026 couvre les pièces les plus courantes et vient en entier des fiches LDLC : 7 processeurs, 10 cartes graphiques, 4 kits mémoire, 5 stockages, 5 cartes mères, 4 alimentations, 3 boîtiers et 3 refroidissements. Un prix vérifié remplace l’estimation : le « ≈ » disparaît et la ligne affiche « vérifié le 13/12/2026 · LDLC », plus « · rupture » quand le revendeur n’a plus de stock.
 - **Les prix des modèles déclinés sont des estimations.** Le prix d’un modèle (marque, version) est calculé à partir du prix de la famille avec un coefficient. L’interface affiche « ≈ » devant ces prix, explique le signe et indique la part estimée du total (« Dont X € estimés »).
 - Les scores (`s`) sont des indices relatifs ButterFix, pas des mesures de banc d’essai.
 - Le goulot d’étranglement est une estimation : elle ne tient compte ni du jeu, ni du pilote, ni du refroidissement.
-- Aucun prix n’est inventé à l’exécution : le workflow de prix n’écrit que des offres marquées `verified: true` dans `data/prices.json` (fichier livré vide).
+- Aucun prix n’est inventé à l’exécution : le workflow de prix n’écrit que des offres marquées `verified: true` dans `data/prices.json`, rempli à la main.
 
 ## Prix vérifiés
 
 `data/prices.json` est la source. Chaque offre porte `component_id`, `price`, `source`, `url`, `checked_at`, `stock` et `verified: true`. Une offre sans source, sans date ou sans `verified: true` est refusée.
+
+Le lot du 13/12/2026 a été relevé sur les fiches produit LDLC : le prix affiché, la disponibilité et le nom exact du modèle viennent de la fiche, pas d’un agrégateur. Deux offres sont marquées en rupture (Ryzen 5 5600, Thermalright Peerless Assassin 120 SE) : le prix reste affiché, avec la mention « · rupture ».
 
 ```bash
 npm run prices:build   # régénère data/prices.js, chargé avant catalog.js
