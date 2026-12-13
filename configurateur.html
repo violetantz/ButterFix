@@ -593,46 +593,72 @@ function boot(){
     var box=$('shops');if(!box)return;
     box.innerHTML='';
     box.appendChild(el('h3',null,'Total par enseigne'));
-    box.appendChild(el('p','hint','Addition des pièces choisies au tarif relevé chez chaque enseigne. Une pièce sans tarif relevé, ou en rupture, n’entre pas dans le total. Les frais de port dépendent du poids du colis : ils ne sont pas devinés, saisis-les pour obtenir le total livré.'));
+    box.appendChild(el('p','hint','Addition des pièces choisies au tarif relevé chez chaque enseigne. Une pièce sans tarif relevé, ou en rupture, n’entre pas dans le total. Les frais de port dépendent du poids du colis : ils ne sont pas devinés, saisis-les pour obtenir le total livré. Un prix hors euro est converti au taux de la Banque centrale européenne. Un total partiel n’est pas comparable à un total complet : l’enseigne qui couvre le plus de pièces passe d’abord.'));
     var n=0;for(var k in S)if(S[k])n++;
     if(!n){box.appendChild(el('p','hint','Aucune pièce choisie.'));return}
-    BF.shopView(S).forEach(function(b){
-      var c=el('div','shop');
-      var top=el('div','top');
-      top.appendChild(el('span',null,b.source));
-      top.appendChild(el('b',null,fmt(b.sum)));
-      c.appendChild(top);
-      var line=el('div','line');
-      line.appendChild(el('span',null,b.note));
-      c.appendChild(line);
-      if(!b.priced)c.appendChild(el('p','miss','Aucun tarif relevé chez cette enseigne pour ces pièces.'));
-      var sl=el('label','ship');
-      sl.appendChild(el('span',null,'Frais de port'));
-      var inp=document.createElement('input');
-      inp.type='number';inp.min='0';inp.step='0.01';inp.inputMode='decimal';
-      inp.placeholder='0';inp.autocomplete='off';
-      inp.setAttribute('aria-label','Frais de port '+b.source);
-      inp.value=(ship[b.source]===0||ship[b.source])?ship[b.source]:'';
-      sl.appendChild(inp);
-      c.appendChild(sl);
-      var tl=el('div','line');
-      tl.appendChild(el('span',null,'Total livré'));
-      var lv=el('b',null,'');
-      tl.appendChild(lv);
-      function refresh(){lv.textContent=fmt(BF.shopTotal(b,ship[b.source]).total)}
-      inp.oninput=function(){
-        var v=String(inp.value).replace(',','.');
-        var x=parseFloat(v);
-        if(isFinite(x)&&x>=0)ship[b.source]=x;else delete ship[b.source];
-        saveShip();refresh();
-      };
-      refresh();
-      c.appendChild(tl);
-      if(b.out.length)c.appendChild(el('p','warn','En rupture chez '+b.source+' : '+shortList(b.out)));
-      if(b.missing.length)c.appendChild(el('p','miss','Sans tarif relevé chez '+b.source+' : '+shortList(b.missing)));
-      if(b.stale.length)c.appendChild(el('p','warn',b.stale.length+' offre'+(b.stale.length>1?'s':'')+' de plus de 30 jours : à revérifier.'));
-      box.appendChild(c);
-    });
+    var view=BF.shopView(S),here=[],away=[];
+    view.forEach(function(b){(b.shop.delivers?here:away).push(b)});
+    if(!here.length&&!away.length){box.appendChild(el('p','hint','Aucun tarif relevé pour ces pièces.'));return}
+    here.forEach(function(b){box.appendChild(shopCard(b))});
+    if(away.length){
+      var d=document.createElement('details');d.className='saved';
+      d.appendChild(el('summary',null,'Enseignes qui ne livrent pas en France ('+away.length+')'));
+      away.forEach(function(b){d.appendChild(shopCard(b,true))});
+      box.appendChild(d);
+    }
+  }
+  function shopCard(b,away){
+    var c=el('div','shop');
+    var top=el('div','top');
+    top.appendChild(el('span',null,b.source+(b.shop.country?' · '+b.shop.country:'')));
+    top.appendChild(el('b',null,BF.fmtMoney(b.sum)));
+    c.appendChild(top);
+    var line=el('div','line');
+    line.appendChild(el('span',null,b.note));
+    c.appendChild(line);
+    if(b.shop.currency&&b.shop.currency!=='EUR'){
+      c.appendChild(el('p','miss','Prix en '+(BF.CURSIG[b.shop.currency]||b.shop.currency)+', convertis au taux BCE du '+BF.priceDate(BF.FX.date)+'.'));
+    }
+    if(away){
+      c.appendChild(el('p','warn',b.shop.shipNote||'Ne livre pas en France.'));
+      if(b.out.length)c.appendChild(el('p','warn','En rupture : '+shortList(b.out)));
+      return c;
+    }
+    var sl=el('label','ship');
+    sl.appendChild(el('span',null,'Frais de port'));
+    var inp=document.createElement('input');
+    inp.type='number';inp.min='0';inp.step='0.01';inp.inputMode='decimal';
+    inp.placeholder='—';inp.autocomplete='off';
+    inp.setAttribute('aria-label','Frais de port '+b.source);
+    inp.title=b.shop.shipNote||'';
+    var saved=ship[b.source];
+    inp.value=(saved===null)?'':(saved!==undefined?saved:(b.shop.ship!=null?b.shop.ship:''));
+    sl.appendChild(inp);
+    c.appendChild(sl);
+    var tl=el('div','line');
+    tl.appendChild(el('span',null,'Total livré'));
+    var lv=el('b',null,'');
+    tl.appendChild(lv);
+    function shipNow(){
+      var v=ship[b.source];
+      if(v===null)return 0;
+      if(v===undefined)return b.shop.ship!=null?b.shop.ship:0;
+      return v;
+    }
+    function refresh(){lv.textContent=BF.fmtMoney(BF.shopTotal(b,shipNow()).total)}
+    inp.oninput=function(){
+      var v=String(inp.value).replace(',','.');
+      var x=parseFloat(v);
+      if(isFinite(x)&&x>=0)ship[b.source]=x;else ship[b.source]=null;
+      saveShip();refresh();
+    };
+    refresh();
+    c.appendChild(tl);
+    if(inp.value===''&&b.shop.shipNote)c.appendChild(el('p','miss','Frais non saisis. '+b.shop.shipNote));
+    if(b.out.length)c.appendChild(el('p','warn','En rupture chez '+b.source+' : '+shortList(b.out)));
+    if(b.missing.length)c.appendChild(el('p','miss','Sans tarif relevé chez '+b.source+' : '+shortList(b.missing)));
+    if(b.stale.length)c.appendChild(el('p','warn',b.stale.length+' offre'+(b.stale.length>1?'s':'')+' de plus de 30 jours : à revérifier.'));
+    return c;
   }
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 

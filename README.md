@@ -100,11 +100,35 @@ npm test               # vérifie que data/prices.js est à jour et que les prix
 - Un prix vérifié peut bouger vite : la date affichée dit quand il a été relevé, pas qu’il est valable aujourd’hui.
 - **Un prix de plus de 30 jours est marqué.** Passé ce délai (`BF.STALE_DAYS`), la mention devient « vérifié le 12/11/2026 · LDLC · à revérifier ». Le prix et sa date restent affichés, mais ils ne passent plus pour actuels. `BF.priceStale(item)` donne la réponse dans le code ; la mention apparaît dans le configurateur, le catalogue et la fiche imprimable.
 
+## Enseignes, pays et monnaies
+
+`BF.SHOPS` (dans `catalog.js`) décrit chaque enseigne relevée : pays, monnaie, livraison en France, montant des frais de port quand la boutique le publie, note et lien vers la page de livraison.
+
+| Enseigne | Pays | Monnaie | Livre en France | Frais publiés vers la France |
+|---|---|---|---|---|
+| LDLC | FR | EUR | oui | au poids, dès 1,95 € |
+| Materiel.net | FR | EUR | oui | au poids |
+| Amazon.fr | FR | EUR | oui | 3,99 € par livraison |
+| Amazon.de | DE | EUR | oui | 4,49 € + 1,49 €/kg |
+| Amazon.it, .es, .nl | IT, ES, NL | EUR | oui | au panier |
+| Amazon.co.uk | GB | GBP | oui | au panier, droits et TVA en sus |
+| Alternate.fr | FR | EUR | oui | 10,98 € par colis |
+| Alternate.de | DE | EUR | non | commande sur devis |
+| Rue du Commerce | FR | EUR | oui | gratuit dès 39 € |
+| Drako.it | IT | EUR | oui | au panier |
+| ProLine.pl, Morele.net | PL | PLN | non | tarifs polonais |
+
+Un prix relevé hors zone euro garde sa monnaie d’origine dans `data/prices.json` (`currency: "GBP"`). `scripts/build-prices.js` le convertit en euros avec `BF.FX.rates`, le taux de référence de la Banque centrale européenne, et sa date. Aucun taux n’est écrit à la main sans date : `BF.toEuro(montant, monnaie)` renvoie `null` si le taux manque.
+
+Pour changer un taux : relève-le sur `BF.FX.url`, puis mets à jour `BF.FX.date` et `BF.FX.rates` dans `catalog.js` et relance `npm run prices:build`.
+
 ## Total par enseigne
 
-Le configurateur additionne la configuration chez chaque enseigne, sous le total indicatif. `BF.shopBasket(build, 'LDLC')` et `BF.shopBasket(build, 'Materiel.net')` ne comptent que les pièces qui ont un tarif relevé chez cette enseigne. Une pièce sans offre relevée, ou en rupture, n’entre pas dans le total : elle est listée à part. `BF.shopTotal(basket, frais)` ajoute les frais de port saisis pour donner le total livré.
+Le configurateur additionne la configuration chez chaque enseigne, sous le total indicatif. `BF.shopBasket(build, enseigne)` ne compte que les pièces qui ont un tarif relevé chez cette enseigne. Une pièce sans offre relevée, ou en rupture, n’entre pas dans le total : elle est listée à part. `BF.shopTotal(basket, frais)` ajoute les frais de port pour donner le total livré. `BF.shopView(build)` liste toutes les enseignes du panier, la plus complète d’abord, puis la moins chère à couverture égale.
 
-Les frais de port ne sont pas écrits dans le code : ils dépendent du poids du colis et du transporteur. Le configurateur les demande et garde la saisie en `localStorage` (`butterfix.ship.v1`). Tant que rien n’est saisi, le total livré vaut le total des pièces.
+Les frais de port d’un montant variable ne sont pas écrits dans le code : ils dépendent du poids du colis et du transporteur. Quand la boutique publie un montant fixe, la vue le pré-remplit et garde la note. Sinon le champ reste vide, avec la raison. La saisie est conservée en `localStorage` (`butterfix.ship.v1`). Tant que rien n’est saisi, le total livré vaut le total des pièces.
+
+Une boutique qui ne livre pas en France apparaît dans un bloc replié : son prix existe, mais on ne peut pas se faire livrer.
 
 ## Filtre « compatible avec ma configuration »
 
@@ -187,3 +211,6 @@ Tant que `data/prices.json` reste vide, le script ne modifie rien.
 - Pas de vérification des connecteurs d’alimentation (nombre de PCIe 8 broches), des slots M.2 ni des dimensions internes autres que GPU/ventirad/radiateur.
 - Les cartes mères sont regroupées par chipset : le modèle exact (et donc le prix) varie.
 - Pas de comparaison de prix en temps réel : aucune API gratuite et fiable n’a été retenue.
+- Beaucoup de boutiques refusent un client HTTP simple. Relevé du 13/12/2026 : refus ou page vide chez Grosbill, Cybertek, 1FODiscount, Fnac, TopAchat, Cdiscount, Boulanger, Hardware-Planet, Mindfactory, Caseking, Cyberport, Galaxus, Conrad, MediaMarkt, Kaufland, Otto, PcComponentes, MediaWorld, ePrice, MediaExpert, x-kom, Azerty, ProShop, Scan, Overclockers, Ebuyer, Newegg, Micro Center et Amazon.com. Elles ne sont pas dans le dépôt : aucun prix ne peut y être lu sans navigateur.
+- Une offre Amazon peut venir d’un vendeur du marché (marketplace), pas d’Amazon. Le nom du vendeur n’est pas toujours lisible sans JavaScript : vérifie-le avant d’acheter.
+- Les frais de port réels dépendent du poids, de l’encombrement et de l’adresse. Les montants pré-remplis sont les tarifs publiés, pas le montant de la commande.

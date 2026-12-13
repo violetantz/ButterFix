@@ -33,7 +33,23 @@ function readJson() {
   }
 }
 
-function problems(o) {
+const BF0 = require(path.join(ROOT, 'catalog.js'));
+
+function currencyOf(o, data) {
+  return (o && o.currency) || (data && data.currency) || 'EUR';
+}
+
+// Un prix relevé dans une autre monnaie passe en euros avec le taux de
+// référence (BF.FX). Le prix d’origine reste dans l’offre.
+function euroOf(o, data) {
+  const cur = currencyOf(o, data);
+  if (cur === 'EUR') return o.price;
+  const rate = BF0.FX.rates[cur];
+  if (!rate) return null;
+  return Math.round((o.price / rate) * 100) / 100;
+}
+
+function problems(o, data) {
   const out = [];
   if (!o || typeof o !== 'object') return ['offre illisible'];
   if (!o.component_id) out.push('component_id manquant');
@@ -41,6 +57,7 @@ function problems(o) {
   if (!o.source) out.push('source manquante');
   if (!o.checked_at || isNaN(Date.parse(o.checked_at))) out.push('checked_at invalide');
   if (o.verified !== true) out.push('verified n’est pas true');
+  if (!BF0.FX.rates[currencyOf(o, data)]) out.push('monnaie inconnue : ' + currencyOf(o, data));
   return out;
 }
 
@@ -62,7 +79,7 @@ function build() {
   const byId = {};
   let skipped = 0;
   for (const offer of data.offers) {
-    const bad = problems(offer);
+    const bad = problems(offer, data);
     if (bad.length) {
       console.warn(`⚠️  Refusée (${(offer && offer.component_id) || 'sans identifiant'}) : ${bad.join(', ')}`);
       skipped++;
@@ -73,14 +90,16 @@ function build() {
       skipped++;
       continue;
     }
+    const currency = currencyOf(offer, data);
     const clean = {
-      p: offer.price,
+      p: euroOf(offer, data),
+      native: offer.price,
+      currency: currency,
       source: offer.source,
       date: offer.checked_at,
       url: offer.url || '',
       stock: offer.stock === 'out' ? 'out' : 'in',
-      model: offer.model || '',
-      currency: offer.currency || data.currency || 'EUR'
+      model: offer.model || ''
     };
     (byId[offer.component_id] = byId[offer.component_id] || []).push(clean);
   }
@@ -93,6 +112,7 @@ function build() {
     const best = list[0];
     table[id] = {
       p: best.p,
+      native: best.native,
       source: best.source,
       date: best.date,
       url: best.url,
@@ -120,8 +140,11 @@ function build() {
   }
 
   fs.writeFileSync(OUT, body);
+  const sources = {};
+  data.offers.forEach((o) => { if (o && o.source) sources[o.source] = 1; });
   console.log(`✅ ${Object.keys(table).length} prix vérifié(s) écrit(s) dans data/prices.js, ` +
-    `${data.offers.length - skipped} offre(s), ${compared} pièce(s) avec deux enseignes` +
+    `${data.offers.length - skipped} offre(s) sur ${Object.keys(sources).length} enseigne(s), ` +
+    `${compared} pièce(s) avec plusieurs enseignes` +
     (skipped ? `, ${skipped} offre(s) ignorée(s).` : '.'));
 }
 

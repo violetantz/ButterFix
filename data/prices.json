@@ -1,5 +1,5 @@
 {
-  "_comment": "Prix relevés à la main sur la fiche d’un revendeur, le jour indiqué dans checked_at. Aucun prix n’est inventé : une offre sans source, sans date ou sans verified:true est refusée. « npm run prices:build » régénère data/prices.js utilisé par le site.",
+  "_comment": "Prix relevés à la main sur la fiche d’un revendeur, le jour indiqué dans checked_at. Aucun prix n’est inventé : une offre sans source, sans date ou sans verified:true est refusée. currency donne la monnaie de la fiche : un prix hors euro est converti en euros par scripts/build-prices.js avec le taux BF.FX et sa date. « npm run prices:build » régénère data/prices.js utilisé par le site.",
   "currency": "EUR",
   "offers": [
     {
@@ -705,6 +705,381 @@
       "checked_at": "2026-12-13",
       "stock": "in",
       "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 124.17,
+      "currency": "EUR",
+      "source": "Amazon.fr",
+      "url": "https://www.amazon.fr/dp/B0D6NN6TM7",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM514",
+      "model": "AMD Ryzen 7 9700X",
+      "price": 207.49,
+      "currency": "EUR",
+      "source": "Amazon.fr",
+      "url": "https://www.amazon.fr/dp/B0D6NMDNNX",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM515",
+      "model": "AMD Ryzen 7 9800X3D",
+      "price": 308.32,
+      "currency": "EUR",
+      "source": "Amazon.fr",
+      "url": "https://www.amazon.fr/dp/B0DKFMSMYK",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "gRTX501-msi",
+      "model": "MSI GeForce RTX 5060 Ventus 2X OC 8 Go",
+      "price": 499.99,
+      "currency": "EUR",
+      "source": "Amazon.fr",
+      "url": "https://www.amazon.fr/dp/B0972BP9YR",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "mx25-asus-tuf-gaming-b650m-plus",
+      "model": "ASUS TUF GAMING B650M-PLUS",
+      "price": 141.66,
+      "currency": "EUR",
+      "source": "Amazon.fr",
+      "url": "https://www.amazon.fr/dp/B0BHHVJ3HJ",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cs78",
+      "model": "Fractal Design North Charcoal Black",
+      "price": 108.32,
+      "currency": "EUR",
+      "source": "Amazon.fr",
+      "url": "https://www.amazon.fr/dp/B09V878FXQ",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "st12-samsung-9100-pro",
+      "model": "Samsung SSD 9100 PRO 1 To",
+      "price": 179.99,
+      "currency": "EUR",
+      "source": "Amazon.fr",
+      "url": "https://www.amazon.fr/dp/B0DWFMD52T",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "ps750Gold-corsair-rme",
+      "model": "Corsair RM750e (2025)",
+      "price": 87.42,
+      "currency": "EUR",
+      "source": "Amazon.fr",
+      "url": "https://www.amazon.fr/dp/B0DMTMK2Q5",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 145.89,
+      "currency": "EUR",
+      "source": "Amazon.de",
+      "url": "https://www.amazon.de/dp/B0D6NN6TM7",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "mx10-msi-mag-b650-tomahawk-wifi",
+      "model": "MSI MAG B650 TOMAHAWK WIFI",
+      "price": 208.11,
+      "currency": "EUR",
+      "source": "Amazon.de",
+      "url": "https://www.amazon.de/dp/B0BHCCNSRH",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "ps750Gold-corsair-rme",
+      "model": "Corsair RM750e (2025)",
+      "price": 70.12,
+      "currency": "EUR",
+      "source": "Amazon.de",
+      "url": "https://www.amazon.de/dp/B0DMTMK2Q5",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 153.85,
+      "currency": "EUR",
+      "source": "Amazon.it",
+      "url": "https://www.amazon.it/dp/B0D6NN6TM7",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "mx10-msi-mag-b650-tomahawk-wifi",
+      "model": "MSI MAG B650 TOMAHAWK WIFI",
+      "price": 205.09,
+      "currency": "EUR",
+      "source": "Amazon.it",
+      "url": "https://www.amazon.it/dp/B0BHCCNSRH",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "ps750Gold-corsair-rme",
+      "model": "Corsair RM750e (2025)",
+      "price": 85.98,
+      "currency": "EUR",
+      "source": "Amazon.it",
+      "url": "https://www.amazon.it/dp/B0DMTMK2Q5",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cl20",
+      "model": "Thermalright Peerless Assassin 120 SE",
+      "price": 58.51,
+      "currency": "EUR",
+      "source": "Amazon.it",
+      "url": "https://www.amazon.it/dp/B09LGY38L4",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 135.53,
+      "currency": "EUR",
+      "source": "Amazon.es",
+      "url": "https://www.amazon.es/dp/B0D6NN6TM7",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 165.99,
+      "currency": "EUR",
+      "source": "Amazon.nl",
+      "url": "https://www.amazon.nl/dp/B0D6NN6TM7",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "mx10-msi-mag-b650-tomahawk-wifi",
+      "model": "MSI MAG B650 TOMAHAWK WIFI",
+      "price": 204.45,
+      "currency": "GBP",
+      "source": "Amazon.co.uk",
+      "url": "https://www.amazon.co.uk/dp/B0BHCCNSRH",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "ps750Gold-corsair-rme",
+      "model": "Corsair RM750e (2025)",
+      "price": 96.3,
+      "currency": "GBP",
+      "source": "Amazon.co.uk",
+      "url": "https://www.amazon.co.uk/dp/B0DMTLSJC3",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 267,
+      "currency": "EUR",
+      "source": "Alternate.fr",
+      "url": "https://www.alternate.fr/AMD/Ryzen-5-9600X-Prozessor/html/product/100065801",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "mx12-msi-mag-b850-tomahawk-wifi",
+      "model": "MSI MAG B850 TOMAHAWK WIFI",
+      "price": 256,
+      "currency": "EUR",
+      "source": "Alternate.fr",
+      "url": "https://www.alternate.fr/MSI/MAG-B850-TOMAHAWK-WIFI-Mainboard/html/product/100165399",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cs78",
+      "model": "Fractal Design North Charcoal Black",
+      "price": 161.9,
+      "currency": "EUR",
+      "source": "Alternate.fr",
+      "url": "https://www.alternate.fr/Fractal-Design/North-Charcoal-Black-Tower-Geh%C3%A4use/html/product/1858064",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "ps850Gold-be-quiet-pure-power-12-m",
+      "model": "be quiet! Pure Power 12 850 W",
+      "price": 110.9,
+      "currency": "EUR",
+      "source": "Alternate.fr",
+      "url": "https://www.alternate.fr/be-quiet/Pure-Power-12-850W-PC-Netzteil/html/product/100095251",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 264,
+      "currency": "EUR",
+      "source": "Alternate.de",
+      "url": "https://www.alternate.de/AMD/Ryzen-5-9600X-Prozessor/html/product/100065801",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM515",
+      "model": "AMD Ryzen 7 9800X3D",
+      "price": 439,
+      "currency": "EUR",
+      "source": "Alternate.de",
+      "url": "https://www.alternate.de/AMD/Ryzen-7-9800X3D-Prozessor/html/product/100093605",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "mx12-msi-mag-b850-tomahawk-wifi",
+      "model": "MSI MAG B850 TOMAHAWK WIFI",
+      "price": 253,
+      "currency": "EUR",
+      "source": "Alternate.de",
+      "url": "https://www.alternate.de/MSI/MAG-B850-TOMAHAWK-WIFI-Mainboard/html/product/100165399",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cs78",
+      "model": "Fractal Design North Charcoal Black",
+      "price": 159.9,
+      "currency": "EUR",
+      "source": "Alternate.de",
+      "url": "https://www.alternate.de/Fractal-Design/North-Charcoal-Black-Tower-Geh%C3%A4use/html/product/1858064",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "st10-samsung-990-evo-plus",
+      "model": "Samsung 990 EVO Plus 2 To",
+      "price": 387,
+      "currency": "EUR",
+      "source": "Alternate.de",
+      "url": "https://www.alternate.de/Samsung/990-EVO-Plus-2-TB-SSD/html/product/100080170",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "ps850Gold-be-quiet-pure-power-12-m",
+      "model": "be quiet! Pure Power 12 850 W",
+      "price": 109.9,
+      "currency": "EUR",
+      "source": "Alternate.de",
+      "url": "https://www.alternate.de/be-quiet/Pure-Power-12-850W-PC-Netzteil/html/product/100095251",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "gRTX501-asus",
+      "model": "ASUS GeForce RTX 5060 DUAL OC 8 Go",
+      "price": 557,
+      "currency": "EUR",
+      "source": "Alternate.de",
+      "url": "https://www.alternate.de/ASUS/GeForce-RTX-5060-DUAL-OC-8GB-Grafikkarte/html/product/100129563",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X (vendu par Leasi)",
+      "price": 179.19,
+      "currency": "EUR",
+      "source": "Rue du Commerce",
+      "url": "https://www.rueducommerce.fr/p/r24075877186.html",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 209.9,
+      "currency": "EUR",
+      "source": "Drako.it",
+      "url": "https://www.drako.it/drako_catalog/product_info.php?products_id=30705",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 799,
+      "currency": "PLN",
+      "source": "ProLine.pl",
+      "url": "https://proline.pl/procesor-amd-ryzen-5-9600x-am5-p8122383",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
+    },
+    {
+      "component_id": "cAM513",
+      "model": "AMD Ryzen 5 9600X",
+      "price": 804.1,
+      "currency": "PLN",
+      "source": "Morele.net",
+      "url": "https://www.morele.net/procesor-amd-ryzen-5-9600x-3-9-ghz-32-mb-box-100-100001405wof-13331760",
+      "checked_at": "2026-12-13",
+      "stock": "in",
+      "verified": true
     }
-  ]
+  ],
+  "fx": "Les taux de change viennent de BF.FX (catalog.js) : taux de référence de la Banque centrale européenne."
 }

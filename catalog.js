@@ -315,10 +315,10 @@ function bottleneck(c,g,res,usage){
 // Quelques modèles ont en plus un prix relevé sur une fiche revendeur :
 // data/prices.json en est la source, data/prices.js sa version pour le site.
 var META={
-  priceNote:'Prix indicatifs : fourchettes estimées en décembre 2026, arrondies, d’après les prix constatés chez des revendeurs français. Un prix vérifié porte sa source et sa date ; quand deux enseignes sont relevées, le prix affiché est le moins cher en stock et l’autre tarif suit seulement s’il diffère, ou si le stock diffère ; les autres prix sont des estimations à contrôler chez le revendeur avant d’acheter.',
+  priceNote:'Prix indicatifs : fourchettes estimées en décembre 2026, arrondies, d’après les prix constatés chez des revendeurs. Un prix vérifié porte sa source et sa date ; quand plusieurs enseignes sont relevées, le prix affiché est le moins cher en stock, et les autres tarifs suivent quand ils diffèrent ; les autres prix sont des estimations à contrôler chez le revendeur avant d’acheter.',
   usedNote:'Les générations qui ne sont plus vendues neuves (RTX 20/30/40, RX 5000/6000, AM4, LGA1200, 12e gén. Intel) suivent le marché de l’occasion : leur prix bouge plus vite et varie plus selon l’état.',
   variantNote:'Le signe ≈ marque un prix estimé à partir du prix de la famille (marque ou version déclinée). Ce n’est pas un prix relevé chez un revendeur.',
-  compareNote:'Quand deux enseignes sont relevées, la ligne sous le prix donne les deux tarifs. Le prix affiché est le moins cher en stock.',
+  compareNote:'Quand plusieurs enseignes sont relevées, la ligne sous le prix donne les autres tarifs. Le prix affiché est le moins cher en stock. Un prix hors euro est converti au taux de la Banque centrale européenne, avec sa date.',
   verifiedNote:'Un prix vérifié vient d’une fiche revendeur, relevé le jour indiqué. Il peut avoir changé depuis : vérifie le tarif avant d’acheter. Une offre de plus de 30 jours porte la mention « à revérifier ».',
   scoreNote:'Scores et consommations : ordres de grandeur pour comparer, pas des mesures.',
   updated:'2026-12',
@@ -452,24 +452,88 @@ function priceNote(it){
 // Deux enseignes relevées pour la même pièce : le prix affiché est le moins
 // cher. La ligne de comparaison ne sort que si l’autre offre change quelque
 // chose pour l’achat : tarif différent, ou stock différent à tarif égal.
+function offerPrice(o){
+  if(o.currency&&o.currency!=='EUR'&&o.native!=null)return money(o.native,o.currency)+' ('+fmt(o.p)+')';
+  return fmt(o.p);
+}
 function priceCompare(it){
   var list=it&&it.priceOffers;
   if(!list||list.length<2)return'';
   var best=list[0],parts=[];
   list.slice(1).forEach(function(o){
+    if(parts.length>=2)return;
     var name=o.source||'revendeur';
-    if(o.p!==best.p)parts.push(name+' '+fmt(o.p));
+    if(o.p!==best.p)parts.push(name+' '+offerPrice(o));
     else if((o.stock||'in')!==(best.stock||'in'))parts.push(name+(o.stock==='out'?' en rupture':' en stock'));
   });
   if(!parts.length)return'';
-  return (parts.length>1?'Autres enseignes : ':'Autre enseigne : ')+parts.join(' · ');
+  var rest=list.length-1-parts.length;
+  return (parts.length>1?'Autres enseignes : ':'Autre enseigne : ')+parts.join(' · ')+
+    (rest>0?' · et '+rest+' autre'+(rest>1?'s':'')+'' : '');
 }
-// Addition d’une configuration par enseigne. Chaque pièce est prise au tarif
-// relevé chez cette enseigne (data/prices.json). Une pièce sans offre relevée
-// chez elle n’entre pas dans le total : la vue dit combien il en manque.
-// Les frais de port ne sont pas devinés : ils dépendent du poids et du
-// transporteur. La vue les laisse saisir, puis calcule le total livré.
-var RETAILERS=['LDLC','Materiel.net'];
+// Enseignes relevées. country : pays de la boutique. currency : monnaie
+// affichée sur la fiche. delivers : la boutique livre-t-elle en France ?
+// ship : frais de port publiés vers la France, par commande, quand la boutique
+// donne un montant fixe. null : le montant dépend du poids, on ne le devine pas.
+// shipNote et shipUrl disent d’où vient le montant.
+var SHOPS={
+  'LDLC':{country:'FR',currency:'EUR',delivers:true,ship:null,
+    shipNote:'Frais calculés selon le poids, dès 1,95 €.',
+    shipUrl:'https://www.ldlc.com/aide/21-frais-de-port'},
+  'Materiel.net':{country:'FR',currency:'EUR',delivers:true,ship:null,
+    shipNote:'Frais calculés selon le poids et le volume.',
+    shipUrl:'https://www.materiel.net/faq-informations/q121-informations-generales'},
+  'Amazon.fr':{country:'FR',currency:'EUR',delivers:true,ship:3.99,
+    shipNote:'3,99 € par livraison standard. Gratuit avec Prime.',
+    shipUrl:'https://www.amazon.fr/gp/help/customer/display.html?nodeId=GZXW7X6AKTHNUP6H'},
+  'Amazon.de':{country:'DE',currency:'EUR',delivers:true,ship:4.49,
+    shipNote:'4,49 € par livraison, plus 1,49 € par kg.',
+    shipUrl:'https://www.amazon.de/gp/help/customer/display.html?nodeId=GA6MMBQJBJ5QYUDW'},
+  'Amazon.it':{country:'IT',currency:'EUR',delivers:true,ship:null,shipNote:'Montant calculé au panier.',shipUrl:''},
+  'Amazon.es':{country:'ES',currency:'EUR',delivers:true,ship:null,shipNote:'Montant calculé au panier.',shipUrl:''},
+  'Amazon.nl':{country:'NL',currency:'EUR',delivers:true,ship:null,shipNote:'Montant calculé au panier.',shipUrl:''},
+  'Amazon.co.uk':{country:'GB',currency:'GBP',delivers:true,ship:null,
+    shipNote:'Prix hors droits et hors TVA française : Amazon ajoute une caution de frais d’importation.',
+    shipUrl:'https://www.amazon.co.uk/gp/help/customer/display.html?nodeId=202016890'},
+  'Alternate.fr':{country:'FR',currency:'EUR',delivers:true,ship:10.98,
+    shipNote:'10,98 € par colis standard, hors encombrant.',
+    shipUrl:'https://www.alternate.fr/AIDE/Envoi-livraison'},
+  'Alternate.de':{country:'DE',currency:'EUR',delivers:false,ship:null,
+    shipNote:'Ne livre pas en France : une commande étrangère est une demande de devis.',
+    shipUrl:'https://www.alternate.de/HILFE/Bestellm%C3%B6glichkeiten/Europaweit-bestellen'},
+  'Rue du Commerce':{country:'FR',currency:'EUR',delivers:true,ship:null,
+    shipNote:'Gratuit dès 39 € à domicile pour les produits vendus par Rue du Commerce.',
+    shipUrl:'https://www.rueducommerce.fr/aide/999-frais-de-port/'},
+  'ProLine.pl':{country:'PL',currency:'PLN',delivers:false,ship:null,
+    shipNote:'Tarifs de livraison polonais, aucune livraison en France annoncée.',
+    shipUrl:'https://proline.pl/dostawa'},
+  'Morele.net':{country:'PL',currency:'PLN',delivers:false,ship:null,
+    shipNote:'Place de marché polonaise, pas de livraison en France annoncée.',shipUrl:''},
+  'Drako.it':{country:'IT',currency:'EUR',delivers:true,ship:null,
+    shipNote:'Livre dans l’Union européenne, montant calculé au panier.',
+    shipUrl:'https://www.drako.it/drako_catalog/info/costi-di-spedizione'}
+};
+// Taux de change de référence. Une boutique hors zone euro affiche sa monnaie :
+// le prix en euros vient de ce taux, avec sa date. Aucun taux n’est inventé.
+var FX={date:'2026-12-11',source:'Banque centrale européenne',
+  url:'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml',
+  rates:{EUR:1,USD:1.082,GBP:0.83505,PLN:4.4675}};
+var CURSIG={EUR:'€',GBP:'£',USD:'$',PLN:'zł'};
+function shopInfo(source){return SHOPS[source]||{country:'',currency:'EUR',delivers:true,ship:null,shipNote:'',shipUrl:''}}
+function money(n,cur){cur=cur||'EUR';return Number(n).toLocaleString('fr-FR')+' '+(CURSIG[cur]||cur)}
+// Montant d’un total : deux décimales dès qu’il y a des centimes.
+function fmtMoney(n){
+  var v=Math.round(Number(n)*100)/100;
+  var opts=v%1===0?{}:{minimumFractionDigits:2,maximumFractionDigits:2};
+  return v.toLocaleString('fr-FR',opts)+' €';
+}
+// Un montant en monnaie étrangère devient un montant en euros. null si le taux
+// manque : la vue affiche alors la monnaie d’origine seule.
+function toEuro(amount,currency){
+  var cur=currency||'EUR',r=FX.rates[cur];
+  if(!r||!isFinite(amount))return null;
+  return Math.round((amount/r)*100)/100;
+}
 function offerAt(it,source){
   var list=(it&&it.priceOffers)||[];
   for(var i=0;i<list.length;i++)if((list[i].source||'')===source)return list[i];
@@ -492,7 +556,8 @@ function shopBasket(build,source){
   });
   var priced=rows.length-missing.length,available=priced-out.length;
   sum=Math.round(sum*100)/100;
-  return {source:source,rows:rows,sum:sum,priced:priced,available:available,missing:missing,out:out,stale:stale,
+  var shop=shopInfo(source);
+  return {source:source,shop:shop,rows:rows,sum:sum,priced:priced,available:available,missing:missing,out:out,stale:stale,
     note:rows.length?(available+' pièce'+(available>1?'s':'')+' sur '+rows.length+' au tarif relevé et en stock'):'Aucune pièce choisie'};
 }
 function shopTotal(basket,shipping){
@@ -501,7 +566,27 @@ function shopTotal(basket,shipping){
   var sum=basket?basket.sum:0;
   return {ship:ship,parts:sum,total:sum+ship};
 }
-function shopView(build){return RETAILERS.map(function(s){return shopBasket(build,s)})}
+// Toutes les enseignes qui ont une offre relevée sur la configuration, la
+// mieux livrée d’abord. Les boutiques qui ne livrent pas en France passent à
+// la fin : leur prix existe, mais on ne peut pas se faire livrer.
+function shopView(build){
+  var seen={};
+  CAT_ORDER.forEach(function(cat){
+    var it=build&&build[cat];
+    if(!it)return;
+    (it.priceOffers||[]).forEach(function(o){if(o.source)seen[o.source]=1});
+  });
+  var list=Object.keys(seen).map(function(s){return shopBasket(build,s)});
+  list.forEach(function(b){b.livred=shopTotal(b,b.shop.ship).total});
+  // Un total partiel ne se compare pas à un total complet : l’enseigne qui
+  // couvre le plus de pièces passe d’abord, puis la moins chère à couverture
+  // égale. Les boutiques qui ne livrent pas en France passent à la fin.
+  list.sort(function(a,b){
+    if(a.shop.delivers!==b.shop.delivers)return a.shop.delivers?-1:1;
+    return b.available-a.available||a.livred-b.livred||a.source.localeCompare(b.source);
+  });
+  return list;
+}
 function priceIndex(){
   var map={},c,i;
   for(c in CAT){
@@ -520,9 +605,9 @@ function applyPrices(table){
     if(!it||!o||typeof o.p!=='number'||!(o.p>0))continue;
     it.p=o.p;it.est=false;
     it.verified={source:o.source||'',date:o.date||'',url:o.url||'',stock:o.stock||'',model:o.model||''};
-    var list=(o.offers&&o.offers.length)?o.offers:[{p:o.p,source:o.source,date:o.date,url:o.url,stock:o.stock,model:o.model}];
+    var list=(o.offers&&o.offers.length)?o.offers:[{p:o.p,native:o.native,currency:o.currency,source:o.source,date:o.date,url:o.url,stock:o.stock,model:o.model}];
     it.priceOffers=list.map(function(x){
-      return {p:x.p,source:x.source||'',date:x.date||'',url:x.url||'',stock:x.stock||'',model:x.model||''};
+      return {p:x.p,native:x.native,currency:x.currency||'EUR',source:x.source||'',date:x.date||'',url:x.url||'',stock:x.stock||'',model:x.model||''};
     });
     n++;
   }
@@ -535,7 +620,8 @@ if(root.BF_PRICES)applyPrices(root.BF_PRICES);
 var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,CAT_ORDER:CAT_ORDER,CAT_LABEL:CAT_LABEL,
   sheetRows:sheetRows,findItem:findItem,encodeIds:encodeIds,decodeIds:decodeIds,unfits:unfits,fits:fits,
   priceNote:priceNote,priceDate:priceDate,priceStale:priceStale,daysSince:daysSince,STALE_DAYS:STALE_DAYS,priceCompare:priceCompare,applyPrices:applyPrices,
-  RETAILERS:RETAILERS,shopBasket:shopBasket,shopTotal:shopTotal,shopView:shopView,
+  SHOPS:SHOPS,FX:FX,CURSIG:CURSIG,shopInfo:shopInfo,money:money,fmtMoney:fmtMoney,toEuro:toEuro,offerPrice:offerPrice,
+  shopBasket:shopBasket,shopTotal:shopTotal,shopView:shopView,
   fmt:fmt,power:power,problems:problems,
   warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,estimatedTotal:estimatedTotal,slug:slug,
   mbTier:mbTier,brandOf:brandOf};

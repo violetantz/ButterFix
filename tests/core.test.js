@@ -300,15 +300,16 @@ test('chaque offre vérifiée remplace le prix du catalogue', () => {
     const list = byId[id];
     const item = list[0].item;
     const best = list.slice().sort((a, b) =>
-      (a.o.stock === 'out' ? 1 : 0) - (b.o.stock === 'out' ? 1 : 0) || a.o.price - b.o.price)[0].o;
+      (a.o.stock === 'out' ? 1 : 0) - (b.o.stock === 'out' ? 1 : 0) ||
+      BF.toEuro(a.o.price, a.o.currency) - BF.toEuro(b.o.price, b.o.currency))[0].o;
     assert.ok(!item.est, `un prix vérifié ne doit plus être estimé : ${id}`);
-    assert.strictEqual(item.p, best.price, `le prix retenu n’est pas le moins cher en stock : ${id}`);
+    assert.strictEqual(item.p, BF.toEuro(best.price, best.currency), `le prix retenu n’est pas le moins cher en stock : ${id}`);
     assert.strictEqual(item.verified.source, best.source);
     assert.strictEqual(item.verified.date, best.checked_at);
     assert.match(BF.priceNote(item), /^vérifié le \d{2}\/\d{2}\/\d{4} · /);
     assert.strictEqual(item.priceOffers.length, list.length, `offres perdues : ${id}`);
     list.forEach((x) => assert.ok(
-      item.priceOffers.some((p) => p.source === x.o.source && p.p === x.o.price),
+      item.priceOffers.some((p) => p.source === x.o.source && p.p === BF.toEuro(x.o.price, x.o.currency)),
       `offre absente de la comparaison : ${id} ${x.o.source}`));
     // La ligne de comparaison ne sort que si le tarif ou le stock diffère.
     const other = item.priceOffers.slice(1);
@@ -322,9 +323,11 @@ test('chaque offre vérifiée remplace le prix du catalogue', () => {
 test('aucune offre inventée : chaque prix vérifié porte un lien revendeur', () => {
   const data = JSON.parse(fs.readFileSync(PRICES_JSON, 'utf8'));
   for (const o of data.offers) {
-    assert.match(o.url, /^https:\/\/(www\.ldlc\.com\/fiche|www\.materiel\.net\/produit)\//, `source non reconnue : ${o.component_id}`);
+    assert.match(o.url, /^https:\/\/(www\.ldlc\.com\/fiche|www\.materiel\.net\/produit|www\.amazon\.[a-z.]+\/dp|www\.alternate\.(fr|de)\/|www\.rueducommerce\.fr\/p|www\.drako\.it\/|proline\.pl\/|www\.morele\.net\/)/, `source non reconnue : ${o.component_id}`);
     assert.ok(o.price > 0 && o.price < 5000, `prix hors bornes : ${o.component_id}`);
     assert.match(o.checked_at, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(BF.SHOPS[o.source], `enseigne inconnue : ${o.source}`);
+    assert.strictEqual(BF.SHOPS[o.source].currency, o.currency || 'EUR', `monnaie incohérente : ${o.source}`);
   }
 });
 
@@ -394,10 +397,60 @@ test('l’addition par enseigne ne compte que les tarifs relevés', () => {
   const old = BF.shopBasket({ cpu: { n: 'Vieux', priceOffers: [{ p: 10, source: 'LDLC', date: '2020-01-01' }] } }, 'LDLC');
   assert.strictEqual(old.stale.length, 1);
 
-  assert.deepStrictEqual(BF.RETAILERS, ['LDLC', 'Materiel.net']);
-  assert.strictEqual(BF.shopView({}).length, 2);
+  // Toutes les enseignes relevées sur les pièces, la mieux livrée d’abord.
+  const view = BF.shopView(build);
+  assert.deepStrictEqual(view.map((b) => b.source), ['LDLC', 'Materiel.net'], 'les deux enseignes sont listées, la moins chère livrée d’abord');
   assert.strictEqual(BF.shopBasket({}, 'LDLC').priced, 0);
   assert.match(BF.shopBasket({}, 'LDLC').note, /Aucune pièce choisie/);
+  assert.strictEqual(BF.shopInfo('LDLC').country, 'FR');
+  assert.strictEqual(BF.shopInfo('Inconnu').delivers, true, 'une enseigne absente de la table reste utilisable');
+});
+
+test('une enseigne étrangère affiche sa monnaie et livre ou non en France', () => {
+  const cpu = { n: 'Processeur', priceOffers: [{ p: 237.05, native: 198, currency: 'GBP', source: 'Amazon.co.uk', stock: 'in', date: '2026-12-13' }] };
+  const gpu = { n: 'Carte graphique', priceOffers: [{ p: 100, native: 100, currency: 'EUR', source: 'Amazon.fr', stock: 'in', date: '2026-12-13' }] };
+  const build = { cpu: cpu, gpu: gpu };
+
+  assert.strictEqual(BF.money(198, 'GBP'), '198 £');
+  assert.strictEqual(BF.money(10, 'EUR'), '10 €');
+  assert.strictEqual(BF.offerPrice(cpu.priceOffers[0]), '198 £ (237,05 €)');
+  assert.strictEqual(BF.shopInfo('Amazon.co.uk').currency, 'GBP');
+  assert.strictEqual(BF.shopInfo('Amazon.co.uk').delivers, true);
+  assert.strictEqual(BF.shopInfo('Alternate.de').delivers, false, 'ALTERNATE.de ne livre pas en France');
+  assert.strictEqual(BF.shopInfo('Amazon.fr').ship, 3.99, 'frais de port publiés d’Amazon.fr');
+  assert.strictEqual(BF.shopInfo('LDLC').ship, null, 'un montant au poids n’est pas inventé');
+
+  const view = BF.shopView(build);
+  assert.deepStrictEqual(view.map((b) => b.source), ['Amazon.fr', 'Amazon.co.uk'], 'les moins chères livrées passent d’abord');
+  assert.strictEqual(view[0].livred, 103.99, 'total livré initial = pièces + frais publiés (3,99 € pour Amazon.fr)');
+  assert.strictEqual(view[1].livred, 237.05, 'aucun frais publié vers la France pour Amazon.co.uk');
+
+  // Une enseigne hors France qui ne livre pas passe après les autres.
+  const de = { cpu: { n: 'Processeur', priceOffers: [{ p: 50, native: 50, currency: 'EUR', source: 'Alternate.de', stock: 'in', date: '2026-12-13' }] } };
+  assert.strictEqual(BF.shopView(de)[0].source, 'Alternate.de');
+  const mixed = BF.shopView({ cpu: cpu, gpu: gpu, mb: { n: 'Carte mère', priceOffers: [{ p: 50, source: 'Alternate.de', stock: 'in', date: '2026-12-13' }] } });
+  assert.deepStrictEqual(mixed.map((b) => b.source), ['Amazon.fr', 'Amazon.co.uk', 'Alternate.de'], 'Alternate.de ne livre pas en France, il passe en dernier');
+
+  // Un total partiel ne passe pas devant un total complet, même plus cher.
+  const partial = {
+    cpu: { n: 'Processeur', priceOffers: [{ p: 100, source: 'LDLC', stock: 'in', date: '2026-12-13' }] },
+    gpu: { n: 'Carte graphique', priceOffers: [{ p: 100, source: 'LDLC', stock: 'in', date: '2026-12-13' }] },
+    ram: { n: 'Mémoire', priceOffers: [{ p: 10, source: 'Amazon.fr', stock: 'in', date: '2026-12-13' }] }
+  };
+  const ranked = BF.shopView(partial);
+  assert.deepStrictEqual(ranked.map((b) => b.source), ['LDLC', 'Amazon.fr'], 'la couverture passe avant le prix');
+  assert.strictEqual(ranked[0].available, 2);
+  assert.strictEqual(ranked[1].available, 1);
+
+  assert.strictEqual(BF.fmtMoney(2149.7), '2\u202f149,70 €');
+  assert.strictEqual(BF.fmtMoney(200), '200 €');
+
+  // Le taux de change est daté et vient de la BCE : aucun taux deviné.
+  assert.match(BF.FX.date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(BF.FX.rates.GBP > 0 && BF.FX.rates.PLN > 0);
+  assert.strictEqual(BF.toEuro(83.505, 'GBP'), 100);
+  assert.strictEqual(BF.toEuro(446.75, 'PLN'), 100);
+  assert.strictEqual(BF.toEuro(100, 'XYZ'), null, 'une monnaie sans taux ne donne pas de prix en euros');
 });
 
 test('le rapport de revérification liste les offres de plus de 30 jours', () => {
