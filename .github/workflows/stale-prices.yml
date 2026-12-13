@@ -1,0 +1,70 @@
+name: Prix à revérifier
+
+# Chaque lundi, et à la demande : lit data/prices.json et ouvre une issue quand
+# une offre dépasse 30 jours. L'issue se met à jour à chaque passage, et se
+# ferme seule quand tous les relevés sont à jour. Aucun secret à créer : le
+# jeton fourni par GitHub Actions suffit.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  ISSUE_TITLE: Prix à revérifier (offres de plus de 30 jours)
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Compter les offres périmées
+        id: count
+        run: |
+          n=$(node scripts/stale-report.js --count)
+          echo "stale=$n" >> "$GITHUB_OUTPUT"
+          echo "Offres de plus de 30 jours : $n"
+
+      - name: Écrire le rapport
+        run: node scripts/stale-report.js > "$RUNNER_TEMP/rapport.md" || true
+
+      - name: Trouver l'issue existante
+        id: find
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          n=$(gh issue list --state open --limit 100 --json number,title \
+              --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number" | head -1)
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Créer ou mettre à jour l'issue
+        if: steps.count.outputs.stale != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "${{ steps.find.outputs.number }}" ]; then
+            gh issue edit "${{ steps.find.outputs.number }}" --body-file "$RUNNER_TEMP/rapport.md"
+            echo "Issue #${{ steps.find.outputs.number }} mise à jour."
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/rapport.md"
+            echo "Issue créée."
+          fi
+
+      - name: Fermer l'issue quand tout est frais
+        if: steps.count.outputs.stale == '0' && steps.find.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment "${{ steps.find.outputs.number }}" --body "Tous les relevés ont moins de 30 jours. Je ferme cette issue."
+          gh issue close "${{ steps.find.outputs.number }}"

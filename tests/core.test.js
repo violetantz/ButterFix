@@ -360,3 +360,27 @@ test('la comparaison d’enseignes reste muette quand rien ne change', () => {
 
   assert.strictEqual(BF.priceCompare({ priceOffers: [{ p: 100, source: 'LDLC' }] }), '', 'une seule offre : rien à comparer');
 });
+
+test('le rapport de revérification liste les offres de plus de 30 jours', () => {
+  const { staleOffers, report } = require('../scripts/stale-report.js');
+  const offers = [
+    { component_id: 'cAM513', source: 'LDLC', price: 249.95, checked_at: '2026-12-01', stock: 'in', url: 'https://www.ldlc.com/fiche/PB00677408.html' },
+    { component_id: 'mx25-asus-tuf-gaming-b650m-plus', source: 'Materiel.net', price: 209.95, checked_at: '2026-10-01', stock: 'out', url: 'https://www.materiel.net/produit/202210070070.html' }
+  ];
+  const rows = staleOffers(offers, '2026-12-13T12:00:00Z');
+  assert.strictEqual(rows.length, 1, 'une seule offre dépasse 30 jours');
+  assert.strictEqual(rows[0].days, 73);
+  assert.strictEqual(rows[0].offer.source, 'Materiel.net');
+
+  const out = report(offers, '2026-12-13T12:00:00Z');
+  assert.match(out, /1 offre\(s\) à revérifier/);
+  assert.match(out, /TUF GAMING B650M-PLUS/);
+  assert.match(out, /73 jours/);
+  assert.match(out, /rupture/);
+  assert.match(out, /npm run prices:build/);
+  assert.doesNotMatch(out, /Ryzen 5 9600X/, 'une offre fraîche ne doit pas être listée');
+
+  const fresh = report(offers.slice(0, 1), '2026-12-13T12:00:00Z');
+  assert.match(fresh, /Aucune offre à revérifier/);
+  assert.strictEqual(staleOffers(offers.slice(0, 1), '2026-12-13T12:00:00Z').length, 0);
+});
