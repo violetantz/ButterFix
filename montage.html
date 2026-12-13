@@ -60,6 +60,23 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,5vw,2.8rem)
 .phint{color:var(--accent);font-size:.9rem;border-left:3px solid var(--violet-t);padding-left:.7rem;margin-top:.45rem}
 .phint:empty{display:none}
 .tag{display:inline-block;margin-left:.45rem;border:1px solid var(--violet-t);background:rgba(109,61,240,.28);color:var(--accent);border-radius:999px;padding:.05rem .5rem;font-size:.68rem}
+.stephead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:34px}
+.done{display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:600;color:var(--mut);cursor:pointer;padding:.25rem .1rem;min-height:34px}
+.done:hover{color:var(--text)}
+.done input{width:18px;height:18px;margin:0;accent-color:var(--ok);cursor:pointer}
+.step.is-done{border-color:#2f6b46}
+.step.is-done h2{color:var(--mut)}
+.prog{max-width:960px;margin:0 auto 1rem;padding:.7rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:grid;gap:.45rem}
+.prog[hidden]{display:none}
+.prog-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem .8rem;flex-wrap:wrap}
+.prog-h p{font-size:.9rem;font-weight:600}
+.prog button{font-size:.85rem;font-weight:600;color:var(--text);border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:.3rem .85rem;min-height:36px}
+.prog button:hover{border-color:var(--accent)}
+.prog button[hidden]{display:none}
+.prog .clr{border:0;background:none;padding:.1rem 0;min-height:auto;color:var(--mut);text-decoration:underline;font-size:.8rem;justify-self:start}
+.prog .clr:hover{color:var(--text)}
+.pbar{height:6px;background:var(--raise);border-radius:999px;overflow:hidden}
+.pbar div{height:100%;width:0;background:var(--ok);transition:width .3s}
 .steps{list-style:none;max-width:960px;margin:0 auto;padding:0 1rem;display:grid;gap:1rem}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;display:grid;gap:.9rem}
 .viz{position:relative;background:radial-gradient(ellipse at 50% 40%,#1c1238,var(--bg));border:1px solid var(--line);border-radius:12px;padding:.5rem}
@@ -100,6 +117,7 @@ footer a:hover{color:var(--text)}
   .intro{padding:.5rem .8rem .9rem}
   .cfgbox{margin-left:.8rem;margin-right:.8rem}
   .prof{padding-left:.8rem;padding-right:.8rem}
+  .prog{margin-left:.8rem;margin-right:.8rem;padding-left:.8rem;padding-right:.8rem}
 }
 @media(max-width:420px){
   .step{padding:.85rem}
@@ -156,6 +174,15 @@ footer a:hover{color:var(--text)}
   <p class="prof-note" id="prof-note" aria-live="polite"></p>
 </div>
 
+<div class="prog" id="prog" hidden>
+  <div class="prog-h">
+    <p id="prog-txt" aria-live="polite"></p>
+    <button type="button" id="resume">Reprendre</button>
+  </div>
+  <div class="pbar"><div id="pbar"></div></div>
+  <button type="button" class="clr" id="clr">Tout décocher</button>
+</div>
+
 <main>
 <ol class="steps" id="etapes">
 
@@ -174,7 +201,10 @@ footer a:hover{color:var(--text)}
       <button class="replay" type="button">Rejouer</button>
     </div>
     <div>
-      <p class="num">Étape 1</p>
+      <div class="stephead">
+        <p class="num">Étape 1</p>
+        <label class="done"><input type="checkbox" class="donebox"><span>Fait</span></label>
+      </div>
       <h2>Poser le processeur</h2>
       <p class="txt">Lève le levier et le cadre du socket. Aligne le triangle du processeur avec le triangle du socket. Pose la pièce sans forcer, puis baisse le levier.</p>
       <p class="hint" data-hint="cpu"></p>
@@ -206,7 +236,10 @@ footer a:hover{color:var(--text)}
       <button class="replay" type="button">Rejouer</button>
     </div>
     <div>
-      <p class="num">Étape 2</p>
+      <div class="stephead">
+        <p class="num">Étape 2</p>
+        <label class="done"><input type="checkbox" class="donebox"><span>Fait</span></label>
+      </div>
       <h2>Pâte thermique et refroidissement</h2>
       <p class="txt">Mets un point de pâte au centre du processeur. Pose le refroidissement droit, sans le faire glisser. Serre les vis en croix, un tour par vis.</p>
       <p class="hint" data-hint="cool"></p>
@@ -239,7 +272,10 @@ footer a:hover{color:var(--text)}
       <button class="replay" type="button">Rejouer</button>
     </div>
     <div>
-      <p class="num">Étape 3</p>
+      <div class="stephead">
+        <p class="num">Étape 3</p>
+        <label class="done"><input type="checkbox" class="donebox"><span>Fait</span></label>
+      </div>
       <h2>Mettre la mémoire</h2>
       <p class="txt">Ouvre les loquets des fentes. Enfonce chaque barrette jusqu’au clic. Deux barrettes vont dans A2 et B2 : regarde la couleur des fentes.</p>
       <p class="hint" data-hint="ram"></p>
@@ -263,7 +299,10 @@ footer a:hover{color:var(--text)}
       <button class="replay" type="button">Rejouer</button>
     </div>
     <div>
-      <p class="num">Étape 4</p>
+      <div class="stephead">
+        <p class="num">Étape 4</p>
+        <label class="done"><input type="checkbox" class="donebox"><span>Fait</span></label>
+      </div>
       <h2>Installer le stockage</h2>
       <p class="txt">Glisse le SSD M.2 dans son connecteur, à plat. Enfonce-le, puis visse la vis de maintien. Un SSD SATA se branche avec un câble de données et un câble d’alimentation.</p>
       <p class="hint" data-hint="sto"></p>
@@ -293,7 +332,10 @@ footer a:hover{color:var(--text)}
       <button class="replay" type="button">Rejouer</button>
     </div>
     <div>
-      <p class="num">Étape 5</p>
+      <div class="stephead">
+        <p class="num">Étape 5</p>
+        <label class="done"><input type="checkbox" class="donebox"><span>Fait</span></label>
+      </div>
       <h2>Poser la carte mère dans le boîtier</h2>
       <p class="txt">Visse les entretoises en face des trous de la carte mère. Glisse la carte contre la plaque d’entrée/sortie. Visse les vis sans les bloquer.</p>
       <p class="hint" data-hint="mb"></p>
@@ -318,7 +360,10 @@ footer a:hover{color:var(--text)}
       <button class="replay" type="button">Rejouer</button>
     </div>
     <div>
-      <p class="num">Étape 6</p>
+      <div class="stephead">
+        <p class="num">Étape 6</p>
+        <label class="done"><input type="checkbox" class="donebox"><span>Fait</span></label>
+      </div>
       <h2>Fixer l’alimentation</h2>
       <p class="txt">Place l’alimentation dans son logement, ventilateur vers le bas si le boîtier a une grille. Visse les quatre vis. Ne branche rien pour l’instant.</p>
       <p class="hint" data-hint="psu"></p>
@@ -344,7 +389,10 @@ footer a:hover{color:var(--text)}
       <button class="replay" type="button">Rejouer</button>
     </div>
     <div>
-      <p class="num">Étape 7</p>
+      <div class="stephead">
+        <p class="num">Étape 7</p>
+        <label class="done"><input type="checkbox" class="donebox"><span>Fait</span></label>
+      </div>
       <h2>Ajouter la carte graphique</h2>
       <p class="txt">Retire les caches des fentes PCIe. Enfonce la carte jusqu’au clic du loquet. Visse la fixation sur le boîtier, puis branche l’alimentation de la carte.</p>
       <p class="hint" data-hint="gpu"></p>
@@ -371,7 +419,10 @@ footer a:hover{color:var(--text)}
       <button class="replay" type="button">Rejouer</button>
     </div>
     <div>
-      <p class="num">Étape 8</p>
+      <div class="stephead">
+        <p class="num">Étape 8</p>
+        <label class="done"><input type="checkbox" class="donebox"><span>Fait</span></label>
+      </div>
       <h2>Brancher et démarrer</h2>
       <p class="txt">Branche le connecteur 24 broches, le câble du processeur, la carte graphique, le SSD et les ventilateurs. Vérifie chaque prise, puis appuie sur le bouton.</p>
       <p class="hint" data-hint="boot"></p>
@@ -526,6 +577,7 @@ function applyProfile(key,quiet){
     if(!s.classList.contains('play'))return;
     s.classList.remove('play');void s.offsetWidth;s.classList.add('play');
   });
+  syncDone();
 }
 function drawProf(cur){
   var box=$('prof');
@@ -539,6 +591,69 @@ function drawProf(cur){
     b.onclick=function(){applyProfile(k)};
     box.appendChild(b);
   });
+}
+
+// Avancement du montage : une case « Fait » par étape, gardée dans le
+// navigateur. La clé est la pièce de l’étape (cpu, sto…), pas son numéro :
+// l’ordre change quand le profil change, l’avancement reste juste.
+var DONE_KEY='butterfix.montage.done.v1';
+var DONE=readDone();
+
+function readDone(){
+  try{
+    var d=JSON.parse(localStorage.getItem(DONE_KEY));
+    return (d&&typeof d==='object')?d:{};
+  }catch(e){return {}}
+}
+function saveDone(){try{localStorage.setItem(DONE_KEY,JSON.stringify(DONE))}catch(e){}}
+function stepList(){
+  var ol=$('etapes');
+  return ol?Array.prototype.slice.call(ol.children):[];
+}
+function syncDone(){
+  var steps=stepList(),done=0,next=null,i,s,k,b,h,on;
+  for(i=0;i<steps.length;i++){
+    s=steps[i];k=stepKey(s);on=!!DONE[k];
+    if(on)done++;else if(!next)next=i+1;
+    s.classList.toggle('is-done',on);
+    b=s.querySelector('.donebox');
+    if(!b)continue;
+    b.checked=on;
+    h=s.querySelector('h2');
+    b.setAttribute('aria-label',(on?'Décocher : ':'Marquer comme faite : ')+(h?h.textContent:'cette étape'));
+  }
+  var box=$('prog'),r=$('resume');
+  if(!box||!r)return;
+  if(!done){box.hidden=true;return}
+  box.hidden=false;
+  $('prog-txt').textContent=done===8?'Les 8 étapes sont faites.':done+' étape'+(done>1?'s':'')+' sur 8';
+  $('pbar').style.width=Math.round(done/8*100)+'%';
+  if(next){r.hidden=false;r.textContent='Reprendre à l’étape '+next}
+  else{r.hidden=true}
+}
+function wireDone(){
+  var ol=$('etapes');
+  if(ol)ol.addEventListener('change',function(e){
+    var b=e.target;
+    if(!b||!b.classList||!b.classList.contains('donebox'))return;
+    var s=b.closest('.step');
+    if(!s)return;
+    var k=stepKey(s);
+    if(b.checked)DONE[k]=true;else delete DONE[k];
+    saveDone();syncDone();
+  });
+  var r=$('resume');
+  if(r)r.onclick=function(){
+    var steps=stepList(),i,t=null;
+    for(i=0;i<steps.length;i++)if(!DONE[stepKey(steps[i])]){t=steps[i];break}
+    if(!t)return;
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    var b=t.querySelector('.donebox');
+    if(b&&b.focus)b.focus({preventScroll:true});
+  };
+  var c=$('clr');
+  if(c)c.onclick=function(){DONE={};saveDone();syncDone()};
 }
 
 function fillPiece(node,S,missing){
@@ -581,6 +696,10 @@ function boot(){
       step.classList.add('play');
     };
   });
+
+  // Les cases fonctionnent même si le catalogue ne se charge pas.
+  wireDone();
+  syncDone();
 
   if(!window.BF){
     $('cfg-txt').textContent='Le catalogue n’a pas pu être chargé. Recharge la page pour voir tes pièces.';

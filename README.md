@@ -100,6 +100,8 @@ Le catalogue lit la configuration en cours (même `localStorage`, même origine)
 - Les conseils s’adaptent à la pièce : socket du processeur, hauteur du ventirad ou taille du radiateur, nombre de barrettes, type de stockage, format de carte mère, format et puissance de l’alimentation, longueur de la carte graphique.
 - Un sélecteur de profil (Jeu, Montage vidéo, Bureautique) change l’ordre des étapes quand c’est utile et ajoute un conseil par étape, sans dupliquer la page : en montage vidéo, le stockage passe avant le refroidissement pour atteindre les fentes M.2 ; en bureautique, l’étape carte graphique devient facultative.
 - Le profil part de l’usage du configurateur (`butterfix.current.v1`) et le dernier choix est gardé dans `butterfix.montage.profile.v1`.
+- Une case « Fait » ferme chaque étape. L’avancement est gardé dans `butterfix.montage.done.v1` et un bandeau affiche le compte sur 8. Le bouton « Reprendre à l’étape N » amène à la première étape non cochée, « Tout décocher » remet à zéro.
+- L’avancement suit la clé de l’étape (processeur, stockage…), pas son numéro : il reste juste quand le profil change l’ordre.
 - Une étape s’anime quand elle entre dans l’écran (IntersectionObserver) et un bouton « Rejouer » la relance. `prefers-reduced-motion` coupe l’animation et laisse la scène finale.
 - Si la configuration contient une incompatibilité, un bandeau en haut renvoie au configurateur.
 
