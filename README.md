@@ -53,6 +53,9 @@ Le fichier `playwright.config.js` démarre un serveur `python3 -m http.server` s
 ## Données et honnêteté des prix
 
 - **Les prix sont indicatifs.** Ils sont saisis à la main, aucun revendeur n’est interrogé. L’interface le rappelle sur les trois pages.
+- **Fourchettes recalées en décembre 2026.** Chaque famille porte un prix arrondi, aligné sur les prix constatés en décembre 2026 chez des revendeurs français (LDLC, TopAchat, Materiel.net, Cybertek, Grosbill, Amazon.fr). Le marché est tendu cette année, surtout sur la mémoire et les cartes graphiques : les fourchettes sont donc plus hautes que les prix de lancement. Le mois de référence est `BF.META.pricePeriod` (« décembre 2026 ») et il est affiché avec la note de prix.
+- **Les générations en fin de vie suivent l’occasion.** RTX 20/30/40, RX 5000/6000, AM4, LGA1200 et 12e génération Intel ne sont plus vendues neuves : leur prix suit les cotes d’occasion, plus volatiles et plus dépendantes de l’état de la pièce.
+- **Les prix vérifiés n’ont pas bougé.** Le recalage touche les estimations de `catalog.js` ; `data/prices.json` et `data/prices.js` restent la seule source des prix vérifiés, avec leur date.
 - **Quelques prix sont vérifiés.** `data/prices.json` garde les prix relevés sur une fiche revendeur, avec l’URL, la date et le stock. Un prix vérifié remplace l’estimation : le « ≈ » disparaît et la ligne affiche « vérifié le 12/12/2026 · LDLC », plus « · rupture » quand le revendeur n’a plus de stock.
 - **Les prix des modèles déclinés sont des estimations.** Le prix d’un modèle (marque, version) est calculé à partir du prix de la famille avec un coefficient. L’interface affiche « ≈ » devant ces prix, explique le signe et indique la part estimée du total (« Dont X € estimés »).
 - Les scores (`s`) sont des indices relatifs ButterFix, pas des mesures de banc d’essai.

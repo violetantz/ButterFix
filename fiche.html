@@ -232,6 +232,7 @@ function boot(){
   // Notes
   var notes=el('div','notes');
   notes.appendChild(el('p',null,BF.META.priceNote));
+  notes.appendChild(el('p',null,BF.META.usedNote));
   if(rows.some(function(r){return r.verified}))notes.appendChild(el('p',null,BF.META.verifiedNote));
   if(et.est)notes.appendChild(el('p',null,BF.META.variantNote));
   notes.appendChild(el('p',null,BF.META.scoreNote));
