@@ -72,6 +72,8 @@ Le badge en haut de ce fichier pointe vers la dernière exécution de ce workflo
 
 Le lot du 13/12/2026 a été relevé sur les fiches produit LDLC : le prix affiché, la disponibilité et le nom exact du modèle viennent de la fiche, pas d’un agrégateur. Deux offres sont marquées en rupture (Ryzen 5 5600, Thermalright Peerless Assassin 120 SE) : le prix reste affiché, avec la mention « · rupture ».
 
+Une offre est toujours rattachée au modèle qu’elle nomme. Quand un revendeur vend un modèle absent des listes de marques du catalogue (G.Skill Flare X5, G.Skill Aegis, Arctic Liquid Freezer III Pro 240, ASUS TUF GAMING B650M-PLUS), la variante est ajoutée à sa famille avec `addModel` dans `catalog.js`, plutôt que posée sur un autre modèle. Le test de `data/prices.js` refuse un identifiant inconnu.
+
 ```bash
 npm run prices:build   # régénère data/prices.js, chargé avant catalog.js
 npm test               # vérifie que data/prices.js est à jour et que les prix sont appliqués

@@ -223,7 +223,7 @@
       "verified": true
     },
     {
-      "component_id": "rDDR55-g-skill-ripjaws",
+      "component_id": "rDDR55-g-skill-flare-x5",
       "model": "G.Skill Flare X5 Series Low Profile 32 Go (2x 16 Go) DDR5 6000 MHz CL36",
       "price": 679.95,
       "currency": "EUR",
@@ -245,7 +245,7 @@
       "verified": true
     },
     {
-      "component_id": "rDDR52-g-skill-ripjaws",
+      "component_id": "rDDR52-g-skill-flare-x5",
       "model": "G.Skill Flare X5 Series Low Profile 16 Go (2x 8 Go) DDR5 6000 MHz CL30",
       "price": 363.95,
       "currency": "EUR",
@@ -256,7 +256,7 @@
       "verified": true
     },
     {
-      "component_id": "rDDR42-g-skill-ripjaws",
+      "component_id": "rDDR42-g-skill-aegis",
       "model": "G.Skill Aegis 16 Go (2 x 8 Go) DDR4 3200 MHz CL16",
       "price": 174.95,
       "currency": "EUR",
@@ -322,7 +322,7 @@
       "verified": true
     },
     {
-      "component_id": "mx25-asus-tuf-gaming-b650m-plus-wifi",
+      "component_id": "mx25-asus-tuf-gaming-b650m-plus",
       "model": "ASUS TUF GAMING B650M-PLUS",
       "price": 209.95,
       "currency": "EUR",
@@ -400,11 +400,11 @@
     },
     {
       "component_id": "cs75",
-      "model": "NZXT H5 Flow RGB Blanc (2024)",
-      "price": 99.95,
+      "model": "NZXT H5 Flow Blanc (2024)",
+      "price": 79.95,
       "currency": "EUR",
       "source": "LDLC",
-      "url": "https://www.ldlc.com/fiche/PB00650338.html",
+      "url": "https://www.ldlc.com/fiche/PB00650334.html",
       "checked_at": "2026-12-13",
       "stock": "in",
       "verified": true
@@ -443,7 +443,7 @@
       "verified": true
     },
     {
-      "component_id": "cl30-arctic-liquid-freezer-iii",
+      "component_id": "cl30-arctic-liquid-freezer-iii-pro",
       "model": "Arctic Liquid Freezer III Pro 240 (Noir)",
       "price": 79.95,
       "currency": "EUR",

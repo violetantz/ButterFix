@@ -219,6 +219,24 @@ D.cool.forEach(function(x){if(x.rad)mk(x,x.g==='Watercooling custom'?BR.cust:BR.
 D.psu.forEach(function(x){var c=x.g2.replace('80+ ',''),l=BR.psu[c].filter(function(a){return x.cap>=a[4]&&x.cap<=a[5]});
   if(l.length)mk(x,l,function(b,i,r){return b+' '+i.cap+' W · '+r[3]},'modèles');else x.vs=null});
 D.psu=D.psu.filter(function(x){return x.vs});
+// Modèles vendus qui ne figurent dans aucune liste de marques ou de chipsets :
+// on les ajoute à leur famille, au même format que mk(). Leur prix reste une
+// estimation tant que data/prices.json ne porte pas d’offre relevée pour eux.
+function addModel(cat,baseId,id,n,p){
+  var base=null,i,k;
+  for(i=0;i<D[cat].length;i++)if(D[cat][i].id===baseId){base=D[cat][i];break}
+  if(!base||!base.vs)return;
+  var vid=base.id+'-'+id;
+  for(i=0;i<base.vs.length;i++)if(base.vs[i].id===vid)return;
+  var v={};for(k in base)if(k!=='vs')v[k]=base[k];
+  v.id=vid;v.base=base.id;v.n=n;v.p=p;v.est=true;
+  base.vs.push(v);
+}
+addModel('ram','rDDR42','g-skill-aegis','G.Skill Aegis 16 Go (2×8) 3200 MHz',120);
+addModel('ram','rDDR52','g-skill-flare-x5','G.Skill Flare X5 16 Go (2×8) 6000 MHz CL30',340);
+addModel('ram','rDDR55','g-skill-flare-x5','G.Skill Flare X5 32 Go (2×16) 6000 MHz CL36',600);
+addModel('cool','cl30','arctic-liquid-freezer-iii-pro','Arctic Liquid Freezer III Pro 240',120);
+addModel('mb','mx25','asus-tuf-gaming-b650m-plus','ASUS TUF GAMING B650M-PLUS',155);
 // ---------------------------------------------------------------------------
 // Moteur ButterFix : règles de compatibilité, consommation, goulot d’étranglement.
 // Ce fichier est partagé par configurateur.html et catalogue.html, et testé
