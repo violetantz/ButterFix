@@ -1,5 +1,7 @@
 # ButterFix
 
+[![Tests navigateur](https://github.com/violetantz/ButterFix/actions/workflows/e2e.yml/badge.svg)](https://github.com/violetantz/ButterFix/actions/workflows/e2e.yml)
+
 Le configurateur et comparateur de PC du Butterfly Gang.
 ButterFix empêche les erreurs de montage : socket, génération de mémoire, format de carte mère, longueur de carte graphique, hauteur de ventirad, taille de radiateur, format et puissance de l’alimentation.
 
@@ -49,6 +51,8 @@ npm run test:e2e
 - `tests/e2e/catalogue.spec.js` : recherche, filtres catégorie et marque, tri par prix, fiche technique, comparaison de deux pièces, filtre de compatibilité, débordement mobile.
 
 Le fichier `playwright.config.js` démarre un serveur `python3 -m http.server` sur le port 3002 : aucun build n’est nécessaire. Le workflow `.github/workflows/e2e.yml` lance `npm test` puis ces tests à chaque envoi et à chaque demande de fusion. En cas d’échec, le rapport HTML et les traces sont publiés en artefact.
+
+Le badge en haut de ce fichier pointe vers la dernière exécution de ce workflow, toutes branches confondues. Clique dessus pour voir le journal complet : les 8 étapes du travail (récupération du code, installation, `npm test`, Chromium, tests navigateur) y sont détaillées.
 
 ## Données et honnêteté des prix
 
