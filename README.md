@@ -83,6 +83,7 @@ npm test               # vérifie que data/prices.js est à jour et que les prix
 - Un prix vérifié remplace le prix estimé du catalogue ; les autres pièces gardent le « ≈ ».
 - Pour ajouter un prix : ouvre la fiche du revendeur, note le prix affiché, l’URL, la date et le stock, ajoute l’offre, puis relance `npm run prices:build`.
 - Un prix vérifié peut bouger vite : la date affichée dit quand il a été relevé, pas qu’il est valable aujourd’hui.
+- **Un prix de plus de 30 jours est marqué.** Passé ce délai (`BF.STALE_DAYS`), la mention devient « vérifié le 12/11/2026 · LDLC · à revérifier ». Le prix et sa date restent affichés, mais ils ne passent plus pour actuels. `BF.priceStale(item)` donne la réponse dans le code ; la mention apparaît dans le configurateur, le catalogue et la fiche imprimable.
 
 ## Filtre « compatible avec ma configuration »
 

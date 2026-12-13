@@ -318,7 +318,7 @@ var META={
   priceNote:'Prix indicatifs : fourchettes estimées en décembre 2026, arrondies, d’après les prix constatés chez des revendeurs français. Un prix vérifié porte sa source et sa date ; les autres sont des estimations à contrôler chez le revendeur avant d’acheter.',
   usedNote:'Les générations qui ne sont plus vendues neuves (RTX 20/30/40, RX 5000/6000, AM4, LGA1200, 12e gén. Intel) suivent le marché de l’occasion : leur prix bouge plus vite et varie plus selon l’état.',
   variantNote:'Le signe ≈ marque un prix estimé à partir du prix de la famille (marque ou version déclinée). Ce n’est pas un prix relevé chez un revendeur.',
-  verifiedNote:'Un prix vérifié vient d’une fiche revendeur, relevé le jour indiqué. Il peut avoir changé depuis : vérifie le tarif avant d’acheter.',
+  verifiedNote:'Un prix vérifié vient d’une fiche revendeur, relevé le jour indiqué. Il peut avoir changé depuis : vérifie le tarif avant d’acheter. Une offre de plus de 30 jours porte la mention « à revérifier ».',
   scoreNote:'Scores et consommations : ordres de grandeur pour comparer, pas des mesures.',
   updated:'2026-12',
   pricePeriod:'décembre 2026',
@@ -426,11 +426,25 @@ function priceDate(iso){
   var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));
   return m?(m[3]+'/'+m[2]+'/'+m[1]):'';
 }
+// Un prix vérifié vieillit. Au-delà de 30 jours, la mention le dit :
+// « vérifié le 12/11/2026 · LDLC · à revérifier ». La date reste affichée.
+var STALE_DAYS=30;
+function daysSince(iso){
+  var t=Date.parse(String(iso||''));
+  if(isNaN(t))return null;
+  return Math.floor((Date.now()-t)/86400000);
+}
+function priceStale(it){
+  if(!it||!it.verified||!it.verified.date)return false;
+  var d=daysSince(it.verified.date);
+  return d!==null&&d>STALE_DAYS;
+}
 function priceNote(it){
   if(!it)return'';
   if(it.verified&&it.verified.date){
     return 'vérifié le '+priceDate(it.verified.date)+' · '+(it.verified.source||'revendeur')+
-      (it.verified.stock==='out'?' · rupture':'');
+      (it.verified.stock==='out'?' · rupture':'')+
+      (priceStale(it)?' · à revérifier':'');
   }
   return it.est?'estimé':'';
 }
@@ -462,7 +476,7 @@ if(root.BF_PRICES)applyPrices(root.BF_PRICES);
 
 var BF={CAT:CAT,D:D,META:META,RES:RES,RES_LABEL:RES_LABEL,CAT_ORDER:CAT_ORDER,CAT_LABEL:CAT_LABEL,
   sheetRows:sheetRows,findItem:findItem,encodeIds:encodeIds,decodeIds:decodeIds,unfits:unfits,fits:fits,
-  priceNote:priceNote,priceDate:priceDate,applyPrices:applyPrices,
+  priceNote:priceNote,priceDate:priceDate,priceStale:priceStale,daysSince:daysSince,STALE_DAYS:STALE_DAYS,applyPrices:applyPrices,
   fmt:fmt,power:power,problems:problems,
   warnings:warnings,missing:missing,bottleneck:bottleneck,sticks:sticks,flat:flat,estimatedTotal:estimatedTotal,slug:slug,
   mbTier:mbTier,brandOf:brandOf};
